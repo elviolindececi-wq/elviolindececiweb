@@ -597,3 +597,36 @@ hr{ border:0; border-top:1px dashed var(--line); margin:18px 0; }
   .result-photo{ aspect-ratio: 4 / 5; min-height:0; height:auto; }
   .result-photo img{ object-position: center; }
 }
+
+/* Foto del formulario: vertical, centrada en la violinista */
+.lead-art{ background:#3a2a20; }
+.lead-art img{ object-position: 35% 12%; }
+@media (min-width: 760px){
+  .lead-art img{ position:absolute; inset:0; object-position: center 30%; }
+}
+
+/* Guías descargables */
+.gifts{ background: linear-gradient(135deg, var(--mustard-soft), var(--coral-soft)); }
+.gifts-title{ font-family: var(--display); font-size: clamp(26px, 4.6vw, 34px); line-height:1.05; margin-bottom:14px; }
+.gift-grid{ display:grid; gap:14px; }
+.gift{
+  display:flex; gap:14px; align-items:center; text-decoration:none; color: var(--ink);
+  background:#fff; border:2px solid var(--ink); border-radius:20px; padding:12px;
+  box-shadow: 4px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s;
+}
+.gift img{ width:96px; height:auto; flex:0 0 auto; border-radius:8px; box-shadow: 0 8px 16px -8px rgba(0,0,0,.4); transform: rotate(-3deg); }
+.gift-body{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+.gift-body strong{ font-size:15px; line-height:1.25; }
+.gift-body .muted{ font-size:13px; line-height:1.4; }
+.gift-btn{
+  align-self:flex-start; margin-top:4px; padding:8px 14px; border-radius:999px;
+  background: var(--accent); color:#fff; font-weight:800; font-size:13px; border:1.5px solid var(--ink);
+}
+.gift:active{ transform: translate(3px,3px); box-shadow: 0 0 0 var(--ink); }
+@media (hover:hover) and (pointer:fine){
+  .gift:hover{ transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--ink); }
+}
+@media (min-width: 760px){
+  .gift-grid{ grid-template-columns: 1fr 1fr; }
+  .gift img{ width:120px; }
+}

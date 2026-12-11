@@ -1368,6 +1368,13 @@ function renderResult(payload, computed, intensity, prioridad, indice){
 // ================================
 // INIT
 // ================================
+// Descarga de guías (GA4)
+document.querySelectorAll("#result-gifts .gift").forEach(link => {
+  link.addEventListener("click", () => {
+    gaEvent("guide_download", { guide: link.dataset.guide || "", lead_id });
+  });
+});
+
 // Vinilo gira solo cuando suena el audio
 (function syncVinyl_(){
   const box = document.getElementById("result-music-box");
