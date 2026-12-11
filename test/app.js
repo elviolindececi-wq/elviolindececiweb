@@ -28,7 +28,66 @@ const MICRO_MOMENT_BY_ARCHETYPE = {
   E: ["El tiempo se frena por un instante.", "Solo importa este momento.", "El violín empieza a sonar…"]
 };
 
+// 🎨 Imagen y color por arquetipo (reemplazá las rutas cuando tengas ilustraciones propias)
+const ARCHETYPE_IMAGES = {
+  A: "../assets/fotos/violin-boda-ceremonia-principal.webp",
+  B: "../assets/fotos/ceremonia-boda-aire-libre.webp",
+  C: "../assets/fotos/detalle-ceremonia-musica.webp",
+  D: "../assets/fotos/salida-novios-musica-violin.webp",
+  E: "../assets/fotos/votos-boda-musica-en-vivo.webp"
+};
+const QUESTION_ACCENTS = [
+  ["#ef6f5e","#fde3dd"], ["#f2b544","#fdf0d2"], ["#7fae86","#e2efe2"],
+  ["#a78bdb","#ece5fa"], ["#ee8fab","#fce4ec"], ["#3f9e97","#dcf0ee"]
+];
+const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const $ = (sel) => document.querySelector(sel);
+
+// ================================
+// Efectos divertidos (notas + confeti)
+// ================================
+function burstNotes_(el){
+  if (REDUCED_MOTION || !el) return;
+  const r = el.getBoundingClientRect();
+  const notes = ["♪","♫","♬","♩","✨","💛"];
+  const colors = ["#ef6f5e","#f2b544","#7fae86","#a78bdb","#ee8fab"];
+  for (let i = 0; i < 6; i++){
+    const n = document.createElement("span");
+    n.className = "burst-note";
+    n.textContent = notes[i % notes.length];
+    n.style.left = `${r.left + r.width * (0.15 + Math.random() * 0.7)}px`;
+    n.style.top = `${r.top + r.height / 2}px`;
+    n.style.color = colors[i % colors.length];
+    n.style.setProperty("--dx", `${(Math.random() - .5) * 120}px`);
+    n.style.setProperty("--dy", `${-40 - Math.random() * 70}px`);
+    n.style.setProperty("--rot", `${(Math.random() - .5) * 90}deg`);
+    document.body.appendChild(n);
+    setTimeout(() => n.remove(), 900);
+  }
+}
+
+function launchConfetti_(){
+  const box = document.getElementById("confetti");
+  if (REDUCED_MOTION || !box) return;
+  box.innerHTML = "";
+  const colors = ["#ef6f5e","#f2b544","#7fae86","#a78bdb","#ee8fab","#3f9e97"];
+  const notes = ["♪","♫","♬","🎻","💍","✨"];
+  const total = window.innerWidth < 600 ? 70 : 120;
+  for (let i = 0; i < total; i++){
+    const c = document.createElement("i");
+    const isNote = i % 7 === 0;
+    if (isNote){ c.className = "note"; c.textContent = notes[i % notes.length]; }
+    c.style.left = `${Math.random() * 100}vw`;
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty("--dx", `${(Math.random() - .5) * 200}px`);
+    c.style.setProperty("--rot", `${(Math.random() - .5) * 1080}deg`);
+    c.style.animationDuration = `${2.4 + Math.random() * 2.2}s`;
+    c.style.animationDelay = `${Math.random() * .6}s`;
+    box.appendChild(c);
+  }
+  setTimeout(() => { box.innerHTML = ""; }, 5600);
+}
 
 // ================================
 // GA4 helper
@@ -605,6 +664,7 @@ leadForm?.addEventListener("submit", async (e) => {
 
   renderResult(payload, computed, intensity, pr.prioridad, indice);
   show("#screen-result");
+  launchConfetti_();
 
   // ✅ GA4: completó el test (llegó a resultado)
   gaEvent("quiz_completed", {
@@ -639,6 +699,11 @@ btnToggleDetails?.addEventListener("click", () => {
   resultDetails.hidden = !willShow;
   resultDetails.classList.toggle("hidden", !willShow);
   btnToggleDetails.textContent = willShow ? "Ocultar análisis completo" : "Ver análisis completo";
+  if (willShow){
+    requestAnimationFrame(() => {
+      resultDetails.querySelectorAll(".gold-meter span").forEach(el => { el.style.width = `${el.dataset.w}%`; });
+    });
+  }
 });
 
 btnRetry?.addEventListener("click", () => {
@@ -713,6 +778,19 @@ function renderQuestion(){
     `<span class="q-title-text">${escapeHtml(rest)}</span>`;
 
   qCount.textContent = `${currentQ + 1} de ${questions.length}`;
+
+  const quizCard = document.getElementById("screen-quiz");
+  const [acc, accSoft] = QUESTION_ACCENTS[currentQ % QUESTION_ACCENTS.length];
+  if (quizCard){
+    quizCard.style.setProperty("--accent", acc);
+    quizCard.style.setProperty("--accent-soft", accSoft);
+  }
+  const quizBody = document.getElementById("quiz-body");
+  if (quizBody && !REDUCED_MOTION){
+    quizBody.classList.remove("enter");
+    void quizBody.offsetWidth;
+    quizBody.classList.add("enter");
+  }
   const quizProgress = Math.round(((currentQ + 1) / questions.length) * 90);
   quizBar.style.width = `${quizProgress}%`;
 
@@ -783,6 +861,8 @@ function renderQuestion(){
 
       qOptions.querySelectorAll(".opt").forEach(el => el.classList.remove("selected"));
       b.classList.add("selected");
+      b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+      burstNotes_(b);
 
       btnNext.disabled = false;
     });
@@ -992,7 +1072,7 @@ function renderSetlistHTML_(primaryKey, intensity){
   const momentsHtml = sl.moments.map(m => {
     const items = m.songs.map(s => `<li>${escapeHtml(s)}</li>`).join("");
     return `
-      <div class="result-box" style="margin-top:12px;">
+      <div class="result-box">
         <h4>${escapeHtml(m.name)}</h4>
         <ul>${items}</ul>
       </div>
@@ -1011,7 +1091,7 @@ function renderSetlistHTML_(primaryKey, intensity){
 
   return `
     <p class="muted">${escapeHtml(sl.title)}</p>
-    ${momentsHtml}
+    <div class="setlist-grid">${momentsHtml}</div>
     ${addOnHtml}
     <p class="fineprint">*El setlist es una guía. Se ajusta a timing real y canciones significativas de la pareja.</p>
   `;
@@ -1104,9 +1184,35 @@ function renderResult(payload, computed, intensity, prioridad, indice){
   const curationText = payload.q8_curation_label ? ` · 🎼 Selección: ${payload.q8_curation_label}` : "";
   const focusText = payload.q9_focus_label ? ` · 🎯 Protagonismo: ${payload.q9_focus_label}` : "";
 
-  resultTitle.textContent = `${a1.name}`;
-  resultSubtitle.textContent =
-    `${hello} · Intensidad: ${m.name} · Importancia música: ${payload.q6_music_importance}/10 · Prioridad: ${prioridad}`;
+  const splitName = (name) => {
+    const parts = String(name).split(" ");
+    const emoji = parts.shift() || "";
+    return { emoji, label: parts.join(" ") };
+  };
+  const a1n = splitName(a1.name);
+  const a2n = splitName(a2.name);
+
+  resultTitle.textContent = a1n.label;
+  resultSubtitle.textContent = hello;
+
+  const resultScreen = document.getElementById("screen-result");
+  if (resultScreen) resultScreen.dataset.arch = computed.primary;
+  const photo = document.getElementById("result-photo");
+  if (photo){
+    photo.src = ARCHETYPE_IMAGES[computed.primary] || ARCHETYPE_IMAGES.A;
+    photo.alt = a1n.label;
+  }
+  const emojiEl = document.getElementById("result-emoji");
+  if (emojiEl) emojiEl.textContent = a1n.emoji;
+
+  const chipsEl = document.getElementById("result-chips");
+  if (chipsEl){
+    chipsEl.innerHTML = `
+      <span class="chip">🎻 Intensidad: ${escapeHtml(m.name)}</span>
+      <span class="chip">🎚️ Importancia música: ${escapeHtml(String(payload.q6_music_importance))}/10</span>
+      <span class="chip">⭐ Prioridad: ${escapeHtml(String(prioridad))}</span>
+    `;
+  }
 
   configureResultAudio_(computed.primary);
 
@@ -1114,58 +1220,69 @@ function renderResult(payload, computed, intensity, prioridad, indice){
   const ctaLine = buildBoutiqueCTA_(payload.q9_focus_moment);
   const teasers = pickTeasersByFocus_(computed.primary, payload.q9_focus_moment, 2);
 
-  const sceneLines = (a1.boutique?.scene || []).map(l => `<p class="line">${escapeHtml(l)}</p>`).join("");
+  const sceneFrames = (a1.boutique?.scene || []).map((l, i) =>
+    `<div class="frame" style="animation-delay:${0.15 + i * 0.12}s"><span class="num">${i + 1}</span><p>${escapeHtml(l)}</p></div>`
+  ).join("");
+
+  const metaChips = [
+    `📍 Lugar: ${escapeHtml(payload.venue || "—")}`,
+    `👥 Invitados: ${escapeHtml(payload.invitados || "—")}`,
+    payload.q3_planning_label ? `🧩 Planificación: ${escapeHtml(payload.q3_planning_label)}` : "",
+    payload.q8_curation_label ? `🎼 Selección: ${escapeHtml(payload.q8_curation_label)}` : "",
+    payload.q9_focus_label ? `🎯 Protagonismo: ${escapeHtml(payload.q9_focus_label)}` : ""
+  ].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join("");
 
   resultBrief.innerHTML = `
-    <div class="quote">
-      <p><strong>${escapeHtml(a1.tagline)}</strong></p>
-      <p class="muted" style="margin-top:6px;">${escapeHtml(a1.boutique?.identity || "")}</p>
-    </div>
+    <div class="brief-grid">
+      <div class="tile quote-tile span-2">
+        <span class="q-mark" aria-hidden="true">“</span>
+        <p class="q-main">${escapeHtml(a1.tagline)}</p>
+        <p class="muted">${escapeHtml(a1.boutique?.identity || "")}</p>
+      </div>
 
-    <div class="scene">
-      ${sceneLines}
-      <p class="muted" style="margin-top:10px;">
-        ${escapeHtml(a1.boutique?.promise || "")}
-      </p>
-    </div>
+      <div class="tile span-2">
+        <p class="scene-title">🎬 Su escena</p>
+        <div class="storyboard">${sceneFrames}</div>
+        <p class="promise">${escapeHtml(a1.boutique?.promise || "")}</p>
+      </div>
 
-    <div class="result-box" style="margin-top:12px;">
-      <h3>✨ Cómo es este arquetipo</h3>
-      <p style="margin:0 0 10px 0;">${escapeHtml(a1.full)}</p>
+      <div class="tile t-mustard span-2">
+        <h3>✨ Cómo es este arquetipo</h3>
+        <p style="margin:0;">${escapeHtml(a1.full)}</p>
+        <div class="meta-chips">${metaChips}</div>
+      </div>
 
-      <p class="muted" style="margin:0;">
-        📍 Lugar: ${escapeHtml(payload.venue || "—")} · 👥 Invitados: ${escapeHtml(payload.invitados || "—")}
-        ${planningText}${curationText}${focusText}
-      </p>
-    </div>
+      <div class="tile t-sage">
+        <h3>🔎 Por qué te salió este resultado</h3>
+        <p class="muted" style="margin:0;color:var(--ink);">${escapeHtml(because)}</p>
+      </div>
 
-    <div class="result-box" style="margin-top:12px;">
-      <h3>🔎 Por qué te salió este resultado</h3>
-      <p class="muted" style="margin:0;">${escapeHtml(because)}</p>
-    </div>
+      <div class="tile t-lilac">
+        <h3>✨ Matiz secundario</h3>
+        <div class="duo">
+          <span class="duo-emoji" aria-hidden="true">${escapeHtml(a2n.emoji)}</span>
+          <p style="margin:0;"><strong>${escapeHtml(a2.name)}</strong> — ${escapeHtml(a2.tagline)}</p>
+        </div>
+        <p class="muted" style="margin-top:10px;">Esto suma una capa sutil a su estilo: hace que el resultado se sienta más “ustedes”.</p>
+      </div>
 
-    <div class="result-box" style="margin-top:12px;">
-      <h3>✨ Matiz secundario</h3>
-      <p style="margin:0;"><strong>${escapeHtml(a2.name)}</strong> — ${escapeHtml(a2.tagline)}</p>
-      <p class="muted" style="margin-top:6px;">Esto suma una capa sutil a su estilo: hace que el resultado se sienta más “ustedes”.</p>
-    </div>
+      <div class="tile t-coral">
+        <h3>🎻 Intensidad musical ideal: ${escapeHtml(m.name)}</h3>
+        <p style="margin:0 0 8px 0;font-weight:700;">${escapeHtml(m.brief)}</p>
+        <p style="margin:0;">${escapeHtml(m.full)}</p>
+      </div>
 
-    <div class="result-box" style="margin-top:12px;">
-      <h3>🎻 Intensidad musical ideal: ${escapeHtml(m.name)}</h3>
-      <p class="muted" style="margin:0 0 8px 0;">${escapeHtml(m.brief)}</p>
-      <p style="margin:0;">${escapeHtml(m.full)}</p>
-    </div>
+      <div class="tile t-pink">
+        <h3>🎵 Teaser de setlist para su momento</h3>
+        <ul class="playlist">${teasers.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
+        <p class="muted" style="margin-top:10px;">En el análisis completo está el setlist por momentos (ceremonia, cóctel y wow).</p>
+      </div>
 
-    <div class="result-box" style="margin-top:12px;">
-      <h3>🎵 Teaser de setlist para su momento</h3>
-      <ul>${teasers.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
-      <p class="muted" style="margin-top:10px;">En el análisis completo está el setlist por momentos (ceremonia, cóctel y wow).</p>
-    </div>
-
-    <div class="cta-invite">
-      <h3 style="margin:0 0 6px 0;">🎯 Siguiente paso (invitación privada)</h3>
-      <p style="margin:0;">${escapeHtml(ctaLine)}</p>
-      <p class="muted">Sin compromiso. Solo claridad ✨</p>
+      <div class="tile invite span-2">
+        <h3 style="margin:0 0 6px 0;">🎯 Siguiente paso (invitación privada)</h3>
+        <p style="margin:0;">${escapeHtml(ctaLine)}</p>
+        <p class="muted">Sin compromiso. Solo claridad ✨</p>
+      </div>
     </div>
   `;
 
@@ -1173,6 +1290,7 @@ function renderResult(payload, computed, intensity, prioridad, indice){
     <div class="gold-card">
       <div class="gold-title">Índice de Diseño Emocional</div>
       <div class="gold-percentage">${indice}%</div>
+      <div class="gold-meter" aria-hidden="true"><span data-w="${indice}"></span></div>
       <div class="gold-text">
         Las parejas con este perfil suelen reservar con anticipación porque entienden que la experiencia no se improvisa.
         <br><br>
@@ -1246,6 +1364,15 @@ function renderResult(payload, computed, intensity, prioridad, indice){
 // ================================
 // INIT
 // ================================
+// Vinilo gira solo cuando suena el audio
+(function syncVinyl_(){
+  const box = document.getElementById("result-music-box");
+  if (!resultAudio || !box) return;
+  const set = () => box.classList.toggle("paused", resultAudio.paused);
+  ["play","pause","ended","emptied"].forEach(ev => resultAudio.addEventListener(ev, set));
+  set();
+})();
+
 show("#screen-intro");
 console.log("✅ app.js ULTRA BOUTIQUE cargado OK", { lead_id, tracking });
 

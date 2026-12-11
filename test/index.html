@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fbf3e8" />
   <title>El Violín de Ceci — Test para Novios</title>
 
   <!-- Google Analytics -->
@@ -14,111 +15,153 @@
     gtag('config', 'G-HW5H8V2SRT');
   </script>
 
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20" />
 </head>
 
 <body>
+  <!-- Decoración de fondo -->
+  <div class="bg-deco" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <span class="float-note n1">♪</span><span class="float-note n2">♫</span><span class="float-note n3">♩</span><span class="float-note n4">♬</span>
+  </div>
+
   <main class="wrap">
     <header class="brand">
-      <a href="../" style="margin-right:12px;text-decoration:none;opacity:.85">← Inicio</a>
-      <div class="logo" aria-hidden="true">🎻</div>
-      <div>
-        <h1>El Violín de Ceci</h1>
-        <p class="subtitle">Test Premium para Novios</p>
+      <a class="home-link" href="../">← Inicio</a>
+      <div class="brand-id">
+        <div class="logo" aria-hidden="true">🎻</div>
+        <div>
+          <h1>El Violín de Ceci</h1>
+          <p class="subtitle">Test Premium para Novios</p>
+        </div>
       </div>
     </header>
 
     <!-- INTRO -->
-    <section class="card screen" id="screen-intro">
-      <h2>Tu boda no es un evento.<br/>Es una experiencia emocional irrepetible.</h2>
+    <section class="card screen intro" id="screen-intro">
+      <div class="intro-grid">
+        <div class="intro-copy">
+          <div class="sticker-row" aria-hidden="true">
+            <span class="sticker s-coral">💍 9 preguntas</span>
+            <span class="sticker s-mustard">🎧 con música</span>
+            <span class="sticker s-sage">✨ resultado personalizado</span>
+          </div>
 
-      <p class="muted" style="margin-top:8px;">
-        Felicidades ✨ Estás en una de las etapas más importantes de tu vida: planificando tu boda.
-        Es normal querer que todo salga perfecto.
-        <br/><br/>
-        Soy Ceci, y en este test vamos a descubrir juntas cómo lograr que la música cree un momento inolvidable.
-      </p>
+          <h2 class="display">Tu boda no es un evento.<br/><em>Es una experiencia emocional irrepetible.</em></h2>
 
-      <div class="form" style="margin-top:14px;">
-        <div class="field">
-          <label for="nombre_intro">¿Cómo te llamás?</label>
-          <input id="nombre_intro" type="text" placeholder="Ej: Paulina" autocomplete="given-name" />
-          <small>Opcional. Solo para personalizar tu experiencia.</small>
+          <p class="muted lead-copy">
+            Felicidades ✨ Estás en una de las etapas más importantes de tu vida: planificando tu boda.
+            Es normal querer que todo salga perfecto.
+            <br/><br/>
+            Soy Ceci, y en este test vamos a descubrir juntas cómo lograr que la música cree un momento inolvidable.
+          </p>
+
+          <div class="form" style="margin-top:18px;">
+            <div class="field">
+              <label for="nombre_intro">¿Cómo te llamás?</label>
+              <input id="nombre_intro" type="text" placeholder="Ej: Paulina" autocomplete="given-name" />
+              <small>Opcional. Solo para personalizar tu experiencia.</small>
+            </div>
+          </div>
+
+          <div class="cta-row start">
+            <button class="btn primary big" id="btn-start" type="button">Comenzar <span aria-hidden="true">→</span></button>
+          </div>
+
+          <p class="fineprint">Al finalizar vas a recibir un resultado personalizado.</p>
+        </div>
+
+        <div class="intro-art" aria-hidden="true">
+          <figure class="polaroid p-main">
+            <img src="../assets/fotos/cecilia-lezcano-violinista-bodas.webp" alt="" width="1200" height="1600" />
+          </figure>
+          <figure class="polaroid p-side">
+            <img src="../assets/fotos/ceremonia-boda-aire-libre.webp" alt="" width="1200" height="900" loading="lazy" />
+          </figure>
+          <span class="bubble-note">🎶</span>
         </div>
       </div>
-
-      <div class="cta-row">
-        <button class="btn primary" id="btn-start" type="button">Comenzar</button>
-      </div>
-
-      <p class="fineprint">Al finalizar vas a recibir un resultado personalizado.</p>
     </section>
 
     <!-- QUIZ -->
-    <section class="card screen hidden" id="screen-quiz" aria-live="polite" hidden>
-      <div class="progress" aria-label="Progreso del test">
-        <div class="bar" id="quiz-bar" style="width:0%"></div>
+    <section class="card screen hidden quiz" id="screen-quiz" aria-live="polite" hidden>
+      <div class="quiz-top">
+        <p class="q-count-chip" id="q-count">1 de 9</p>
+        <div class="progress" aria-label="Progreso del test">
+          <div class="bar" id="quiz-bar" style="width:0%"><span class="bar-note" aria-hidden="true">🎻</span></div>
+        </div>
       </div>
 
-      <div class="quiz-head">
-        <h2 id="q-title">Pregunta</h2>
-        <p class="muted" id="q-count">1 de 9</p>
+      <div class="quiz-body" id="quiz-body">
+        <div class="quiz-head">
+          <h2 id="q-title">Pregunta</h2>
+        </div>
+
+        <p class="muted greeting" id="quiz-greeting"></p>
+        <p class="muted hint" id="q-hint">Elegí una opción para habilitar “Siguiente”.</p>
+
+        <div id="q-options" class="options" role="group" aria-label="Opciones" aria-describedby="q-hint"></div>
       </div>
 
-      <p class="muted" id="quiz-greeting"></p>
-      <p class="muted" id="q-hint">Elegí una opción para habilitar “Siguiente”.</p>
-
-      <div id="q-options" class="options" role="group" aria-label="Opciones" aria-describedby="q-hint"></div>
-
-      <div class="cta-row split stack quiz-actions">
+      <div class="cta-row split quiz-actions">
         <button class="btn ghost" id="btn-prev" type="button" disabled>Volver</button>
         <button class="btn primary" id="btn-next" type="button" disabled>Siguiente</button>
       </div>
     </section>
 
     <!-- FORM FINAL -->
-    <section class="card screen hidden" id="screen-lead" hidden>
-      <div class="progress" aria-label="Paso final">
-        <div class="bar" style="width: 92%"></div>
-      </div>
+    <section class="card screen hidden lead" id="screen-lead" hidden>
+      <div class="lead-grid">
+        <aside class="lead-art" aria-hidden="true">
+          <img src="../assets/fotos/entrada-novia-violin.webp" alt="" width="1200" height="900" loading="lazy" />
+          <span class="sticker s-pink lead-sticker">🎁 Tu resultado está listo</span>
+        </aside>
 
-      <h2>Último paso para ver sus resultados</h2>
-      <p class="muted">Completá estos datos y te mostramos el resultado personalizado.</p>
+        <div class="lead-main">
+          <div class="progress" aria-label="Paso final">
+            <div class="bar" style="width: 92%"><span class="bar-note" aria-hidden="true">🎻</span></div>
+          </div>
 
-      <form id="lead-form" class="form" novalidate>
-        <div class="field">
-          <label for="nombre">Nombre y apellido <span class="req">*</span></label>
-          <input id="nombre" name="nombre" type="text" placeholder="Ej: Cecilia Lezcano" autocomplete="name" required />
-        </div>
+          <h2 class="display-sm">Último paso para ver sus resultados</h2>
+          <p class="muted">Completá estos datos y te mostramos el resultado personalizado.</p>
 
-        <div class="field">
-          <label for="telefono">Teléfono <span class="req">*</span></label>
-          <input id="telefono" name="telefono" type="tel" placeholder="Ej: 0985 689 454"
-                 autocomplete="tel" inputmode="tel" required />
-          <small>Solo lo utilizamos para enviar información personalizada sobre su experiencia musical.</small>
-        </div>
+          <form id="lead-form" class="form form-grid" novalidate>
+            <div class="field">
+              <label for="nombre">Nombre y apellido <span class="req">*</span></label>
+              <input id="nombre" name="nombre" type="text" placeholder="Ej: Cecilia Lezcano" autocomplete="name" required />
+            </div>
 
-        <div class="field">
-          <label for="email">Email (opcional)</label>
-          <input id="email" name="email" type="email" placeholder="Ej: paulina@gmail.com" autocomplete="email" inputmode="email" />
-        </div>
+            <div class="field">
+              <label for="telefono">Teléfono <span class="req">*</span></label>
+              <input id="telefono" name="telefono" type="tel" placeholder="Ej: 0985 689 454"
+                     autocomplete="tel" inputmode="tel" required />
+              <small>Solo lo utilizamos para enviar información personalizada sobre su experiencia musical.</small>
+            </div>
 
-        <div class="field">
-          <label for="fecha_boda">Fecha de la boda <span class="req">*</span></label>
-          <input id="fecha_boda" name="fecha_boda" type="date" required />
-        </div>
+            <div class="field">
+              <label for="email">Email (opcional)</label>
+              <input id="email" name="email" type="email" placeholder="Ej: paulina@gmail.com" autocomplete="email" inputmode="email" />
+            </div>
 
-        <div class="field">
-          <label for="venue">¿Dónde será tu venue? <span class="req">*</span></label>
-          <input
-            id="venue"
-            name="venue"
-            type="text"
-            list="venue-options"
-            placeholder="Escribí o elegí tu venue"
-            autocomplete="off"
-            required
-          />
+            <div class="field">
+              <label for="fecha_boda">Fecha de la boda <span class="req">*</span></label>
+              <input id="fecha_boda" name="fecha_boda" type="date" required />
+            </div>
+
+            <div class="field full">
+              <label for="venue">¿Dónde será tu venue? <span class="req">*</span></label>
+              <input
+                id="venue"
+                name="venue"
+                type="text"
+                list="venue-options"
+                placeholder="Escribí o elegí tu venue"
+                autocomplete="off"
+                required
+              />
           <datalist id="venue-options">
             <option value="Bellagio"></option>
             <option value="Bissini"></option>
@@ -155,61 +198,72 @@
             <option value="Vista Verde"></option>
           </datalist>
 
-          <small class="venue-note">
-            Escribí el nombre de tu venue. Si está en la lista, se va a sugerir automáticamente; si no, podés dejarlo escrito manualmente.
-          </small>
-        </div>
+              <small class="venue-note">
+                Escribí el nombre de tu venue. Si está en la lista, se va a sugerir automáticamente; si no, podés dejarlo escrito manualmente.
+              </small>
+            </div>
 
-        <div class="field">
-          <label for="invitados">Cantidad aproximada de invitados <span class="req">*</span></label>
-          <select id="invitados" name="invitados" required>
-            <option value="" selected disabled>Elegí una opción</option>
-            <option>Menos de 80</option>
-            <option>80 – 150</option>
-            <option>150 – 250</option>
-            <option>Más de 250</option>
-          </select>
-        </div>
+            <div class="field full">
+              <label for="invitados">Cantidad aproximada de invitados <span class="req">*</span></label>
+              <select id="invitados" name="invitados" required>
+                <option value="" selected disabled>Elegí una opción</option>
+                <option>Menos de 80</option>
+                <option>80 – 150</option>
+                <option>150 – 250</option>
+                <option>Más de 250</option>
+              </select>
+            </div>
 
-        <div class="cta-row split stack">
-          <button class="btn ghost" id="btn-back-to-quiz" type="button">Volver al test</button>
-          <button class="btn primary" id="btn-show-results" type="submit">Ver mis resultados</button>
-        </div>
+            <div class="cta-row split full">
+              <button class="btn ghost" id="btn-back-to-quiz" type="button">Volver al test</button>
+              <button class="btn primary" id="btn-show-results" type="submit">Ver mis resultados</button>
+            </div>
 
-        <p class="fineprint"><span class="req">*</span> Campos obligatorios.</p>
-      </form>
+            <p class="fineprint full"><span class="req">*</span> Campos obligatorios.</p>
+          </form>
+        </div>
+      </div>
     </section>
 
     <!-- RESULT -->
-    <section class="card screen hidden" id="screen-result" hidden>
-      <div class="progress" aria-label="Progreso final">
-        <div class="bar" style="width: 100%"></div>
+    <section class="screen hidden result" id="screen-result" hidden>
+      <div class="result-hero card">
+        <figure class="result-photo">
+          <img id="result-photo" src="../assets/fotos/violin-boda-ceremonia-principal.webp" alt="" />
+          <span class="result-badge" id="result-emoji" aria-hidden="true">💎</span>
+        </figure>
+        <div class="result-hero-copy">
+          <p class="result-kicker">Su estilo musical es…</p>
+          <h2 id="result-title">Tu resultado</h2>
+          <p class="muted" id="result-subtitle"></p>
+          <div class="chips" id="result-chips"></div>
+        </div>
       </div>
 
-      <h2 id="result-title">Tu resultado</h2>
-      <p class="muted" id="result-subtitle"></p>
+      <div id="result-brief"></div>
 
-      <div class="result-box" id="result-brief"></div>
+      <div class="card result-music" id="result-music-box">
+        <div class="vinyl" aria-hidden="true"><span></span></div>
+        <div class="music-body">
+          <div class="music-kicker">🎻 Imaginá este momento…</div>
+          <h3 id="result-music-title">Así podría sonar tu entrada</h3>
+          <p class="muted result-music-copy" id="result-music-copy">
+            Estás a punto de caminar hacia el altar. Tus invitados se ponen de pie. El violín comienza a sonar…
+          </p>
 
-      <div class="result-box result-music" id="result-music-box">
-        <div class="music-kicker">🎻 Imaginá este momento…</div>
-        <h3 id="result-music-title">Así podría sonar tu entrada</h3>
-        <p class="muted result-music-copy" id="result-music-copy">
-          Estás a punto de caminar hacia el altar. Tus invitados se ponen de pie. El violín comienza a sonar…
-        </p>
+          <audio id="result-audio" controls preload="metadata">
+            Tu navegador no soporta audio HTML5.
+          </audio>
 
-        <audio id="result-audio" controls preload="metadata">
-          Tu navegador no soporta audio HTML5.
-        </audio>
+          <p class="fineprint" id="result-audio-nowplaying">Tema sugerido para su entrada.</p>
 
-        <p class="fineprint" id="result-audio-nowplaying">Tema sugerido para su entrada.</p>
-
-        <div class="cta-row">
-          <a class="btn primary" id="btn-playlist-calendly"
-             href="https://calendly.com/elviolindececi/30min"
-             target="_blank" rel="noopener">
-            Escuchar el setlist musical completo
-          </a>
+          <div class="cta-row start">
+            <a class="btn primary" id="btn-playlist-calendly"
+               href="https://calendly.com/elviolindececi/30min"
+               target="_blank" rel="noopener">
+              Escuchar el setlist musical completo
+            </a>
+          </div>
         </div>
       </div>
 
@@ -217,33 +271,35 @@
         <button class="btn ghost" id="btn-toggle-details" type="button">Ver análisis completo</button>
       </div>
 
-      <div class="result-box hidden" id="result-details" hidden></div>
+      <div class="card details hidden" id="result-details" hidden></div>
 
-      <div class="cta-row split stack">
-        <button class="btn ghost" id="btn-retry" type="button">Volver a hacer el test</button>
+      <div class="card final-cta">
+        <div class="cta-grid">
+          <a class="btn primary big" id="btn-calendly"
+             href="https://calendly.com/elviolindececi/30min"
+             target="_blank" rel="noopener">
+            🎻 Agendá tu reunión privada con Ceci
+          </a>
 
-        <a class="btn ghost" id="btn-ig"
-           href="https://www.instagram.com/elviolindececi/"
-           target="_blank" rel="noopener">
-          Seguir en Instagram
-        </a>
+          <a class="btn wa" id="btn-wa"
+             href="https://wa.me/595985689454"
+             target="_blank" rel="noopener">
+            Prefiero escribir por WhatsApp
+          </a>
 
-        <a class="btn primary" id="btn-calendly"
-           href="https://calendly.com/elviolindececi/30min"
-           target="_blank" rel="noopener">
-          🎻 Agendá tu reunión privada con Ceci
-        </a>
+          <a class="btn ghost" id="btn-ig"
+             href="https://www.instagram.com/elviolindececi/"
+             target="_blank" rel="noopener">
+            Seguir en Instagram
+          </a>
 
-        <a class="btn ghost" id="btn-wa"
-           href="https://wa.me/595985689454"
-           target="_blank" rel="noopener">
-          Prefiero escribir por WhatsApp
-        </a>
+          <button class="btn ghost" id="btn-retry" type="button">Volver a hacer el test</button>
+        </div>
+
+        <p class="fineprint center">
+          Si quieren, pueden enviarnos sus canciones favoritas y diseñamos un repertorio personalizado.
+        </p>
       </div>
-
-      <p class="fineprint">
-        Si quieren, pueden enviarnos sus canciones favoritas y diseñamos un repertorio personalizado.
-      </p>
     </section>
 
     <footer class="foot">
@@ -251,10 +307,8 @@
     </footer>
   </main>
 
-  <script src="app.js?v=14" defer></script>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script src="app.js?v=20" defer></script>
 </body>
 </html>
-
-
-
-
