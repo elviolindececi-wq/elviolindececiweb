@@ -11,7 +11,6 @@ const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyIEcKAHlnfrI9Ktb8q
 const WHATSAPP_BASE = "https://wa.me/595985689454";
 const INSTAGRAM_URL = "https://www.instagram.com/elviolindececi/";
 const CALENDLY_URL = "https://calendly.com/elviolindececi/30min";
-const HOTMART_PRODUCT_URL = "https://hotmart.com/es/marketplace/productos/la-banda-sonora-de-tu-boda/W106077396L";
 const AUDIO_BY_ARCHETYPE = {
 
   A: { file: "audio/canon-in-d.mp3", label: "Canon in D — Pachelbel" },
@@ -591,7 +590,7 @@ leadForm?.addEventListener("submit", async (e) => {
   locked = true;
   if (btnShowResults){
     btnShowResults.disabled = true;
-    btnShowResults.textContent = "Preparando acceso…";
+    btnShowResults.textContent = "Generando…";
   }
 
   const computed = computeArchetype(answers);
@@ -604,7 +603,10 @@ leadForm?.addEventListener("submit", async (e) => {
 
   const payload = buildFinalPayload(basePayload, computed, intensity, pr, indice);
 
-  // ✅ GA4: completó el test y avanza al producto
+  renderResult(payload, computed, intensity, pr.prioridad, indice);
+  show("#screen-result");
+
+  // ✅ GA4: completó el test (llegó a resultado)
   gaEvent("quiz_completed", {
     lead_id,
     arquetipo_primary: computed.primary,
@@ -619,20 +621,17 @@ leadForm?.addEventListener("submit", async (e) => {
       await enviarLeadASheets(payload);
     } catch(err){
       console.error("Error guardando lead:", err);
-      // No frenamos el flujo: la prioridad es que la pareja llegue al producto.
+      // No frenamos el flujo: la pareja ya está viendo su resultado.
     } finally{
       sending = false;
     }
   }
 
-  gaEvent("test_to_hotmart_product", {
-    lead_id,
-    arquetipo_primary: computed.primary,
-    intensidad: intensity,
-    product_url: HOTMART_PRODUCT_URL
-  });
-
-  window.location.href = HOTMART_PRODUCT_URL;
+  locked = false;
+  if (btnShowResults){
+    btnShowResults.disabled = false;
+    btnShowResults.textContent = "Ver mis resultados";
+  }
 });
 
 btnToggleDetails?.addEventListener("click", () => {
@@ -687,7 +686,7 @@ btnPlaylistCalendly?.addEventListener("click", () => {
 // ================================
 function setNextLabelAndHint(){
   const isLast = currentQ === questions.length - 1;
-  btnNext.textContent = isLast ? "Continuar" : "Siguiente";
+  btnNext.textContent = isLast ? "Quiero ver mis resultados" : "Siguiente";
 
   const q = questions[currentQ];
   qHint.textContent = q?.hint || (isLast
