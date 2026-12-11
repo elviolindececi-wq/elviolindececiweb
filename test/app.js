@@ -30,12 +30,16 @@ const MICRO_MOMENT_BY_ARCHETYPE = {
 
 // 🎨 Imagen y color por arquetipo (reemplazá las rutas cuando tengas ilustraciones propias)
 const ARCHETYPE_IMAGES = {
-  A: "../assets/fotos/violin-boda-ceremonia-principal.webp",
-  B: "../assets/fotos/ceremonia-boda-aire-libre.webp",
-  C: "../assets/fotos/detalle-ceremonia-musica.webp",
-  D: "../assets/fotos/salida-novios-musica-violin.webp",
-  E: "../assets/fotos/votos-boda-musica-en-vivo.webp"
+  A: "../assets/test/arquetipo-A-clasicos.webp",
+  B: "../assets/test/arquetipo-B-naturales.webp",
+  C: "../assets/test/arquetipo-C-creativos.webp",
+  D: "../assets/test/arquetipo-D-festivos.webp",
+  E: "../assets/test/arquetipo-E-intimos.webp"
 };
+// Precarga para que la imagen aparezca al instante en el resultado
+window.addEventListener("load", () => {
+  setTimeout(() => Object.values(ARCHETYPE_IMAGES).forEach(src => { const i = new Image(); i.src = src; }), 1500);
+});
 const QUESTION_ACCENTS = [
   ["#ef6f5e","#fde3dd"], ["#f2b544","#fdf0d2"], ["#7fae86","#e2efe2"],
   ["#a78bdb","#ece5fa"], ["#ee8fab","#fce4ec"], ["#3f9e97","#dcf0ee"]

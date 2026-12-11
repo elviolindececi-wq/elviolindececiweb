@@ -585,3 +585,15 @@ hr{ border:0; border-top:1px dashed var(--line); margin:18px 0; }
   .frame:nth-child(even){ margin-left:18px; }
   .frame .num{ flex:0 0 auto; }
 }
+
+/* Ilustraciones de arquetipo (4:5) */
+.result-photo{ background: #f7efe2; }
+.result-photo img{ object-position: center 42%; }
+@media (max-width: 759px){
+  .result-photo{ height:auto; aspect-ratio: 4 / 4.2; }
+}
+@media (min-width: 760px){
+  .result-hero{ grid-template-columns: minmax(0, .85fr) 1.15fr; }
+  .result-photo{ aspect-ratio: 4 / 5; min-height:0; height:auto; }
+  .result-photo img{ object-position: center; }
+}
