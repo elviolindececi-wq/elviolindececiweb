@@ -36,6 +36,11 @@ CHAPTERS = {
     10: ("Behind the Wedding", "Wedding planners y profesionales", "Contenido transversal", "duo-violin-piano-boda.webp"),
     11: ("Guías complementarias de organización y protocolo", "Contenido transversal para diferentes etapas", "Contenido transversal", "ceremonia-boda-aire-libre.webp"),
 }
+import hashlib as _hl
+_ROOT = __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+# Versión de los archivos del blog para que los navegadores no usen una copia vieja del CSS/JS
+ASSET_V = _hl.md5(b"".join(open(f"{_ROOT}/blog/{n}", "rb").read() for n in ("journal.css", "journal.js"))).hexdigest()[:8]
+
 PHOTO_SIZE = {"cecilia-lezcano-violinista-bodas.webp": (1200, 1600), "violin-boda-ceremonia-principal.webp": (1400, 2000)}
 
 # Foto propia de un artículo (reemplaza la del capítulo): archivo, alt, pie, tamaño y encuadre del recorte 16:9
@@ -294,7 +299,7 @@ def head(title, description, canonical, image, depth, og_type="article", extra="
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{depth}style.css" />
-  <link rel="stylesheet" href="{depth}blog/journal.css" />
+  <link rel="stylesheet" href="{depth}blog/journal.css?v={ASSET_V}" />
 {extra}</head>
 <body class="wj">
   <header class="header">
@@ -329,7 +334,7 @@ def foot(depth):
     </div>
   </footer>
   <a class="whatsapp-float" href="https://wa.me/595985689454" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
-  <script src="{depth}blog/journal.js" defer></script>
+  <script src="{depth}blog/journal.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 '''
