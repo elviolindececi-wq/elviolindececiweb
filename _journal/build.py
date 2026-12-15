@@ -109,6 +109,68 @@ SIGNATURE = '''<section class="wj-signature">
   </div>
 </section>'''
 
+# ── "Cómo lo resuelve Tu Boda Organizada": módulo de la app según el tema de cada artículo ──
+# Textos basados en cómo la landing describe cada módulo (no prometer funciones que la app no tiene).
+MODULES = {
+    "presupuesto": ("Presupuesto y pagos", "Tu presupuesto, con números reales",
+                    "Cargás tu presupuesto y lo seguís en una sola pantalla: presupuestado, cotizado, pagado y pendiente. Lo que cotizás y pagás a cada proveedor se suma solo, y la app te advierte categorías sin cotizar y diferencias contra tu estimado.",
+                    "Ver el presupuestador"),
+    "proveedores": ("Proveedores", "Cada proveedor, con su historia completa",
+                    "Guardás contacto, categoría, precio, moneda, estado, enlaces y notas de cada proveedor. Lo cotizado y pagado pasa solo al presupuesto, para que no tengas que reconstruir qué acordaste con cada uno.",
+                    "Ver cómo se organizan los proveedores"),
+    "invitados": ("Invitados y confirmaciones", "Tu lista de invitados, siempre al día",
+                  "Confirmaciones, acompañantes, grupos, restricciones, notas y asignación de mesa en una misma lista. Y la cantidad real de invitados se compara con la que usaste para presupuestar.",
+                  "Ver cómo se organizan los invitados"),
+    "mesas": ("Mesas y diseño del salón", "Las mesas, sin cuentas mentales",
+              "Controlás capacidad, personas por mesa, invitados sin mesa y reubicaciones sin dividir familias o grupos. Cuando cambia una confirmación, cambia el mapa.",
+              "Probar el organizador de mesas"),
+    "checklist": ("Plan y checklist", "Saber qué falta y qué toca ahora",
+                  "Más de 100 tareas posibles, organizadas por etapas desde 12 meses antes hasta el gran día, con fechas, responsables, estados y progreso.",
+                  "Ver el plan y la checklist"),
+    "cronograma": ("Cronograma del día", "El minuto a minuto, en un solo lugar",
+                   "Ordenás hora, momento, duración, responsables, proveedores y notas de cada momento del día. El cronograma también contempla la aprobación de ambos novios.",
+                   "Ver el cronograma"),
+    "musica": ("Banda Sonora de tu boda", "La música de cada momento, ordenada",
+               "El recorrido musical toma el tipo de ceremonia, gustos, artistas, restricciones, idioma, momentos y la historia de la pareja para preparar un guion musical personalizado con IA. Versión, momento y detalles útiles para DJ o músicos quedan ordenados.",
+               "Ver la Banda Sonora"),
+    "responsables": ("Responsables", "Que cada persona sepa qué le toca",
+                     "Asignás responsables en la checklist y dejás claro quién interviene en cada momento del cronograma. Una tarea ocupa menos espacio en tu cabeza cuando alguien sabe que es suya.",
+                     "Ver cómo asignar responsables"),
+    "planner": ("Tu boda junto a tu planner", "Delegar sin perder de vista tu boda",
+                "Usás solamente las áreas que querés seguir personalmente —presupuesto, invitados, mesas, música y pendientes propios— sin duplicar lo que ya delegaste en tu wedding planner.",
+                "Ver cómo funciona con una planner"),
+}
+ARTICLE_MODULE = {
+    1: "checklist", 2: "presupuesto", 3: "checklist", 4: "presupuesto", 5: "checklist", 6: "proveedores", 7: "cronograma", 8: "proveedores",
+    9: "planner", 10: "responsables", 11: "proveedores", 12: "proveedores", 13: "checklist",
+    14: "cronograma", 15: "cronograma", 16: "musica", 17: "cronograma", 18: "musica", 19: "mesas",
+    20: "musica", 21: "musica", 22: "musica", 23: "musica", 24: "musica", 25: "musica", 26: "musica",
+    27: "cronograma", 28: "musica", 29: "cronograma", 30: "invitados", 31: "checklist",
+    32: "cronograma", 33: "checklist", 34: "checklist", 35: "proveedores", 36: "cronograma",
+    37: "cronograma", 38: "responsables", 39: "cronograma", 40: "musica",
+    41: "musica", 42: "musica", 43: "invitados",
+    44: "musica", 45: "musica", 46: "musica", 47: "cronograma", 48: "musica", 49: "planner",
+    50: "invitados", 51: "invitados", 52: "invitados", 53: "mesas", 54: "cronograma", 55: "responsables",
+}
+assert set(ARTICLE_MODULE) == set(range(1, 56))
+LANDING = "https://tu-boda-organizada.vercel.app/"
+
+def solve_html(a):
+    from urllib.parse import urlencode
+    key = ARTICLE_MODULE[a["id"]]
+    name, headline, text, button = MODULES[key]
+    base = LANDING + ("demo-mesas" if key == "mesas" else "")
+    url = base + "?" + urlencode({"utm_source": "blog", "utm_medium": "organic", "utm_campaign": "wedding_journal",
+                                  "utm_content": a["slug"], "utm_term": key})
+    return f'''<aside class="wj-solve" data-module="{key}">
+  <p class="eyebrow">Cómo lo resuelve Tu Boda Organizada</p>
+  <div class="wj-solve-head"><span class="wj-solve-module">{html.escape(name)}</span></div>
+  <h2>{html.escape(headline)}</h2>
+  <p>{html.escape(text)}</p>
+  <p class="wj-cta-price wj-solve-price">Incluido en Tu Boda Organizada · <span data-wj-price>USD 37</span> · pago único · garantía de 7 días</p>
+  <a class="btn" data-wj-cta="organizer" data-module="{key}" href="{html.escape(url)}" target="_blank" rel="noopener noreferrer">{html.escape(button)} →</a>
+</aside>'''
+
 SIGNATURE_SHORT = '''<aside class="wj-author">
   <img src="../../assets/fotos/cecilia-lezcano-violinista-bodas.webp" alt="Ceci Lezcano" width="64" height="64" loading="lazy">
   <div>
@@ -193,11 +255,11 @@ def head(title, description, canonical, image, depth, og_type="article", extra="
     <div class="container nav">
       <a class="brand" href="{depth}">
         <span class="brand-mark">🎻</span>
-        <span><strong>El Violín de Ceci</strong><small>The Wedding Journal</small></span>
+        <span><strong>El Violín de Ceci</strong><small>Blog</small></span>
       </a>
-      <nav class="nav-menu wj-nav" aria-label="Journal">
+      <nav class="nav-menu wj-nav" aria-label="Blog">
         <a href="{depth}">Inicio</a>
-        <a href="{depth}blog/">Journal</a>
+        <a href="{depth}blog/">Blog</a>
         <a href="{depth}booking/">Reservar</a>
       </nav>
     </div>
@@ -213,7 +275,7 @@ def foot(depth):
         <p>Historias, inspiración y todo lo que sucede antes del sí.</p>
       </div>
       <div class="footer-links">
-        <a href="{depth}blog/">The Wedding Journal</a>
+        <a href="{depth}blog/">Blog</a>
         <a href="{depth}blog/#my-wedding-journey">My Wedding Journey</a>
         <a href="{depth}booking/">Reservar</a>
         <a href="https://wa.me/595985689454" target="_blank" rel="noopener">WhatsApp</a>
@@ -273,7 +335,7 @@ def build_article(a):
     <div class="wj-progress-bar" aria-hidden="true"><i data-wj-progress></i></div>
     <article class="section wj-article" data-article-id="{idx}">
       <div class="container wj-wrap">
-        <p class="wj-breadcrumb"><a href="../">The Wedding Journal</a> <span>/</span> <a href="../#capitulo-{a['chapter']:02d}">Capítulo {a['chapter']:02d} · {e(ch_name)}</a></p>
+        <p class="wj-breadcrumb"><a href="../">Blog</a> <span>/</span> <a href="../#capitulo-{a['chapter']:02d}">Capítulo {a['chapter']:02d} · {e(ch_name)}</a></p>
         <h1 class="wj-title">{e(a["title"])}</h1>
         <div class="wj-meta">
           <span>Por <strong>Ceci Lezcano</strong> | El Violín de Ceci</span>
@@ -286,8 +348,9 @@ def build_article(a):
         <div class="wj-body">
 {body}
         </div>
+        {solve_html(a)}
         {share_html(a["title"], url)}
-        {cta_html(kind, a["slug"])}
+        {cta_html(kind, a["slug"]) if kind != "organizer" else ""}
         {SIGNATURE_SHORT}
         <section class="wj-related" aria-labelledby="wj-related-title">
           <h2 id="wj-related-title">Para seguir leyendo</h2>
@@ -386,7 +449,6 @@ def build_home():
             </div>
             <div class="hero-actions" data-wj-start-actions>
               <button type="button" class="btn" data-wj-action="start">Descubrí tu etapa</button>
-              <a class="btn btn-ghost" href="#articulos">Explorar todos los artículos</a>
             </div>
             <p class="wj-small">30 segundos · Gratis · Sin registro obligatorio</p>
           </div>

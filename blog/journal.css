@@ -160,3 +160,13 @@
 }
 /* Dentro de cada capítulo no hace falta repetir su nombre en cada tarjeta */
 .wj-chapter .wj-card-chapter{display:none}
+/* "Cómo lo resuelve Tu Boda Organizada" */
+.wj-solve{margin:30px 0 10px;padding:clamp(22px,5vw,32px);border:1px solid rgba(240,210,162,.3);border-radius:var(--radius);background:linear-gradient(160deg,rgba(201,151,77,.14),rgba(8,24,40,.92) 55%);box-shadow:var(--shadow)}
+.wj-solve .eyebrow{margin-bottom:10px}
+.wj-solve-module{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(240,210,162,.14);color:var(--gold-light);font-size:.8rem;font-weight:700}
+.wj-solve h2{margin:12px 0 10px;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.05}
+.wj-solve>p{color:#dde5ec}
+.wj-solve-price{margin:14px 0 16px;font-size:.92rem}
+.wj-solve .btn{width:100%;max-width:440px}
+/* Que "hidden" siempre oculte (antes .wj-saved / .hero-actions lo pisaban con display:flex) */
+.wj [hidden]{display:none!important}
