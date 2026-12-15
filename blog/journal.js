@@ -32,6 +32,35 @@
     if (jl) track("journey_link_click", { article_id: articleId });
   });
 
+  // ── Barra de progreso de lectura (artículos) ──
+  var progress = document.querySelector("[data-wj-progress]");
+  var body = document.querySelector(".wj-body, .post-body");
+  if (progress && body) {
+    var done = false;
+    var onScroll = function () {
+      var r = body.getBoundingClientRect();
+      var total = r.height - window.innerHeight * 0.6;
+      var pct = Math.max(0, Math.min(1, -r.top / Math.max(total, 1)));
+      progress.style.width = (pct * 100).toFixed(1) + "%";
+      if (pct >= 0.98 && !done) { done = true; track("article_read", { article_id: articleId }); }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  // ── Compartir ──
+  document.addEventListener("click", function (ev) {
+    var sh = ev.target.closest("[data-wj-share]");
+    if (!sh) return;
+    var how = sh.getAttribute("data-wj-share");
+    track("article_share", { method: how, article_id: articleId });
+    if (how !== "copy") return;
+    var url = sh.getAttribute("data-url") || location.href;
+    var ok = function () { var t = sh.textContent; sh.textContent = "¡Link copiado!"; setTimeout(function () { sh.textContent = t; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, function () { window.prompt("Copiá el link:", url); });
+    else window.prompt("Copiá el link:", url);
+  });
+
   var dataEl = document.getElementById("wj-data");
   if (!dataEl) return; // páginas de artículo: listo
   var DATA = JSON.parse(dataEl.textContent);
@@ -60,8 +89,21 @@
       sec.hidden = visibleInSec === 0;
     });
     if (empty) empty.hidden = shown !== 0;
+    var catalog = document.querySelector(".wj-catalog");
+    if (catalog) catalog.classList.toggle("is-filtering", !!q || activeChapter !== "all");
     return shown;
   }
+  document.querySelectorAll("[data-wj-more]").forEach(function (btn) {
+    var label = btn.textContent;
+    btn.addEventListener("click", function () {
+      var sec = btn.closest(".wj-chapter");
+      var open = sec.classList.toggle("is-expanded");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? "Mostrar menos ↑" : label;
+      if (open) track("chapter_expand", { chapter: sec.getAttribute("data-chapter") });
+      else sec.scrollIntoView({ block: "start" });
+    });
+  });
   chips.forEach(function (chip) {
     chip.addEventListener("click", function () {
       activeChapter = chip.getAttribute("data-wj-chapter");

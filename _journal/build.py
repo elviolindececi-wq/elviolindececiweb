@@ -109,6 +109,26 @@ SIGNATURE = '''<section class="wj-signature">
   </div>
 </section>'''
 
+SIGNATURE_SHORT = '''<aside class="wj-author">
+  <img src="../../assets/fotos/cecilia-lezcano-violinista-bodas.webp" alt="Ceci Lezcano" width="64" height="64" loading="lazy">
+  <div>
+    <p class="wj-author-name">Ceci Lezcano</p>
+    <p class="wj-author-role">Fundadora de El Violín de Ceci. Violinista · Artista de bodas · Creadora de experiencias musicales.</p>
+    <a class="wj-author-link" href="../../#sobre-ceci">Conocé a Ceci →</a>
+  </div>
+</aside>'''
+
+def share_html(title, url):
+    from urllib.parse import quote
+    wa = "https://wa.me/?text=" + quote(f"{title} {url}")
+    return f'''<section class="wj-share" aria-label="Compartir este artículo">
+  <p>¿Te sirvió? Compartilo con tu pareja o con quien te está ayudando a organizar.</p>
+  <div class="wj-share-actions">
+    <a class="btn btn-small" href="{html.escape(wa)}" target="_blank" rel="noopener" data-wj-share="whatsapp">Enviar por WhatsApp</a>
+    <button type="button" class="btn btn-ghost btn-small" data-wj-share="copy" data-url="{url}">Copiar link</button>
+  </div>
+</section>'''
+
 # ── Relacionados: siguientes artículos de la ruta donde aparece; si no, del capítulo ──
 def related_ids(a, n=3):
     for _, (_, _, ids) in ROUTES.items():
@@ -250,6 +270,7 @@ def build_article(a):
     page = head(f"{a['title']} | {JOURNAL_NAME}", a["excerpt"], url, photo, "../../", extra=extra)
     page += f'''
   <main>
+    <div class="wj-progress-bar" aria-hidden="true"><i data-wj-progress></i></div>
     <article class="section wj-article" data-article-id="{idx}">
       <div class="container wj-wrap">
         <p class="wj-breadcrumb"><a href="../">The Wedding Journal</a> <span>/</span> <a href="../#capitulo-{a['chapter']:02d}">Capítulo {a['chapter']:02d} · {e(ch_name)}</a></p>
@@ -265,8 +286,9 @@ def build_article(a):
         <div class="wj-body">
 {body}
         </div>
+        {share_html(a["title"], url)}
         {cta_html(kind, a["slug"])}
-        {SIGNATURE}
+        {SIGNATURE_SHORT}
         <section class="wj-related" aria-labelledby="wj-related-title">
           <h2 id="wj-related-title">Para seguir leyendo</h2>
           <div class="wj-grid">{related}</div>
@@ -299,7 +321,8 @@ def build_home():
         groups += f'''
         <section class="wj-chapter" id="capitulo-{k:02d}" data-chapter="{k}">
           <header><span class="wj-chapter-num">Capítulo {k:02d}</span><h3>{e(name)}</h3><p>{e(topic)} · {e(when)}</p></header>
-          <div class="wj-grid">{"".join(card(a, "./") for a in items)}</div>
+          <div class="wj-grid">{"".join(card(a, "./", ' data-wj-extra="1"' if i >= 3 else "") for i, a in enumerate(items))}</div>
+          {f'<button type="button" class="btn btn-ghost btn-small wj-chapter-more" data-wj-more aria-expanded="false">Ver los {len(items)} artículos del capítulo ↓</button>' if len(items) > 3 else ""}
         </section>'''
     q1 = [("nodate", "Todavía no tengo fecha"), ("gt12", "Faltan más de 12 meses"), ("m6_12", "Faltan entre 6 y 12 meses"),
           ("m1_5", "Faltan entre 1 y 5 meses"), ("d2_30", "Faltan entre 2 y 30 días"), ("today", "Me caso hoy o mañana"),

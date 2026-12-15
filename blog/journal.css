@@ -123,3 +123,40 @@
   .wj-prevnext .is-next{text-align:left}
   .wj-journey{padding:40px 0}
 }
+
+/* ── v2: experiencia de lectura y navegación ── */
+/* Toques cómodos (44 px) */
+.header .wj-nav a{display:inline-flex;align-items:center;min-height:44px}
+.wj-chip{min-height:44px}
+/* Catálogo compacto: 3 por capítulo */
+.wj-chapter:not(.is-expanded) .wj-card[data-wj-extra]{display:none}
+.wj-catalog.is-filtering .wj-card[data-wj-extra]:not([hidden]){display:flex}
+.wj-catalog.is-filtering .wj-chapter-more{display:none}
+.wj-chapter-more{margin-top:14px}
+/* Barra de progreso de lectura */
+.wj-progress-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:transparent;pointer-events:none}
+.wj-progress-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-light));transition:width .1s linear}
+/* Compartir */
+.wj-share{margin:26px 0 8px;padding:18px 20px;border:1px solid rgba(240,210,162,.18);border-radius:20px;background:rgba(255,255,255,.03);text-align:center}
+.wj-share p{margin:0 0 12px;color:#dde5ec}
+.wj-share-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.wj-share-actions .btn{min-height:44px}
+/* Firma compacta */
+.wj-author{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;margin:30px 0;padding:18px;border:1px solid rgba(240,210,162,.14);border-radius:20px;background:var(--card)}
+.wj-author img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:2px solid rgba(240,210,162,.4)}
+.wj-author p{margin:0}
+.wj-author-name{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.45rem;font-weight:600;line-height:1.1}
+.wj-author-role{color:var(--gold-light);font-size:.86rem;line-height:1.45;margin:4px 0 6px!important}
+.wj-author-link{display:inline-flex;align-items:center;min-height:44px;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* Celular: cada capítulo es una fila deslizable (búsqueda y filtros vuelven a lista vertical) */
+@media (max-width:640px){
+  .wj-catalog:not(.is-filtering) .wj-chapter .wj-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+  .wj-catalog:not(.is-filtering) .wj-chapter .wj-card{scroll-snap-align:start}
+  .wj-catalog:not(.is-filtering) .wj-chapter .wj-card[data-wj-extra]{display:flex}
+  .wj-catalog:not(.is-filtering) .wj-chapter-more{display:none}
+  .wj-chapter{margin-top:26px}
+  .wj-chapter header p::after{content:" · deslizá →";color:var(--gold-light)}
+  .wj-related .wj-card-excerpt{display:none}
+}
+/* Dentro de cada capítulo no hace falta repetir su nombre en cada tarjeta */
+.wj-chapter .wj-card-chapter{display:none}

@@ -31,35 +31,78 @@ if ('IntersectionObserver' in window) {
   revealItems.forEach(el => el.classList.add('visible'));
 }
 
-const siteMusic = document.getElementById('siteMusic');
-if (siteMusic) {
-  siteMusic.volume = 0.12;
-  siteMusic.loop = true;
-
-  const tryPlayMusic = () => {
-    const playPromise = siteMusic.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Algunos navegadores bloquean el audio automático hasta la primera interacción.
-      });
-    }
-  };
-
-  // Intenta iniciar Turning Page apenas abre la página.
-  window.addEventListener('DOMContentLoaded', tryPlayMusic, { once: true });
-  window.addEventListener('load', tryPlayMusic, { once: true });
-
-  // Fallback: si el navegador bloquea autoplay, arranca con la primera interacción sin reiniciarse.
-  document.addEventListener('click', tryPlayMusic, { once: true });
-  document.addEventListener('touchstart', tryPlayMusic, { once: true });
+function trackSite(name, params) {
+  try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, params || {})); } catch (e) {}
+  try { if (typeof window.clarity === 'function') window.clarity('event', name); } catch (e) {}
 }
 
-// Barra inferior del Sistema Banda Sonora siempre visible
+// Música: solo suena si la persona toca "Escuchar a Ceci" (sin autoplay ni precarga).
+const siteMusic = document.getElementById('siteMusic');
+const musicToggle = document.getElementById('musicToggle');
+if (siteMusic && musicToggle) {
+  siteMusic.volume = 0.35;
+  const icon = musicToggle.querySelector('.music-toggle-icon');
+  const label = musicToggle.querySelector('.music-toggle-label');
+  const render = (playing) => {
+    musicToggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    musicToggle.classList.toggle('is-playing', playing);
+    icon.textContent = playing ? '❚❚' : '▶';
+    label.textContent = playing ? 'Pausar música' : 'Escuchar a Ceci';
+  };
+  musicToggle.addEventListener('click', () => {
+    if (siteMusic.paused) {
+      const p = siteMusic.play();
+      if (p && typeof p.catch === 'function') p.catch(() => render(false));
+      render(true);
+      trackSite('music_play');
+    } else {
+      siteMusic.pause();
+      render(false);
+      trackSite('music_pause');
+    }
+  });
+  siteMusic.addEventListener('pause', () => render(false));
+  siteMusic.addEventListener('play', () => render(true));
+}
+
+// Barra de disponibilidad: aparece después del Hero y se oculta al llegar a Contacto.
+// (el HTML de la barra está después de este script, por eso espera a DOMContentLoaded)
+function initContactSticky() {
+  const sticky = document.getElementById('contactSticky');
+  const hero = document.querySelector('.hero');
+  const contact = document.getElementById('contacto');
+  if (!sticky || !hero) return;
+  sticky.hidden = false;
+  const update = () => {
+    const pastHero = hero.getBoundingClientRect().bottom < 0;
+    const atContact = contact && contact.getBoundingClientRect().top < window.innerHeight * 0.9;
+    const show = pastHero && !atContact;
+    sticky.classList.toggle('is-visible', show);
+    document.body.classList.toggle('has-contact-sticky', show);
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initContactSticky);
+else initContactSticky();
+
+// Precio del organizador: USD 27 con NAVIDAD2026 hasta el 31/12/2026 23:59 (Paraguay), después USD 37.
 (function () {
-  const sticky = document.querySelector('.kit-v32-sticky');
-  if (!sticky) return;
-  sticky.classList.add('is-visible');
+  const el = document.querySelector('[data-org-price]');
+  if (!el) return;
+  if (Date.now() < Date.UTC(2027, 0, 1, 2, 59, 59)) {
+    el.innerHTML = 'USD 27 <s>USD 37</s>';
+    const small = el.parentElement.querySelector('small');
+    if (small) small.textContent = 'Cupón NAVIDAD2026 hasta el 31/12 · pago único · garantía de 7 días';
+  }
 })();
+
+// Clics en los llamados principales
+document.addEventListener('click', (ev) => {
+  const cta = ev.target.closest('[data-cta]');
+  if (cta) trackSite('site_cta_click', { cta: cta.getAttribute('data-cta') });
+});
 
 // Medición de clics hacia Hotmart en Microsoft Clarity
 (function () {

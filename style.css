@@ -2658,3 +2658,81 @@ ul{margin:0;padding-left:22px;color:#dbe3ea;line-height:1.9}
     margin-top:28px;
   }
 }
+
+/* ===== v50 · Mejoras de UX (dic 2026) ===== */
+/* Música opcional */
+.music-toggle{position:fixed;left:18px;bottom:22px;z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid rgba(240,210,162,.3);border-radius:999px;background:rgba(6,27,45,.88);backdrop-filter:blur(10px);color:var(--text);font:600 .88rem Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:bottom .25s ease,border-color .2s ease}
+.music-toggle:hover{border-color:rgba(240,210,162,.6)}
+.music-toggle-icon{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#07131f;font-size:.62rem}
+.music-toggle.is-playing{border-color:var(--gold)}
+
+/* Hero */
+.hero-test-link{display:inline-block;margin-top:14px;padding:6px 0;color:var(--gold-light);font-weight:600;font-size:.95rem;text-decoration:underline;text-underline-offset:4px}
+
+/* Franja de prensa y premio */
+.proof-strip{position:relative;z-index:1;border-top:1px solid rgba(240,210,162,.1);border-bottom:1px solid rgba(240,210,162,.1);background:rgba(4,18,31,.55)}
+.proof-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 26px;padding:16px 0}
+.proof-label{color:var(--muted);font-size:.74rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.proof-inner a{display:inline-flex;align-items:center;min-height:44px;color:var(--text);font-family:"Cormorant Garamond",Georgia,serif;font-size:1.35rem;font-weight:600;opacity:.88}
+.proof-inner a:hover{opacity:1;color:var(--gold-light)}
+.proof-inner .proof-award{color:var(--gold-light);font-family:Inter,system-ui,sans-serif;font-size:.92rem;font-weight:700}
+
+/* Organizador: tarjeta corta */
+.organizer-teaser{padding:72px 0}
+.org-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:clamp(22px,4vw,48px);align-items:center;padding:clamp(24px,4vw,44px);border:1px solid rgba(240,210,162,.22);border-radius:var(--radius);background:var(--card-strong);box-shadow:var(--shadow)}
+.org-card h2{font-size:clamp(2rem,4.2vw,3.2rem);line-height:1}
+.org-copy>p{color:#dde5ec;max-width:58ch}
+.org-points{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.org-points li{padding:7px 12px;border:1px solid rgba(240,210,162,.18);border-radius:999px;color:#d7e0e8;font-size:.84rem}
+.org-side{display:grid;gap:14px;justify-items:center;text-align:center}
+.org-price{display:grid;gap:6px;margin:0}
+.org-price span{font-family:"Cormorant Garamond",Georgia,serif;font-size:3rem;font-weight:600;line-height:1;color:var(--gold-light)}
+.org-price s{margin-left:8px;color:var(--muted);font-size:1.4rem}
+.org-price small{color:var(--muted);font-size:.85rem}
+.org-side .btn{width:100%}
+
+/* Barra de disponibilidad (celular) */
+.contact-sticky{display:none}
+@media (max-width:760px){
+  .contact-sticky{position:fixed;left:10px;right:10px;bottom:10px;z-index:45;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border:1px solid rgba(240,210,162,.24);border-radius:20px;background:rgba(6,27,45,.95);backdrop-filter:blur(12px);box-shadow:0 14px 40px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(16px);transition:opacity .25s ease,transform .25s ease}
+  .contact-sticky[hidden]{display:none}
+  .contact-sticky.is-visible{opacity:1;pointer-events:auto;transform:none}
+  .contact-sticky>div{display:grid;flex:1;min-width:0;line-height:1.25}
+  .contact-sticky strong{font-size:.92rem}
+  .contact-sticky span{color:var(--muted);font-size:.76rem}
+  .contact-sticky .btn{min-height:44px;padding:10px 16px}
+  .contact-sticky-wa{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);font-size:1.2rem}
+  body.has-contact-sticky .whatsapp-float{display:none}
+  body.has-contact-sticky .music-toggle{bottom:88px}
+  .music-toggle{left:12px;bottom:16px;padding:8px 14px;font-size:.82rem}
+  .whatsapp-float{right:14px;bottom:16px}
+}
+
+/* Menú de compu en una sola línea */
+@media (min-width:961px){
+  .nav-menu{flex-wrap:nowrap;gap:18px}
+  .nav-menu a{white-space:nowrap}
+}
+
+/* Galería y prensa más compactas en celular */
+@media (max-width:760px){
+  .wedding-grid,.wedding-grid-square{grid-template-columns:1fr 1fr;gap:10px}
+  .wedding-card-square .wedding-overlay h3{font-size:1.05rem}
+  .news-list{grid-auto-flow:column;grid-auto-columns:84%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px}
+  .news-card{scroll-snap-align:start}
+  .organizer-teaser{padding:48px 0}
+  .org-card{grid-template-columns:1fr}
+}
+/* Contraste del botón "Reservar" del menú y toques cómodos en el pie */
+.nav-menu a.btn:not(.btn-outline){color:#07131f}
+@media (max-width:760px){
+  .footer-links a{display:inline-flex;align-items:center;min-height:44px}
+}
+/* En celular el botón de música aparece junto con la barra (después del Hero), para no tapar nada */
+@media (max-width:760px){
+  .music-toggle{display:none}
+  body.has-contact-sticky .music-toggle{display:inline-flex}
+}
+/* El botón de música aparece después del Hero también en compu */
+.music-toggle{display:none}
+body.has-contact-sticky .music-toggle{display:inline-flex}

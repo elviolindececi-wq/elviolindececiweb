@@ -69,7 +69,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W8CTKLR2"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-  <audio id="siteMusic" src="./test/audio/turning-page.mp3" preload="auto" autoplay loop></audio>
+  <audio id="siteMusic" src="./test/audio/turning-page-web.mp3" preload="none" loop></audio>
+  <button type="button" class="music-toggle" id="musicToggle" aria-pressed="false" aria-label="Escuchar a Ceci tocando Turning Page"><span class="music-toggle-icon" aria-hidden="true">▶</span><span class="music-toggle-label">Escuchar a Ceci</span></button>
   <header class="header" id="top">
     <div class="container nav">
       <a class="brand" href="#top" aria-label="El Violín de Ceci, inicio">
@@ -83,13 +84,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
 
       <nav class="nav-menu" id="navMenu">
-        <a href="#experiencia">Experiencia</a>
         <a href="#formatos">Formatos</a>
         <a href="#sobre-ceci">Sobre Ceci</a>
+        <a href="#galeria-parejas">Bodas</a>
         <a href="./test/">Test para novios</a>
-        <a href="#organiza-tu-boda">Organizador de bodas</a>
-        <a href="#prensa">Prensa</a>
-        <a href="#blog">Blog</a>
+        <a href="#organiza-tu-boda">Organizador</a>
+        <a href="./blog/">Journal</a>
         <a href="#contacto">Contacto</a>
         <a class="btn btn-outline btn-small" href="./reviews/">Reseñas</a>
         <a class="btn btn-small" href="./booking/">Reservar</a>
@@ -105,9 +105,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <p class="lead">Cecilia Lezcano crea experiencias musicales premium para ceremonias, recepciones y celebraciones especiales. Una propuesta desde Paraguay, disponible para viajar, donde el violín transforma cada momento en un recuerdo inolvidable.</p>
 
           <div class="hero-actions">
-            <a class="btn" href="./booking/">Reservar fecha</a>
-            <a class="btn btn-ghost" href="./test/">Hacer el test para novios</a>
+            <a class="btn" href="./booking/" data-cta="hero_disponibilidad">Consultar disponibilidad para mi fecha</a>
+            <a class="btn btn-ghost" href="https://wa.me/595985689454?text=%C2%A1Hola%20Ceci!%20Quiero%20consultar%20disponibilidad%20para%20mi%20boda." target="_blank" rel="noopener" data-cta="hero_whatsapp">Escribir por WhatsApp</a>
           </div>
+          <a class="hero-test-link" href="./test/">¿Todavía no sabés qué formato elegir? Hacé el test para novios →</a>
 
           <div class="micro-pills">
             <span>Asesoría personalizada</span>
@@ -132,6 +133,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="proof-strip" aria-label="Prensa y reconocimientos">
+      <div class="container proof-inner">
+        <span class="proof-label">Como se vio en</span>
+        <a href="#prensa">Forbes Paraguay</a>
+        <a href="#prensa">5Días</a>
+        <a href="#prensa">Pausa</a>
+        <a href="#lawa" class="proof-award">🏆 Reconocimiento LAWA 2025</a>
       </div>
     </section>
 
@@ -211,265 +222,30 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
     </section>
 
-    <section class="section cta-band" id="test-novios">
-      <div class="container cta-band-box reveal">
-        <div>
-          <p class="eyebrow">Test para novios</p>
-          <h2>Descubran qué experiencia musical encaja mejor con su boda</h2>
-          <p>El test ayuda a identificar el estilo emocional de la boda, el rol de la música y el formato ideal para su historia.</p>
-        </div>
-        <div class="cta-band-actions">
-          <a class="btn" href="./test/">Hacer el Test para Novios</a>
-        </div>
-      </div>
-    </section>
-
-
-    <section class="section kit-musical kit-system-v32 kit-system-v34" id="organiza-tu-boda" aria-labelledby="kit-title">
-      <div class="container kit-v32-wrap">
-        <div class="kit-v32-hero reveal">
-          <p class="kit-v32-eyebrow">Tu Boda Organizada · El Violín de Ceci</p>
-          <h2 id="kit-title">Que organizar tu boda<br>no te impida disfrutarla.</h2>
-          <p class="kit-v32-subtitle">Una plataforma para organizar la música, el presupuesto, los invitados, los proveedores y cada detalle importante de tu boda desde un solo lugar.</p>
-          <p class="kit-v35-featureline">Incluye: Personalización de Música • Checklist • Presupuesto • Invitados • Proveedores • Cronograma </p>
-          <p class="kit-v35-authorityline">Creada a partir de más de <strong>200 bodas reales</strong> y de las conversaciones que Ceci compartió con cientos de parejas durante sus preparativos.</p>
-          <a class="kit-v32-scroll" href="#sistema-incluye" aria-label="Ver qué incluye Tu Boda Organizada">Descubrí qué incluye ↓</a>
+    <section class="section" id="testimonios">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow">Testimonios</p>
+          <h2>La emoción también se puede contar</h2>
         </div>
 
-        <div class="kit-v32-pain reveal" aria-label="Problemas frecuentes al organizar una boda">
-          <div class="kit-v32-heading">
-            <p class="kit-v32-kicker">Antes de comprar</p>
-            <h3>¿Te pasa esto?</h3>
-          </div>
-          <div class="kit-v32-pain-grid" data-pain-grid>
-            <article class="kit-v34-choice" role="button" tabindex="0" data-pain="whatsapp-excel" data-solution="La plataforma reúne música, proveedores, presupuesto, invitados y cronograma en un solo lugar para que dejes de saltar entre chats, planillas y notas.">
-              <span>01</span>
-              <p>Tenés todo repartido entre WhatsApp, Excel, notas y capturas.</p>
-            </article>
-            <article class="kit-v34-choice" role="button" tabindex="0" data-pain="olvidos" data-solution="Checklist, cronograma e invitados te ayudan a detectar lo importante antes del gran día, no cuando ya es tarde.">
-              <span>02</span>
-              <p>Te preocupa olvidarte de un detalle importante.</p>
-            </article>
-            <article class="kit-v34-choice" role="button" tabindex="0" data-pain="coordinacion" data-solution="Cada módulo te ayuda a ordenar una parte del proceso: música, presupuesto, proveedores, invitados, checklist y cronograma.">
-              <span>03</span>
-              <p>No sabés cómo ordenar música, proveedores, invitados y cronograma.</p>
-            </article>
-            <article class="kit-v34-choice" role="button" tabindex="0" data-pain="carga-mental" data-solution="La plataforma fue pensada para bajar la carga mental: decisiones claras, módulos conectados y una guía paso a paso para avanzar con tranquilidad.">
-              <span>04</span>
-              <p>Sentís que organizar la boda se está volviendo otro trabajo.</p>
-            </article>
-          </div>
-          <div class="kit-v34-diagnosis" data-pain-result aria-live="polite">
-            <p>Elegí una o más situaciones para ver cómo el sistema te ayuda.</p>
-          </div>
-        </div>
-
-        <div class="kit-v32-what reveal">
-          <div>
-            <p class="kit-v32-kicker">Qué es</p>
-            <h3>Una plataforma para ordenar tu boda desde un solo lugar.</h3>
-          </div>
-          <p>Música, presupuesto, proveedores, invitados, checklist y cronograma conectados entre sí para que no tengas que organizar uno de los días más importantes de tu vida desde diez lugares distintos.</p>
-        </div>
-
-        <div class="kit-v32-include-card reveal" id="sistema-incluye" aria-label="Qué incluye el sistema">
-          <div class="kit-v32-heading kit-v32-heading-center">
-            <p class="kit-v32-kicker">Qué desbloqueás</p>
-            <h3>Una plataforma completa para organizar la boda sin dejar detalles importantes al azar.</h3>
-          </div>
-          <div class="kit-v32-icons kit-v34-modules" data-module-grid>
-            <article class="kit-v34-module" role="button" tabindex="0" data-module="banda-sonora">
-              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 46c0 5 4 8 9 8s9-3 9-8V13l18-5v29c0 5-4 8-9 8s-9-3-9-8"/><path d="M36 22l18-5"/></svg>
-              <h4>Banda Sonora IA</h4>
-              <p>Test, guion musical y playlists.</p>
-              <div class="kit-v34-module-details">
-                <ul>
-                  <li>Test musical de 6 pasos.</li>
-                  <li>Arquetipo musical de la pareja.</li>
-                  <li>Playlist y guion por momento.</li>
-                  <li>WhatsApp listo para DJ o planner.</li>
-                </ul>
-              </div>
-            </article>
-            <article class="kit-v34-module" role="button" tabindex="0" data-module="presupuesto">
-              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 12h32v40H16z"/><path d="M24 22h16M24 32h16M24 42h10"/><path d="M43 42c0 4-3 7-8 7s-8-3-8-7"/></svg>
-              <h4>Presupuesto</h4>
-              <p>Cotizado, pagado y alertas.</p>
-              <div class="kit-v34-module-details">
-                <ul>
-                  <li>13 categorías de boda.</li>
-                  <li>Estimado, cotizado y pagado.</li>
-                  <li>Alertas de sobre-presupuesto.</li>
-                  <li>Más de 80 monedas disponibles.</li>
-                </ul>
-              </div>
-            </article>
-            <article class="kit-v34-module" role="button" tabindex="0" data-module="proveedores">
-              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 26h40v28H12z"/><path d="M20 26v-8h24v8"/><path d="M22 38h8M34 38h8M22 46h20"/></svg>
-              <h4>Proveedores</h4>
-              <p>Contactos, pagos y estados.</p>
-              <div class="kit-v34-module-details">
-                <ul>
-                  <li>Directorio de proveedores.</li>
-                  <li>Estado: evaluando, contratado o pagado.</li>
-                  <li>Notas, links y contactos.</li>
-                  <li>Sincroniza con el presupuesto.</li>
-                </ul>
-              </div>
-            </article>
-            <article class="kit-v34-module" role="button" tabindex="0" data-module="checklist">
-              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 12h28v40H16V16a4 4 0 0 1 4-4z"/><path d="M25 28l5 5 10-12"/><path d="M25 42h16"/></svg>
-              <h4>Checklist</h4>
-              <p>60+ tareas y etapas.</p>
-              <div class="kit-v34-module-details">
-                <ul>
-                  <li>60+ tareas en 9 etapas.</li>
-                  <li>Tareas personalizadas.</li>
-                  <li>Sección especial de Banda Sonora.</li>
-                  <li>Clima integrado para la fecha.</li>
-                </ul>
-              </div>
-            </article>
-            <article class="kit-v34-module" role="button" tabindex="0" data-module="invitados">
-              <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="24" r="8"/><circle cx="42" cy="27" r="6"/><path d="M10 52c2-10 9-16 18-16s16 6 18 16"/><path d="M34 40c7 1 13 5 16 12"/></svg>
-              <h4>Invitados</h4>
-              <p>Mesas, confirmaciones y Excel.</p>
-              <div class="kit-v34-module-details">
-                <ul>
-                  <li>Confirmaciones y restricciones alimentarias.</li>
-                  <li>Organización por mesas.</li>
-                  <li>Capacidad configurable.</li>
-                  <li>Exportación a Excel.</li>
-                </ul>
-              </div>
-            </article>
-            <article class="kit-v34-module" role="button" tabindex="0" data-module="cronograma">
-              <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22"/><path d="M32 18v15l10 6"/><path d="M16 10l-6 6M48 10l6 6"/></svg>
-              <h4>Cronograma</h4>
-              <p>Timeline visual del día.</p>
-              <div class="kit-v34-module-details">
-                <ul>
-                  <li>Timeline hora a hora.</li>
-                  <li>Eventos típicos de bodas.</li>
-                  <li>Duraciones editables (timming).</li>
-                  <li>Vista clara para coordinar el día.</li>
-                </ul>
-              </div>
-            </article>
-          </div>
-          <div class="kit-v32-include-cta">
-            <p data-module-progress>Tocá cada módulo para descubrir cómo te ayuda antes de ir al checkout.</p>
-            <a data-hotmart-cta="incluye_sistema" class="btn kit-btn kit-v32-main-btn" href="https://pay.hotmart.com/W106077396L?checkoutMode=0&bid=1782328955549&utm_source=instagram&utm_medium=dm_manychat&utm_campaign=kit_musical_novias&utm_content=reel_kit_musical_01&sck=ig_dm_reel_kit_musical_01" target="_blank" rel="noopener">
-              <span>Quiero empezar a organizar mi boda</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="kit-v32-steps reveal">
-          <div class="kit-v32-heading kit-v32-heading-center">
-            <p class="kit-v32-kicker">Cómo funciona</p>
-            <h3>Tres pasos para organizar tu boda.</h3>
-          </div>
-          <div class="kit-v32-step-grid">
-            <article><span>1</span><h4>Respondés el test</h4><p>Contanos cómo imaginás tu boda y qué estilo quieren vivir.</p></article>
-            <article><span>2</span><h4>La plataforma organiza</h4><p>Música, presupuesto, checklist, invitados, proveedores y cronograma quedan conectados en un solo lugar.</p></article>
-            <article><span>3</span><h4>Coordiná sin dudas</h4><p>Compartí instrucciones claras con DJ, músicos, planner y proveedores.</p></article>
-          </div>
-        </div>
-
-        <div class="kit-v32-before-after reveal">
-          <article>
-            <p class="kit-v32-kicker">Antes</p>
-            <h3>Todo repartido entre chats, notas y planillas.</h3>
-            <ul>
-              <li>Canciones sueltas.</li>
-              <li>Presupuesto separado.</li>
-              <li>Invitados en otra lista.</li>
-              <li>Mensajes por WhatsApp.</li>
-              <li>No sabés si te olvidás de algo.</li>
-            </ul>
+        <div class="cards-grid testimonials-grid">
+          <article class="quote-card reveal">
+            <p>“La música convirtió nuestra ceremonia en un momento mágico. No era solo música: era emoción pura.”</p>
+            <strong>Laura &amp; Andrés</strong>
           </article>
-          <article>
-            <p class="kit-v32-kicker">Después</p>
-            <h3>Toda tu boda organizada desde un solo lugar.</h3>
-            <ul>
-              <li>Música organizada.</li>
-              <li>Presupuesto actualizado.</li>
-              <li>Checklist completo.</li>
-              <li>Invitados ordenados.</li>
-              <li>Cronograma listo para compartir.</li>
-            </ul>
+          <article class="quote-card reveal delay-1">
+            <p>“Desde la primera reunión entendimos que Ceci no solo tocaba el violín. Diseñó la experiencia completa.”</p>
+            <strong>Sofía &amp; Martín</strong>
+          </article>
+          <article class="quote-card reveal delay-2">
+            <p>“El momento de la entrada fue simplemente inolvidable. Se sintió elegante, íntimo y profundamente nuestro.”</p>
+            <strong>Mariana &amp; Felipe</strong>
           </article>
         </div>
 
-        <div class="kit-v32-authority reveal">
-          <img src="./assets/fotos/cecilia-lezcano-violinista-bodas.webp" alt="Cecilia Lezcano violinista para bodas" width="220" height="220">
-          <div>
-            <p class="kit-v32-stars" aria-label="Cinco estrellas">★★★★★</p>
-            <h3>Todo empezó escuchando a las parejas.</h3>
-            <p>Después de acompañar más de <strong>200 bodas</strong>, Ceci descubrió que las conversaciones con las parejas siempre terminaban igual: “¿me estaré olvidando de algo?”, “¿por dónde empiezo?”, “tengo todo repartido entre WhatsApp, Excel y notas”. Así nació esta plataforma: para reunir en un solo lugar todo lo necesario para organizar una boda con tranquilidad.</p>
-          </div>
-          <div class="kit-v32-badge"><strong>200+</strong><span>historias reales</span></div>
-        </div>
-
-        <div class="kit-v32-testimonials reveal">
-          <div class="kit-v32-heading kit-v32-heading-center">
-            <p class="kit-v32-kicker">Lo que resuelve</p>
-            <h3>Para parejas que quieren dejar de dudar.</h3>
-          </div>
-          <div class="kit-v32-testimonial-grid">
-            <blockquote><p>“No tenía idea de que la entrada de los novios y la de la novia necesitaban canciones tan distintas.”</p><cite>Novia del Sistema</cite></blockquote>
-            <blockquote><p>“Pensé que solo la entrada y salida se musicalizaban. El sistema es súper completo.”</p><cite>Pareja en organización</cite></blockquote>
-            <blockquote><p>“No sabía por dónde empezar y el checklist solucionó eso.”</p><cite>Novia organizando su boda</cite></blockquote>
-          </div>
-        </div>
-
-        <div class="kit-v32-price-card reveal" id="sistema-precio">
-          <p class="kit-v32-kicker">Acceso de lanzamiento</p>
-          <h3>Tu Boda Organizada</h3>
-          <div class="kit-v32-price"><span>USD 37</span><strong>USD 37</strong></div>
-          <p>Precio de lanzamiento. Luego sube a USD 47. Pago único y acceso inmediato.</p>
-          <a data-hotmart-cta="precio_sistema" class="btn kit-btn kit-v32-main-btn" href="https://pay.hotmart.com/W106077396L?checkoutMode=0&bid=1782328955549&utm_source=instagram&utm_medium=dm_manychat&utm_campaign=kit_musical_novias&utm_content=reel_kit_musical_01&sck=ig_dm_reel_kit_musical_01" target="_blank" rel="noopener">
-            <span>Quiero empezar a organizar mi boda</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
-
-        <div class="kit-v32-guarantee reveal">
-          <span aria-hidden="true">🛡️</span>
-          <div>
-            <h3>Garantía de 7 días.</h3>
-            <p>Probalo. Si sentís que no te ayuda a organizar la música de tu boda, te devolvemos el dinero.</p>
-          </div>
-        </div>
-
-        <div class="kit-v32-faq reveal">
-          <details open>
-            <summary>¿Cómo recibo el sistema?</summary>
-            <p>Después de la compra te llega un correo con el acceso. Revisá también spam o correo no deseado.</p>
-          </details>
-          <details>
-            <summary>¿Sirve si ya tengo canciones elegidas?</summary>
-            <p>Sí. Te ayuda a ordenar esas canciones, ubicarlas en el momento correcto y completar lo que falte.</p>
-          </details>
-          <details>
-            <summary>¿Lo puedo compartir con mi DJ o planner?</summary>
-            <p>Sí. Está pensado para coordinar de forma clara con DJ, wedding planner o músicos.</p>
-          </details>
-          <details>
-            <summary>¿Es solo para bodas religiosas?</summary>
-            <p>No. Sirve para ceremonias civiles, religiosas, simbólicas, cóctel, recepción y momentos especiales.</p>
-          </details>
-        </div>
-
-        <div class="kit-v32-final reveal">
-          <h3>Tu boda va a pasar una sola vez.</h3>
-          <p>Que la música sea uno de los recuerdos más lindos.</p>
-          <a data-hotmart-cta="final_sistema" class="btn kit-btn kit-v32-main-btn" href="https://pay.hotmart.com/W106077396L?checkoutMode=0&bid=1782328955549&utm_source=instagram&utm_medium=dm_manychat&utm_campaign=kit_musical_novias&utm_content=reel_kit_musical_01&sck=ig_dm_reel_kit_musical_01" target="_blank" rel="noopener">
-            <span>Quiero empezar a organizar mi boda</span>
-            <span aria-hidden="true">→</span>
-          </a>
+        <div class="center reveal">
+          <a class="btn btn-outline" href="./reviews/">Ver reseñas</a>
         </div>
       </div>
     </section>
@@ -494,21 +270,53 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <img src="./assets/fotos/duo-violin-piano-boda.webp" alt="Dúo con piano" width="1200" height="1200">
             <div class="wedding-overlay"><h3>María & Diego</h3></div>
           </a>
-          <a href="./bodas/carlos-leticia/" class="wedding-card wedding-card-square reveal">
+          <a href="./bodas/sofi-pablo/" class="wedding-card wedding-card-square reveal">
             <img src="./assets/fotos/detalle-ceremonia-musica.webp" alt="Detalle editorial" width="1200" height="1200">
             <div class="wedding-overlay"><h3>Sofi & Pablo</h3></div>
           </a>
-          <a href="./bodas/ana-jose/" class="wedding-card wedding-card-square reveal delay-1">
+          <a href="./bodas/camila-nico/" class="wedding-card wedding-card-square reveal delay-1">
             <img src="./assets/fotos/votos-boda-musica-en-vivo.webp" alt="Votos y silencios" width="1200" height="1200">
             <div class="wedding-overlay"><h3>Camila & Nico</h3></div>
           </a>
-          <a href="./bodas/maria-diego/" class="wedding-card wedding-card-square reveal delay-2">
+          <a href="./bodas/lucia-martin/" class="wedding-card wedding-card-square reveal delay-2">
             <img src="./assets/fotos/salida-novios-musica-violin.webp" alt="Salida de la ceremonia" width="1200" height="1200">
             <div class="wedding-overlay"><h3>Lucía & Martín</h3></div>
           </a>
         </div>
       </div>
     </section>
+
+    <section class="section cta-band" id="test-novios">
+      <div class="container cta-band-box reveal">
+        <div>
+          <p class="eyebrow">Test para novios</p>
+          <h2>Descubran qué experiencia musical encaja mejor con su boda</h2>
+          <p>El test ayuda a identificar el estilo emocional de la boda, el rol de la música y el formato ideal para su historia.</p>
+        </div>
+        <div class="cta-band-actions">
+          <a class="btn" href="./test/">Hacer el Test para Novios</a>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section organizer-teaser" id="organiza-tu-boda" aria-labelledby="org-title">
+      <div class="container org-card reveal">
+        <div class="org-copy">
+          <p class="eyebrow">Tu Boda Organizada · El Violín de Ceci</p>
+          <h2 id="org-title">Que organizar tu boda no te impida disfrutarla.</h2>
+          <p>Una plataforma para organizar la música, el presupuesto, los invitados, los proveedores y cada detalle importante de tu boda desde un solo lugar.</p>
+          <ul class="org-points">
+            <li>Personalización de Música</li><li>Checklist</li><li>Presupuesto</li><li>Invitados</li><li>Proveedores</li><li>Cronograma</li>
+          </ul>
+        </div>
+        <div class="org-side">
+          <p class="org-price"><span data-org-price>USD 37</span><small>Pago único · acceso inmediato · garantía de 7 días</small></p>
+          <a class="btn" data-cta="organizador" href="https://tu-boda-organizada.vercel.app/?utm_source=elviolindececi&amp;utm_medium=web&amp;utm_campaign=home_organizador" target="_blank" rel="noopener">Conocer Tu Boda Organizada →</a>
+        </div>
+      </div>
+    </section>
+
 
     <section class="section section-soft" id="prensa">
       <div class="container">
@@ -556,33 +364,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
     </section>
 
-    <section class="section" id="testimonios">
-      <div class="container">
-        <div class="section-heading reveal">
-          <p class="eyebrow">Testimonios</p>
-          <h2>La emoción también se puede contar</h2>
-        </div>
-
-        <div class="cards-grid testimonials-grid">
-          <article class="quote-card reveal">
-            <p>“La música convirtió nuestra ceremonia en un momento mágico. No era solo música: era emoción pura.”</p>
-            <strong>Laura &amp; Andrés</strong>
-          </article>
-          <article class="quote-card reveal delay-1">
-            <p>“Desde la primera reunión entendimos que Ceci no solo tocaba el violín. Diseñó la experiencia completa.”</p>
-            <strong>Sofía &amp; Martín</strong>
-          </article>
-          <article class="quote-card reveal delay-2">
-            <p>“El momento de la entrada fue simplemente inolvidable. Se sintió elegante, íntimo y profundamente nuestro.”</p>
-            <strong>Mariana &amp; Felipe</strong>
-          </article>
-        </div>
-
-        <div class="center reveal">
-          <a class="btn btn-outline" href="./reviews/">Ver reseñas</a>
-        </div>
-      </div>
-    </section>
 
     <section class="section section-soft" id="blog">
       <div class="container blog-box reveal">
@@ -634,12 +415,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <script src="app.js"></script>
 
-  <div class="kit-sticky-mobile kit-v32-sticky is-visible" aria-label="Acceso rápido al Sistema Banda Sonora">
-    <div>
-      <strong>Tu Boda Organizada</strong>
-      <span>USD 37 · acceso inmediato</span>
-    </div>
-    <a data-hotmart-cta="sticky_sistema" href="https://pay.hotmart.com/W106077396L?checkoutMode=0&bid=1782328955549&utm_source=instagram&utm_medium=dm_manychat&utm_campaign=kit_musical_novias&utm_content=reel_kit_musical_01&sck=ig_dm_reel_kit_musical_01" target="_blank" rel="noopener">Acceder</a>
+  <div class="contact-sticky" id="contactSticky" aria-label="Consultar disponibilidad" hidden>
+    <div><strong>¿Ya tienen fecha?</strong><span>Consultá disponibilidad sin compromiso</span></div>
+    <a class="btn btn-small" href="./booking/" data-cta="sticky_reservar">Reservar</a>
+    <a class="contact-sticky-wa" href="https://wa.me/595985689454?text=%C2%A1Hola%20Ceci!%20Quiero%20consultar%20disponibilidad%20para%20mi%20boda." target="_blank" rel="noopener" aria-label="Consultar por WhatsApp" data-cta="sticky_whatsapp">💬</a>
   </div>
 
   <script>

@@ -14,6 +14,7 @@
     .album-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:22px;border:1px solid rgba(240,210,162,.14);box-shadow:var(--shadow)}
     .album-copy{max-width:760px;margin-bottom:34px}
     @media (max-width: 900px){.album-grid{grid-template-columns:1fr}}
+    .header .nav-menu{position:static;display:flex;flex-direction:row;align-items:center;gap:14px;padding:0;background:none;border:0;box-shadow:none}
   </style>
 </head>
 <body>
@@ -54,7 +55,10 @@
     const titles = {
       'carlos-leticia': 'Carlos & Leticia',
       'ana-jose': 'Ana & José',
-      'maria-diego': 'María & Diego'
+      'maria-diego': 'María & Diego',
+      'sofi-pablo': 'Sofi & Pablo',
+      'camila-nico': 'Camila & Nico',
+      'lucia-martin': 'Lucía & Martín'
     };
     const slug = location.pathname.split('/').filter(Boolean).slice(-1)[0];
     const title = titles[slug] || 'Galería';
