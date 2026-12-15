@@ -38,6 +38,14 @@ CHAPTERS = {
 }
 PHOTO_SIZE = {"cecilia-lezcano-violinista-bodas.webp": (1200, 1600), "violin-boda-ceremonia-principal.webp": (1400, 2000)}
 
+# Foto propia de un artículo (reemplaza la del capítulo): archivo, alt, pie, tamaño y encuadre del recorte 16:9
+ARTICLE_PHOTOS = {
+    42: {"file": "beso-recien-casados-salida-ceremonia-boda-paraguay.webp",
+         "alt": "Recién casados se besan a la salida de la ceremonia mientras los invitados les lanzan pétalos blancos",
+         "caption": "La salida de la ceremonia: el beso, los pétalos y ese momento que después vas a extrañar.",
+         "size": (734, 1280), "position": "50% 38%"},
+}
+
 # ── Rutas de recomendación (del documento; IDs estables) ────────────────────
 ROUTES = {
     "inicio":      ("El comienzo de todo", "Antes de resolver cada detalle, construí una visión compartida y definí tus prioridades.", [1, 2, 4, 50, 13, 3]),
@@ -304,6 +312,16 @@ def build_article(a):
     ch_name, ch_topic, ch_when, photo = CHAPTERS[a["chapter"]]
     url = f"{SITE}/blog/{a['slug']}/"
     w, h = PHOTO_SIZE.get(photo, (1200, 900))
+    own = ARTICLE_PHOTOS.get(a["id"])
+    alt, caption, img_style = f"{ch_name} · El Violín de Ceci", "", ""
+    if own:
+        photo, alt, caption = own["file"], own["alt"], own["caption"]
+        w, h = own["size"]
+        img_style = f' style="object-position:{own["position"]}"'
+    figcap = f"\n          <figcaption>{html.escape(caption)}</figcaption>" if caption else ""
+    image_ld = (f"{SITE}/assets/fotos/{photo}" if not own else
+                {"@type": "ImageObject", "url": f"{SITE}/assets/fotos/{photo}", "width": w, "height": h,
+                 "caption": alt, "creditText": "El Violín de Ceci", "copyrightNotice": "© El Violín de Ceci"})
     kind = cta_type(a)
     idx = a["id"]
     prev_a, next_a = BY_ID.get(idx - 1), BY_ID.get(idx + 1)
@@ -313,7 +331,7 @@ def build_article(a):
     body = re.sub(r'<tr class="[^"]*">', "<tr>", body)  # pandoc usa class="header", que choca con .header del sitio
     ld = {
         "@context": "https://schema.org", "@type": "BlogPosting", "headline": a["title"], "description": a["excerpt"],
-        "image": f"{SITE}/assets/fotos/{photo}", "datePublished": PUBLISH_DATE, "inLanguage": "es",
+        "image": image_ld, "datePublished": PUBLISH_DATE, "inLanguage": "es",
         "mainEntityOfPage": url, "articleSection": ch_name, "wordCount": a["word_count"],
         "isPartOf": {"@type": "Blog", "name": JOURNAL_NAME, "url": f"{SITE}/blog/"},
         "author": {"@type": "Person", "name": "Ceci Lezcano", "url": f"{SITE}/", "sameAs": ["https://instagram.com/elviolindececi"]},
@@ -321,7 +339,9 @@ def build_article(a):
     }
     extra = (f'  <meta property="article:published_time" content="{PUBLISH_DATE}" />\n'
              f'  <meta property="article:section" content="{e(ch_name)}" />\n'
-             f'  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')
+             + (f'  <meta property="og:image:width" content="{w}" />\n  <meta property="og:image:height" content="{h}" />\n'
+                f'  <meta property="og:image:alt" content="{e(alt)}" />\n' if own else "")
+             + f'  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')
     related = "".join(card(BY_ID[i], "../", ' data-wj-related="1"') for i in related_ids(a))
     nav = '<nav class="wj-prevnext" aria-label="Artículos">'
     nav += (f'<a href="../{prev_a["slug"]}/"><small>← Anterior</small>{e(prev_a["title"])}</a>' if prev_a else "<span></span>")
@@ -341,7 +361,7 @@ def build_article(a):
           <span>{e(ch_when)}</span>
         </div>
         <figure class="wj-cover">
-          <img src="../../assets/fotos/{photo}" alt="{e(ch_name)} · El Violín de Ceci" width="{w}" height="{h}" fetchpriority="high">
+          <img src="../../assets/fotos/{photo}" alt="{e(alt)}" width="{w}" height="{h}" fetchpriority="high"{img_style}>{figcap}
         </figure>
         <div class="wj-body">
 {body}
