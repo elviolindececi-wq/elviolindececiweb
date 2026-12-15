@@ -1,0 +1,29 @@
+rules_version = '2';
+// El Violín de Ceci · Firestore
+// Desde la web solo se pueden CREAR recuerdos (con consentimiento) en "recuerdos".
+// Nadie puede leerlos, cambiarlos ni borrarlos desde el sitio: solo Ceci, desde la consola de Firebase.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function texto(d, campo, max) {
+      return d.get(campo, '') is string && d.get(campo, '').size() <= max;
+    }
+    match /recuerdos/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['p1', 'p2', 'p3', 'p4', 'nombre', 'consentimiento', 'articulo', 'creado'])
+        && request.resource.data.keys().hasAll(['consentimiento', 'articulo', 'creado'])
+        && request.resource.data.consentimiento == true
+        && request.resource.data.creado == request.time
+        && request.resource.data.articulo is int
+        && texto(request.resource.data, 'p1', 2000)
+        && texto(request.resource.data, 'p2', 2000)
+        && texto(request.resource.data, 'p3', 2000)
+        && texto(request.resource.data, 'p4', 2000)
+        && texto(request.resource.data, 'nombre', 80)
+        && (request.resource.data.get('p1', '').size() + request.resource.data.get('p2', '').size()
+            + request.resource.data.get('p3', '').size() + request.resource.data.get('p4', '').size()) > 0;
+      allow read, update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

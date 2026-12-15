@@ -266,3 +266,103 @@
     if (startActions) startActions.hidden = true;
   }
 })();
+
+/* Espacio de recuerdos "If I could live it all again…" (artículo 42).
+   Sin la casilla de consentimiento, queda solo en el dispositivo (localStorage).
+   Con consentimiento, se guarda en Firestore (proyecto el-violin-de-ceci, colección "recuerdos") vía REST.
+   Las reglas solo permiten crear; nadie puede leerlo desde el sitio. */
+(function () {
+  "use strict";
+  var box = document.querySelector("[data-wj-memories]");
+  if (!box) return;
+  var articleId = Number(box.getAttribute("data-wj-memories"));
+  var key = "wj-memories-" + articleId;
+  var areas = Array.prototype.slice.call(box.querySelectorAll("[data-wj-mem]"));
+  var nameInput = box.querySelector("[data-wj-mem-name]");
+  var consent = box.querySelector("[data-wj-mem-consent]");
+  var saveBtn = box.querySelector("[data-wj-mem-save]");
+  var copyBtn = box.querySelector("[data-wj-mem-copy]");
+  var status = box.querySelector("[data-wj-mem-status]");
+  var started = false;
+  var ENDPOINT = "https://firestore.googleapis.com/v1/projects/el-violin-de-ceci/databases/(default)/documents:commit";
+  function track(name, params) { if (typeof window.wjTrack === "function") window.wjTrack(name, params); }
+  function done(msg) { if (status) status.textContent = msg; }
+  function filledCount() { return areas.filter(function (t) { return t.value.trim(); }).length; }
+  function refresh() { saveBtn.disabled = !(consent.checked && filledCount() > 0); }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(key) || "{}");
+    areas.forEach(function (t) { if (saved[t.getAttribute("data-wj-mem")]) t.value = saved[t.getAttribute("data-wj-mem")]; });
+    if (saved.nombre && nameInput) nameInput.value = saved.nombre;
+  } catch (e) {}
+  function save() {
+    var data = {};
+    areas.forEach(function (t) { data[t.getAttribute("data-wj-mem")] = t.value; });
+    if (nameInput) data.nombre = nameInput.value;
+    try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+  }
+  areas.concat(nameInput ? [nameInput] : []).forEach(function (t) {
+    t.addEventListener("input", function () {
+      save(); refresh();
+      if (!started) { started = true; track("memories_start", { article_id: articleId }); }
+    });
+  });
+  consent.addEventListener("change", refresh);
+  refresh();
+
+  function text() {
+    var out = ["If I could live it all again… · Mis recuerdos de boda", ""];
+    areas.forEach(function (t) { if (t.value.trim()) out.push(t.getAttribute("data-q"), t.value.trim(), ""); });
+    out.push("— The Wedding Journal by Ceci Lezcano · elviolindececi.com");
+    return out.join("\n");
+  }
+  copyBtn.addEventListener("click", function () {
+    var filled = filledCount();
+    if (!filled) { done("Escribí al menos un recuerdo para poder copiarlo."); areas[0].focus(); return; }
+    var value = text();
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = value; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      done(ok ? "¡Copiado! Guardalo en tus notas para leerlo en cada aniversario." : "No se pudo copiar automáticamente: seleccioná el texto y copialo a mano.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(function () { done("¡Copiado! Guardalo en tus notas para leerlo en cada aniversario."); }, fallback);
+    } else { fallback(); }
+    track("memories_copy", { article_id: articleId, answers: filled });
+  });
+
+  function randomId() {
+    var c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", out = "";
+    var arr = new Uint8Array(20);
+    (window.crypto || window.msCrypto).getRandomValues(arr);
+    for (var i = 0; i < arr.length; i++) out += c[arr[i] % c.length];
+    return out;
+  }
+  saveBtn.addEventListener("click", function () {
+    if (!consent.checked || !filledCount()) { refresh(); return; }
+    var fields = { consentimiento: { booleanValue: true }, articulo: { integerValue: String(articleId) } };
+    areas.forEach(function (t, i) { fields["p" + (i + 1)] = { stringValue: t.value.trim().slice(0, 2000) }; });
+    var nombre = nameInput ? nameInput.value.trim().slice(0, 80) : "";
+    if (nombre) fields.nombre = { stringValue: nombre };
+    var body = { writes: [{
+      update: { name: "projects/el-violin-de-ceci/databases/(default)/documents/recuerdos/" + randomId(), fields: fields },
+      updateTransforms: [{ fieldPath: "creado", setToServerValue: "REQUEST_TIME" }],
+      currentDocument: { exists: false }
+    }] };
+    saveBtn.disabled = true; done("Guardando…");
+    fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        done("¡Gracias! Tus recuerdos le llegaron a Ceci 🤍");
+        saveBtn.querySelector("span").textContent = "Recuerdos compartidos";
+        track("memories_share", { article_id: articleId, answers: filledCount() });
+      })
+      .catch(function () {
+        saveBtn.disabled = false;
+        done("No pudimos guardarlos ahora. Probá de nuevo en un rato o usá “Copiar mis recuerdos”.");
+        track("memories_share_error", { article_id: articleId });
+      });
+  });
+})();

@@ -163,6 +163,46 @@ ARTICLE_MODULE = {
 assert set(ARTICLE_MODULE) == set(range(1, 56))
 LANDING = "https://tu-boda-organizada.vercel.app/"
 
+MEMORY_QUESTIONS = [
+    "¿Qué momento de tu boda volverías a vivir?",
+    "¿Qué canción te transporta inmediatamente a ese día?",
+    "¿Qué detalle te emocionó más de lo que imaginabas?",
+    "¿Qué le dirías hoy a tu versión de recién comprometida?",
+]
+
+def memories_html(a):
+    fields = "".join(
+        f'<label class="wj-mem-field"><span>{html.escape(q)}</span>'
+        f'<textarea rows="2" data-wj-mem="{i}" data-q="{html.escape(q)}" placeholder="Escribí tu recuerdo…"></textarea></label>'
+        for i, q in enumerate(MEMORY_QUESTIONS))
+    heart = ('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" '
+             'stroke-linejoin="round" d="M12 20s-7-4.4-9.3-8.6C1.2 8.6 2.9 5 6.4 5c2 0 3.3 1.1 4 2.3h3.2C14.3 6.1 15.6 5 17.6 5c3.5 0 5.2 3.6 3.7 6.4C19 15.6 12 20 12 20z"/></svg>')
+    return f'''<section class="wj-memories" data-wj-memories="{a["id"]}" aria-labelledby="wj-mem-title">
+  <figure class="wj-mem-photo">
+    <img src="../../assets/fotos/votos-boda-musica-en-vivo.webp" alt="Librito de votos de boda atado con una cinta, en manos de la novia" width="1200" height="900" loading="lazy">
+    <figcaption>The Wedding Journal · After the I Do</figcaption>
+  </figure>
+  <div class="wj-mem-inner">
+    <h2 id="wj-mem-title">If I could live it all again…</h2>
+    <p class="wj-mem-lead">Hay recuerdos que merecen quedarse para siempre. Este pequeño espacio es para vos.</p>
+    <hr>
+    {fields}
+    <label class="wj-mem-field"><span>Tu nombre <em>(opcional)</em></span><input type="text" maxlength="80" autocomplete="given-name" data-wj-mem-name placeholder="Para que Ceci sepa de quién es"></label>
+    <label class="wj-mem-consent"><input type="checkbox" data-wj-mem-consent> <span>Quiero compartir estos recuerdos con Ceci. Se guardan de forma privada y solo ella puede leerlos.</span></label>
+    <button type="button" class="wj-mem-btn is-primary" data-wj-mem-save disabled>{heart}<span>Guardar y compartir con Ceci</span></button>
+    <button type="button" class="wj-mem-btn" data-wj-mem-copy><span>Copiar mis recuerdos</span></button>
+    <p class="wj-mem-note" data-wj-mem-status role="status">Un recuerdo personal para volver a leer cada aniversario.</p>
+    <p class="wj-mem-privacy">Si no marcás la casilla, lo que escribís queda solo en tu dispositivo.</p>
+  </div>
+</section>
+        '''
+
+def tags_html(a):
+    if not a.get("tags"):
+        return ""
+    items = "".join(f"<li>{html.escape(t)}</li>" for t in a["tags"])
+    return f'<ul class="wj-tags" aria-label="Etiquetas">{items}</ul>\n        '
+
 def solve_html(a):
     from urllib.parse import urlencode
     key = ARTICLE_MODULE[a["id"]]
@@ -330,10 +370,12 @@ def build_article(a):
     body = re.sub(r"<colgroup>.*?</colgroup>\s*", "", body, flags=re.S)
     body = re.sub(r'<tr class="[^"]*">', "<tr>", body)  # pandoc usa class="header", que choca con .header del sitio
     ld = {
-        "@context": "https://schema.org", "@type": "BlogPosting", "headline": a["title"], "description": a["excerpt"],
+        "@context": "https://schema.org", "@type": "BlogPosting", "headline": a.get("seo_title") or a["title"], **({"alternativeHeadline": a["title"]} if a.get("seo_title") else {}), "description": a.get("description") or a["excerpt"],
         "image": image_ld, "datePublished": PUBLISH_DATE, "inLanguage": "es",
         "mainEntityOfPage": url, "articleSection": ch_name, "wordCount": a["word_count"],
         "isPartOf": {"@type": "Blog", "name": JOURNAL_NAME, "url": f"{SITE}/blog/"},
+        **({"keywords": ", ".join(a.get("keywords", []) + [t for t in a.get("tags", []) if t.lower() not in a.get("keywords", [])])} if a.get("tags") or a.get("keywords") else {}),
+        **({"audience": {"@type": "Audience", "audienceType": a["journey_stage"]}} if a.get("journey_stage") else {}),
         "author": {"@type": "Person", "name": "Ceci Lezcano", "url": f"{SITE}/", "sameAs": ["https://instagram.com/elviolindececi"]},
         "publisher": {"@type": "Organization", "name": "El Violín de Ceci", "url": f"{SITE}/"},
     }
@@ -341,20 +383,23 @@ def build_article(a):
              f'  <meta property="article:section" content="{e(ch_name)}" />\n'
              + (f'  <meta property="og:image:width" content="{w}" />\n  <meta property="og:image:height" content="{h}" />\n'
                 f'  <meta property="og:image:alt" content="{e(alt)}" />\n' if own else "")
+             + "".join(f'  <meta property="article:tag" content="{e(t)}" />\n' for t in a.get("tags", []))
+             + (f'  <meta name="keywords" content="{e(", ".join(a.get("keywords") or a["tags"]))}" />\n' if a.get("tags") or a.get("keywords") else "")
              + f'  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')
     related = "".join(card(BY_ID[i], "../", ' data-wj-related="1"') for i in related_ids(a))
     nav = '<nav class="wj-prevnext" aria-label="Artículos">'
     nav += (f'<a href="../{prev_a["slug"]}/"><small>← Anterior</small>{e(prev_a["title"])}</a>' if prev_a else "<span></span>")
     nav += (f'<a class="is-next" href="../{next_a["slug"]}/"><small>Siguiente →</small>{e(next_a["title"])}</a>' if next_a else "<span></span>")
     nav += "</nav>"
-    page = head(f"{a['title']} | {JOURNAL_NAME}", a["excerpt"], url, photo, "../../", extra=extra)
+    seo_title = a.get("seo_title") or a["title"]
+    page = head(f"{seo_title} | {JOURNAL_NAME}", a.get("description") or a["excerpt"], url, photo, "../../", extra=extra)
     page += f'''
   <main>
     <div class="wj-progress-bar" aria-hidden="true"><i data-wj-progress></i></div>
     <article class="section wj-article" data-article-id="{idx}">
       <div class="container wj-wrap">
         <p class="wj-breadcrumb"><a href="../">Blog</a> <span>/</span> <a href="../#capitulo-{a['chapter']:02d}">Capítulo {a['chapter']:02d} · {e(ch_name)}</a></p>
-        <h1 class="wj-title">{e(a["title"])}</h1>
+        <h1 class="wj-title">{e(a["title"])}</h1>{f'<p class="wj-dek">{e(a["dek"])}</p>' if a.get("dek") else ""}
         <div class="wj-meta">
           <span>Por <strong>Ceci Lezcano</strong> | El Violín de Ceci</span>
           <span>Nº {idx:02d} · {reading_time(a["word_count"])}</span>
@@ -366,9 +411,9 @@ def build_article(a):
         <div class="wj-body">
 {body}
         </div>
-        {solve_html(a)}
+        {tags_html(a)}{memories_html(a) if a.get("memories") else ""}{"" if a.get("no_sales") else solve_html(a)}
         {share_html(a["title"], url)}
-        {cta_html(kind, a["slug"]) if kind != "organizer" else ""}
+        {cta_html(kind, a["slug"]) if kind != "organizer" and not a.get("no_sales") else ""}
         {SIGNATURE_SHORT}
         <section class="wj-related" aria-labelledby="wj-related-title">
           <h2 id="wj-related-title">Para seguir leyendo</h2>
