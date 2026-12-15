@@ -1,0 +1,441 @@
+#!/usr/bin/env python3
+"""Genera "The Wedding Journal by Ceci Lezcano" en /blog/ a partir de _journal/articles.json.
+
+Uso:  python3 _journal/build.py      (solo Python estándar; regenera blog/ y sitemap)
+
+- blog/index.html              portada del Journal + test My Wedding Journey + catálogo por capítulos
+- blog/<slug>/index.html       los 55 artículos (CTA por tipo, firma, relacionados, anterior/siguiente)
+- blog/journal.css / journal.js   estilos y comportamiento (búsqueda, test, precio, eventos)
+- sitemap.xml                  agrega/actualiza las URLs del Journal
+
+La carpeta _journal/ empieza con "_" y GitHub Pages (Jekyll) no la publica.
+"""
+import html, json, re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BLOG = ROOT / "blog"
+SITE = "https://elviolindececi.com"
+PUBLISH_DATE = "2026-12-14"
+JOURNAL_NAME = "The Wedding Journal by Ceci Lezcano"
+
+ARTICLES = json.loads((Path(__file__).parent / "articles.json").read_text(encoding="utf-8"))
+BY_ID = {a["id"]: a for a in ARTICLES}
+
+# ── Mapa editorial (del documento) ──────────────────────────────────────────
+CHAPTERS = {
+    1: ("¡Me caso! — El comienzo", "Compromiso, primeras decisiones y presupuesto", "12 a 18 meses antes", "cecilia-lezcano-violinista-bodas.webp"),
+    2: ("Imaginando nuestra boda", "Estilo, identidad, locación y experiencia", "10 a 12 meses antes", "ceremonia-boda-aire-libre.webp"),
+    3: ("El equipo detrás del gran día", "Wedding planners, proveedores y contratación", "8 a 12 meses antes", "duo-violin-piano-boda.webp"),
+    4: ("Diseñando la ceremonia", "Iglesia, civil, cortejos y protocolos", "5 a 8 meses antes", "violin-boda-ceremonia-principal.webp"),
+    5: ("La banda sonora de nuestra historia", "Música en vivo, repertorios, entradas y baile", "3 a 6 meses antes", "detalle-ceremonia-musica.webp"),
+    6: ("La experiencia de nuestros invitados", "Recepción, ambientación y entretenimiento", "2 a 4 meses antes", "salida-novios-musica-violin.webp"),
+    7: ("La cuenta regresiva", "Timing, imprevistos y coordinación", "Último mes", "votos-boda-musica-en-vivo.webp"),
+    8: ("Hoy nos casamos", "Emociones y preparativos", "Día de la boda", "entrada-novia-violin.webp"),
+    9: ("Después del sí", "Recuerdos y agradecimientos", "Después de la boda", "salida-novios-musica-violin.webp"),
+    10: ("Behind the Wedding", "Wedding planners y profesionales", "Contenido transversal", "duo-violin-piano-boda.webp"),
+    11: ("Guías complementarias de organización y protocolo", "Contenido transversal para diferentes etapas", "Contenido transversal", "ceremonia-boda-aire-libre.webp"),
+}
+PHOTO_SIZE = {"cecilia-lezcano-violinista-bodas.webp": (1200, 1600), "violin-boda-ceremonia-principal.webp": (1400, 2000)}
+
+# ── Rutas de recomendación (del documento; IDs estables) ────────────────────
+ROUTES = {
+    "inicio":      ("El comienzo de todo", "Antes de resolver cada detalle, construí una visión compartida y definí tus prioridades.", [1, 2, 4, 50, 13, 3]),
+    "ideas":       ("De las ideas a la realidad", "Es momento de darle identidad a tu celebración y elegir un lugar que acompañe esa visión.", [5, 6, 7, 8, 52, 51]),
+    "equipo":      ("Construyendo tu equipo", "Priorizá las reservas importantes, compará propuestas completas y definí quién coordinará tu día.", [13, 9, 11, 10, 12, 4]),
+    "altar":       ("Camino al altar", "Construí una ceremonia que refleje tu historia, respetando las formalidades y el protocolo.", [14, 15, 16, 17, 18, 19, 55, 45, 36]),
+    "banda":       ("La banda sonora de tu historia", "Elegí qué quieren sentir en cada momento y convertí sus canciones en una experiencia.", [20, 22, 23, 24, 21, 25, 26]),
+    "experiencia": ("Una experiencia para compartir", "Pensá en la bienvenida, la recepción y la energía que querés crear junto a tus invitados.", [27, 28, 29, 30, 54, 53, 31, 51, 52]),
+    "cuenta":      ("La cuenta regresiva", "Ahora conviene confirmar, delegar y coordinar lo que falta. Empezá por los pendientes esenciales.", [34, 32, 33, 35, 36, 38]),
+    "granDia":     ("El gran día está acá", "Todo lo que preparaste merece ser vivido. Dejá las decisiones operativas en manos de tu equipo.", [37, 38, 39, 40]),
+    "despues":     ("Después del sí", "Conservá los recuerdos, agradecé y disfrutá del nuevo capítulo que están comenzando.", [41, 42, 43]),
+    "pro":         ("Behind the Wedding", "Una ruta para profesionales que quieren integrar música, protocolo y producción con sensibilidad.", [44, 45, 46, 47, 48, 49, 35]),
+}
+ROUTE_CTA = {"inicio": "organizer", "ideas": "organizer", "equipo": "organizer", "altar": "music", "banda": "music",
+             "experiencia": "music", "cuenta": "organizer", "granDia": "none", "despues": "none", "pro": "pro"}
+
+# ── CTA por artículo (organizer / music / pro / none) ───────────────────────
+def cta_type(a):
+    i, ch = a["id"], a["chapter"]
+    if ch in (1, 2, 3, 11):
+        return "music" if i == 54 else "organizer"
+    if ch in (4, 5):
+        return "music"
+    if ch == 6:
+        return "music" if i in (27, 28, 29) else "organizer"
+    if ch == 7:
+        return "music" if i == 35 else "organizer"
+    if ch == 8:
+        return "none" if i == 37 else "music"
+    if ch == 9:
+        return "music" if i == 41 else "none"
+    return "pro"
+
+ORGANIZER_URL = "https://tu-boda-organizada.vercel.app/?utm_source=blog&utm_medium=organic&utm_campaign=wedding_journal&utm_content={slug}"
+MUSIC_URL = "../../#formatos"
+PRO_URL = "https://wa.me/595985689454"
+
+def cta_html(kind, slug, depth="../../"):
+    if kind == "organizer":
+        return f'''<aside class="wj-cta is-organizer" data-cta-type="organizer">
+  <p class="eyebrow">Organizador de Bodas by Ceci Lezcano</p>
+  <h2>Organizá tu boda con claridad, no con estrés.</h2>
+  <p>Creé una herramienta digital pensada para acompañarte durante cada etapa de tu planificación. Centralizá tus decisiones, organizá tus pendientes y disfrutá del proceso.</p>
+  <p class="wj-cta-price"><span data-wj-price>USD 37</span> · Pago único · Acceso inmediato</p>
+  <a class="btn" data-wj-cta="organizer" href="{html.escape(ORGANIZER_URL.format(slug=slug))}" target="_blank" rel="noopener noreferrer">Descubrí el Organizador de Bodas</a>
+</aside>'''
+    if kind == "music":
+        return f'''<aside class="wj-cta is-music" data-cta-type="music">
+  <p class="eyebrow">El Violín de Ceci</p>
+  <h2>Cada historia de amor merece su propia banda sonora.</h2>
+  <p>Si estás imaginando cómo querés que suene tu boda, me encantaría acompañarte. Diseñemos juntos una experiencia musical que represente su historia.</p>
+  <a class="btn" data-wj-cta="music" href="{depth}#formatos">Conocé las experiencias musicales de El Violín de Ceci</a>
+</aside>'''
+    if kind == "pro":
+        return f'''<aside class="wj-cta is-pro" data-cta-type="pro">
+  <p class="eyebrow">Behind the Wedding</p>
+  <h2>Las experiencias inolvidables se construyen en equipo.</h2>
+  <p>Si sos wedding planner y estás diseñando una celebración en Paraguay o en otro destino, me encantaría conocer tu propuesta. Creemos experiencias musicales que se integren naturalmente a cada historia.</p>
+  <a class="btn" data-wj-cta="pro" href="{PRO_URL}" target="_blank" rel="noopener noreferrer">Trabajemos juntos</a>
+</aside>'''
+    return ""
+
+SIGNATURE = '''<section class="wj-signature">
+  <div class="wj-signature-mark">🎻</div>
+  <div>
+    <p class="wj-signature-name">Ceci Lezcano</p>
+    <p class="wj-signature-role">Fundadora de El Violín de Ceci. Violinista · Artista de bodas · Creadora de experiencias musicales.</p>
+    <p>Soy violinista y acompaño a parejas a través de la música en uno de los días más importantes de sus vidas. Mi trabajo me ha permitido conocer de cerca el universo de las bodas, sus emociones, sus protocolos y todo aquello que sucede detrás de escena. Creé este espacio para compartir lo que aprendo en el camino y acompañarte a construir una celebración que no solamente se vea hermosa, sino que también se sienta profundamente tuya.</p>
+  </div>
+</section>'''
+
+# ── Relacionados: siguientes artículos de la ruta donde aparece; si no, del capítulo ──
+def related_ids(a, n=3):
+    for _, (_, _, ids) in ROUTES.items():
+        if a["id"] in ids:
+            k = ids.index(a["id"])
+            seq = ids[k + 1:] + ids[:k]
+            out = [i for i in seq if i != a["id"]][:n]
+            if len(out) == n:
+                return out
+    same = [x["id"] for x in ARTICLES if x["chapter"] == a["chapter"] and x["id"] != a["id"]]
+    return (same + [x["id"] for x in ARTICLES if x["id"] != a["id"] and x["id"] not in same])[:n]
+
+# ── Plantillas compartidas ──────────────────────────────────────────────────
+TRACKING = '''  <!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-W8CTKLR2');</script>
+<!-- End Google Tag Manager -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xctlj823mb");
+</script>'''
+NOSCRIPT = '''  <!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W8CTKLR2"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->'''
+
+def head(title, description, canonical, image, depth, og_type="article", extra=""):
+    e = html.escape
+    return f'''<!doctype html>
+<html lang="es">
+<head>
+{TRACKING}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{e(title)}</title>
+  <meta name="description" content="{e(description)}" />
+  <meta name="author" content="Ceci Lezcano" />
+  <link rel="canonical" href="{canonical}" />
+  <meta name="theme-color" content="#081624" />
+  <meta property="og:type" content="{og_type}" />
+  <meta property="og:site_name" content="El Violín de Ceci" />
+  <meta property="og:title" content="{e(title)}" />
+  <meta property="og:description" content="{e(description)}" />
+  <meta property="og:url" content="{canonical}" />
+  <meta property="og:image" content="{SITE}/assets/fotos/{image}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{depth}style.css" />
+  <link rel="stylesheet" href="{depth}blog/journal.css" />
+{extra}</head>
+<body class="wj">
+{NOSCRIPT}
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="{depth}">
+        <span class="brand-mark">🎻</span>
+        <span><strong>El Violín de Ceci</strong><small>The Wedding Journal</small></span>
+      </a>
+      <nav class="nav-menu wj-nav" aria-label="Journal">
+        <a href="{depth}">Inicio</a>
+        <a href="{depth}blog/">Journal</a>
+        <a href="{depth}booking/">Reservar</a>
+      </nav>
+    </div>
+  </header>
+'''
+
+def foot(depth):
+    return f'''
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>{JOURNAL_NAME}</strong>
+        <p>Historias, inspiración y todo lo que sucede antes del sí.</p>
+      </div>
+      <div class="footer-links">
+        <a href="{depth}blog/">The Wedding Journal</a>
+        <a href="{depth}blog/#my-wedding-journey">My Wedding Journey</a>
+        <a href="{depth}booking/">Reservar</a>
+        <a href="https://wa.me/595985689454" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+  <a class="whatsapp-float" href="https://wa.me/595985689454" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+  <script src="{depth}blog/journal.js" defer></script>
+</body>
+</html>
+'''
+
+def reading_time(words):
+    return f"{max(1, round(words / 200))} min de lectura"
+
+def card(a, href_prefix, extra_attrs=""):
+    ch = CHAPTERS[a["chapter"]][0]
+    e = html.escape
+    return (f'<a class="wj-card" href="{href_prefix}{a["slug"]}/" data-id="{a["id"]}" data-chapter="{a["chapter"]}"{extra_attrs}>'
+            f'<span class="wj-card-num">{a["id"]:02d}</span>'
+            f'<span class="wj-card-chapter">{e(ch)}</span>'
+            f'<strong>{e(a["title"])}</strong>'
+            f'<span class="wj-card-excerpt">{e(a["excerpt"])}</span></a>')
+
+# ── Artículo ────────────────────────────────────────────────────────────────
+def build_article(a):
+    e = html.escape
+    ch_name, ch_topic, ch_when, photo = CHAPTERS[a["chapter"]]
+    url = f"{SITE}/blog/{a['slug']}/"
+    w, h = PHOTO_SIZE.get(photo, (1200, 900))
+    kind = cta_type(a)
+    idx = a["id"]
+    prev_a, next_a = BY_ID.get(idx - 1), BY_ID.get(idx + 1)
+    body = re.sub(r'<h2 id="[^"]*">', "<h2>", a["body_html"])
+    body = re.sub(r'<table style="[^"]*">', '<div class="wj-table"><table>', body).replace("</table>", "</table></div>")
+    body = re.sub(r"<colgroup>.*?</colgroup>\s*", "", body, flags=re.S)
+    body = re.sub(r'<tr class="[^"]*">', "<tr>", body)  # pandoc usa class="header", que choca con .header del sitio
+    ld = {
+        "@context": "https://schema.org", "@type": "BlogPosting", "headline": a["title"], "description": a["excerpt"],
+        "image": f"{SITE}/assets/fotos/{photo}", "datePublished": PUBLISH_DATE, "inLanguage": "es",
+        "mainEntityOfPage": url, "articleSection": ch_name, "wordCount": a["word_count"],
+        "isPartOf": {"@type": "Blog", "name": JOURNAL_NAME, "url": f"{SITE}/blog/"},
+        "author": {"@type": "Person", "name": "Ceci Lezcano", "url": f"{SITE}/", "sameAs": ["https://instagram.com/elviolindececi"]},
+        "publisher": {"@type": "Organization", "name": "El Violín de Ceci", "url": f"{SITE}/"},
+    }
+    extra = (f'  <meta property="article:published_time" content="{PUBLISH_DATE}" />\n'
+             f'  <meta property="article:section" content="{e(ch_name)}" />\n'
+             f'  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')
+    related = "".join(card(BY_ID[i], "../", ' data-wj-related="1"') for i in related_ids(a))
+    nav = '<nav class="wj-prevnext" aria-label="Artículos">'
+    nav += (f'<a href="../{prev_a["slug"]}/"><small>← Anterior</small>{e(prev_a["title"])}</a>' if prev_a else "<span></span>")
+    nav += (f'<a class="is-next" href="../{next_a["slug"]}/"><small>Siguiente →</small>{e(next_a["title"])}</a>' if next_a else "<span></span>")
+    nav += "</nav>"
+    page = head(f"{a['title']} | {JOURNAL_NAME}", a["excerpt"], url, photo, "../../", extra=extra)
+    page += f'''
+  <main>
+    <article class="section wj-article" data-article-id="{idx}">
+      <div class="container wj-wrap">
+        <p class="wj-breadcrumb"><a href="../">The Wedding Journal</a> <span>/</span> <a href="../#capitulo-{a['chapter']:02d}">Capítulo {a['chapter']:02d} · {e(ch_name)}</a></p>
+        <h1 class="wj-title">{e(a["title"])}</h1>
+        <div class="wj-meta">
+          <span>Por <strong>Ceci Lezcano</strong> | El Violín de Ceci</span>
+          <span>Nº {idx:02d} · {reading_time(a["word_count"])}</span>
+          <span>{e(ch_when)}</span>
+        </div>
+        <figure class="wj-cover">
+          <img src="../../assets/fotos/{photo}" alt="{e(ch_name)} · El Violín de Ceci" width="{w}" height="{h}" fetchpriority="high">
+        </figure>
+        <div class="wj-body">
+{body}
+        </div>
+        {cta_html(kind, a["slug"])}
+        {SIGNATURE}
+        <section class="wj-related" aria-labelledby="wj-related-title">
+          <h2 id="wj-related-title">Para seguir leyendo</h2>
+          <div class="wj-grid">{related}</div>
+        </section>
+        <a class="wj-journey-link" href="../#my-wedding-journey" data-wj-journey-link>¿En qué capítulo de tu historia estás? <b>Descubrí tu etapa →</b></a>
+        {nav}
+      </div>
+    </article>
+  </main>
+'''
+    page += foot("../../")
+    out = BLOG / a["slug"] / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+
+# ── Portada del Journal ─────────────────────────────────────────────────────
+def build_home():
+    e = html.escape
+    url = f"{SITE}/blog/"
+    data = {
+        "articles": [{"id": a["id"], "slug": a["slug"], "title": a["title"], "excerpt": a["excerpt"], "chapter": a["chapter"]} for a in ARTICLES],
+        "chapters": {k: v[0] for k, v in CHAPTERS.items()},
+        "routes": {k: {"name": v[0], "message": v[1], "ids": v[2], "cta": ROUTE_CTA[k]} for k, v in ROUTES.items()},
+    }
+    chips = '<button type="button" class="wj-chip is-active" data-wj-chapter="all">Todos</button>' + "".join(
+        f'<button type="button" class="wj-chip" data-wj-chapter="{k}">{k:02d} · {e(v[0])}</button>' for k, v in CHAPTERS.items())
+    groups = ""
+    for k, (name, topic, when, _) in CHAPTERS.items():
+        items = [a for a in ARTICLES if a["chapter"] == k]
+        groups += f'''
+        <section class="wj-chapter" id="capitulo-{k:02d}" data-chapter="{k}">
+          <header><span class="wj-chapter-num">Capítulo {k:02d}</span><h3>{e(name)}</h3><p>{e(topic)} · {e(when)}</p></header>
+          <div class="wj-grid">{"".join(card(a, "./") for a in items)}</div>
+        </section>'''
+    q1 = [("nodate", "Todavía no tengo fecha"), ("gt12", "Faltan más de 12 meses"), ("m6_12", "Faltan entre 6 y 12 meses"),
+          ("m1_5", "Faltan entre 1 y 5 meses"), ("d2_30", "Faltan entre 2 y 30 días"), ("today", "Me caso hoy o mañana"),
+          ("after", "Ya me casé"), ("pro", "Soy wedding planner o profesional")]
+    q2 = [("start", "Estoy empezando: presupuesto, invitados y fecha"), ("place", "Tengo fecha, pero estoy definiendo el lugar o estilo"),
+          ("team", "Tengo lugar, me falta contratar parte del equipo"), ("ceremony", "Tengo equipo, me falta diseñar la ceremonia"),
+          ("music", "Estoy definiendo las canciones y la música"), ("reception", "Estoy organizando la recepción y la fiesta"),
+          ("final", "Tengo casi todo; faltan confirmaciones")]
+    q3 = [("auto", "No sé por dónde seguir; recomendame"), ("budget", "Organizarme y controlar mi presupuesto"),
+          ("style", "Elegir estilo o locación"), ("vendors", "Contratar proveedores o wedding planner"),
+          ("ceremony", "Entender la ceremonia y el protocolo"), ("music", "Elegir música y canciones"),
+          ("guests", "Diseñar la experiencia de mis invitados"), ("timing", "Cerrar el timing y los últimos detalles")]
+    def q(n, title, opts):
+        btns = "".join(f'<button type="button" class="wj-option" data-value="{c}">{e(t)}</button>' for c, t in opts)
+        return f'<fieldset class="wj-q" data-q="{n}" hidden><legend>{e(title)}</legend><div class="wj-options">{btns}</div></fieldset>'
+    ld = {"@context": "https://schema.org", "@type": "Blog", "name": JOURNAL_NAME, "url": url, "inLanguage": "es",
+          "description": "Historias, inspiración y todo lo que sucede antes del sí. Un espacio para acompañarte durante cada capítulo de tu historia, desde el compromiso hasta el comienzo de todos tus para siempre.",
+          "author": {"@type": "Person", "name": "Ceci Lezcano"},
+          "blogPost": [{"@type": "BlogPosting", "headline": a["title"], "url": f"{url}{a['slug']}/"} for a in ARTICLES]}
+    extra = f'  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
+    page = head(f"{JOURNAL_NAME} | El Violín de Ceci",
+                "Historias, inspiración y todo lo que sucede antes del sí. Un espacio para acompañarte durante cada capítulo de tu historia, desde el compromiso hasta el comienzo de todos tus para siempre.",
+                url, "entrada-novia-violin.webp", "../", og_type="website", extra=extra)
+    page += f'''
+  <main>
+    <section class="section wj-hero">
+      <div class="container wj-wrap-wide">
+        <p class="eyebrow">{JOURNAL_NAME}</p>
+        <h1>Historias, inspiración y todo lo que sucede antes del sí.</h1>
+        <p class="lead">Un espacio para acompañarte durante cada capítulo de tu historia, desde el compromiso hasta el comienzo de todos tus para siempre.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#my-wedding-journey" data-wj-journey-link>Descubrí tu etapa</a>
+          <a class="btn btn-ghost" href="#articulos">Explorar todos los artículos</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wj-featured-wrap">
+      <div class="container wj-wrap-wide">
+        <a class="wj-featured" href="./lo-que-vi-detras-de-100-bodas/">
+          <img src="../assets/fotos/entrada-novia-violin.webp" alt="Entrada de la novia con violín en vivo" width="1200" height="900" loading="lazy">
+          <div>
+            <p class="eyebrow">Editorial destacado</p>
+            <h2>Lo que vi detrás de más de 100 bodas (y lo que ninguna novia te cuenta antes de casarse)</h2>
+            <span class="wj-featured-link">Leer el artículo →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section wj-journey" id="my-wedding-journey" aria-labelledby="wj-journey-title">
+      <div class="container wj-wrap">
+        <div class="wj-journey-card">
+          <div class="wj-journey-intro" data-wj-screen="intro">
+            <p class="eyebrow">My Wedding Journey</p>
+            <h2 id="wj-journey-title">¿En qué capítulo de tu historia estás?</h2>
+            <p>Cada boda es diferente. Respondé tres preguntas y descubrí qué decisiones tomar y qué artículos pueden ayudarte a avanzar.</p>
+            <div class="wj-saved" data-wj-saved hidden>
+              <button type="button" class="btn" data-wj-action="continue">Continuar mi journey</button>
+              <button type="button" class="btn btn-ghost" data-wj-action="restart">Actualizar mi etapa</button>
+            </div>
+            <div class="hero-actions" data-wj-start-actions>
+              <button type="button" class="btn" data-wj-action="start">Descubrí tu etapa</button>
+              <a class="btn btn-ghost" href="#articulos">Explorar todos los artículos</a>
+            </div>
+            <p class="wj-small">30 segundos · Gratis · Sin registro obligatorio</p>
+          </div>
+          <form class="wj-quiz" data-wj-screen="quiz" hidden onsubmit="return false">
+            <div class="wj-progress"><span data-wj-progress-label>Pregunta 1 de 3</span><i><b data-wj-progress-bar></b></i></div>
+            {q(1, "¿En qué momento estás?", q1)}
+            {q(2, "¿Qué tenés resuelto hasta ahora?", q2)}
+            {q(3, "¿Qué te gustaría resolver hoy?", q3)}
+            <div class="wj-quiz-nav">
+              <button type="button" class="btn btn-ghost btn-small" data-wj-action="prev">Anterior</button>
+              <button type="button" class="btn btn-small" data-wj-action="next" disabled>Continuar</button>
+            </div>
+          </form>
+          <div class="wj-result" data-wj-screen="result" hidden aria-live="polite">
+            <p class="eyebrow">Tu etapa</p>
+            <h2 data-wj-result-name></h2>
+            <p data-wj-result-message></p>
+            <p class="wj-next-step" data-wj-result-next></p>
+            <div class="wj-grid" data-wj-result-top></div>
+            <button type="button" class="btn btn-ghost btn-small" data-wj-action="expand">Explorar mi ruta completa</button>
+            <div class="wj-grid" data-wj-result-more hidden></div>
+            <div data-wj-result-cta></div>
+            <div class="wj-result-tools">
+              <label><input type="checkbox" data-wj-save> Guardar mi ruta en este navegador</label>
+              <button type="button" class="wj-link" data-wj-action="forget" hidden>Borrar mis respuestas</button>
+              <button type="button" class="wj-link" data-wj-action="restart">Volver a hacer el test</button>
+              <a class="wj-link" href="#articulos">Ver todos los artículos</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wj-catalog" id="articulos" aria-labelledby="wj-catalog-title">
+      <div class="container wj-wrap-wide">
+        <p class="eyebrow">Biblioteca editorial</p>
+        <h2 id="wj-catalog-title">Todos los capítulos de tu historia</h2>
+        <div class="wj-search">
+          <label for="wj-search-input" class="wj-sr">Buscar en el Journal</label>
+          <input id="wj-search-input" type="search" placeholder="Buscá un tema: presupuesto, entrada de la novia, timing…" autocomplete="off" data-wj-search>
+        </div>
+        <div class="wj-chips" role="toolbar" aria-label="Capítulos">{chips}</div>
+        <p class="wj-empty" data-wj-empty hidden>No encontramos artículos con esa búsqueda. Probá con otra palabra o explorá los capítulos.</p>
+        {groups}
+      </div>
+    </section>
+
+    <section class="section wj-signature-section">
+      <div class="container wj-wrap">{SIGNATURE}</div>
+    </section>
+  </main>
+  <script type="application/json" id="wj-data">{json.dumps(data, ensure_ascii=False)}</script>
+'''
+    page += foot("../")
+    (BLOG / "index.html").write_text(page, encoding="utf-8")
+
+# ── Sitemap ─────────────────────────────────────────────────────────────────
+def update_sitemap():
+    p = ROOT / "sitemap.xml"
+    s = p.read_text(encoding="utf-8")
+    s = re.sub(r"\n?<!-- wedding-journal:start -->.*?<!-- wedding-journal:end -->\n?", "\n", s, flags=re.S)
+    urls = [f"{SITE}/blog/"] + [f"{SITE}/blog/{a['slug']}/" for a in ARTICLES]
+    block = "<!-- wedding-journal:start -->\n" + "".join(
+        f"<url>\n  <loc>{u}</loc>\n  <lastmod>{PUBLISH_DATE}</lastmod>\n  <priority>{'0.90' if u.endswith('/blog/') else '0.70'}</priority>\n</url>\n" for u in urls
+    ) + "<!-- wedding-journal:end -->\n"
+    s = s.replace("</urlset>", block + "\n</urlset>")
+    p.write_text(s, encoding="utf-8")
+
+if __name__ == "__main__":
+    BLOG.mkdir(exist_ok=True)
+    for a in ARTICLES:
+        build_article(a)
+    build_home()
+    update_sitemap()
+    print(f"OK: blog/index.html + {len(ARTICLES)} artículos + sitemap")
