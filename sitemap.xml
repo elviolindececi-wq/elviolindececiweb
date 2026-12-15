@@ -48,12 +48,6 @@
   <priority>0.80</priority>
 </url>
 
-
-
-
-
-
-
 <!-- wedding-journal:start -->
 <url>
   <loc>https://elviolindececi.com/blog/</loc>
@@ -336,5 +330,4 @@
   <priority>0.70</priority>
 </url>
 <!-- wedding-journal:end -->
-
 </urlset>

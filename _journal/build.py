@@ -204,13 +204,15 @@ def related_ids(a, n=3):
     return (same + [x["id"] for x in ARTICLES if x["id"] != a["id"] and x["id"] not in same])[:n]
 
 # ── Plantillas compartidas ──────────────────────────────────────────────────
-TRACKING = '''  <!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-W8CTKLR2');</script>
-<!-- End Google Tag Manager -->
+TRACKING = '''  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-HW5H8V2SRT"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-HW5H8V2SRT');
+  </script>
 <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -218,10 +220,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "xctlj823mb");
 </script>'''
-NOSCRIPT = '''  <!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W8CTKLR2"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->'''
+NOSCRIPT = ''  # sin GTM: la medición es gtag.js directo (G-HW5H8V2SRT)
 
 def head(title, description, canonical, image, depth, og_type="article", extra=""):
     e = html.escape
@@ -250,7 +249,6 @@ def head(title, description, canonical, image, depth, og_type="article", extra="
   <link rel="stylesheet" href="{depth}blog/journal.css" />
 {extra}</head>
 <body class="wj">
-{NOSCRIPT}
   <header class="header">
     <div class="container nav">
       <a class="brand" href="{depth}">
@@ -514,7 +512,9 @@ def update_sitemap():
     block = "<!-- wedding-journal:start -->\n" + "".join(
         f"<url>\n  <loc>{u}</loc>\n  <lastmod>{PUBLISH_DATE}</lastmod>\n  <priority>{'0.90' if u.endswith('/blog/') else '0.70'}</priority>\n</url>\n" for u in urls
     ) + "<!-- wedding-journal:end -->\n"
-    s = s.replace("</urlset>", block + "\n</urlset>")
+    body = s.rstrip()
+    assert body.endswith("</urlset>")
+    s = body[: -len("</urlset>")].rstrip() + "\n\n" + block + "</urlset>\n"
     p.write_text(s, encoding="utf-8")
 
 if __name__ == "__main__":

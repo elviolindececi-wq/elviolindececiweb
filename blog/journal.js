@@ -2,9 +2,9 @@
 (function () {
   "use strict";
 
-  // ── Eventos (GTM dataLayer + Clarity). Solo códigos, nunca datos personales. ──
+  // ── Eventos (GA4 G-HW5H8V2SRT vía gtag + Clarity). Solo códigos, nunca datos personales. ──
   function track(name, params) {
-    try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, params || {})); } catch (e) {}
+    try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {}
     try { if (typeof window.clarity === "function") window.clarity("event", name); } catch (e) {}
   }
   window.wjTrack = track;
