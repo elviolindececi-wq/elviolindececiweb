@@ -25,7 +25,7 @@
   var articleId = articleEl ? Number(articleEl.getAttribute("data-article-id")) : null;
   document.addEventListener("click", function (ev) {
     var cta = ev.target.closest("[data-wj-cta]");
-    if (cta) track("cta_click", { cta_type: cta.getAttribute("data-wj-cta"), article_id: articleId, placement: cta.closest("[data-wj-screen]") ? "journey_result" : "article" });
+    if (cta) track("cta_click", { cta_type: cta.getAttribute("data-wj-cta"), module: cta.getAttribute("data-module") || undefined, article_id: articleId, placement: cta.closest("[data-wj-screen]") ? "journey_result" : "article" });
     var rel = ev.target.closest("[data-wj-related]");
     if (rel) track("related_click", { article_id: articleId, target_id: Number(rel.getAttribute("data-id")) });
     var jl = ev.target.closest("[data-wj-journey-link]");
@@ -170,7 +170,7 @@
   }
   function start() {
     answers = {}; step = 1; show("quiz"); renderStep();
-    if (!started) { track("quiz_start", {}); started = true; }
+    if (!started) { track("journey_start", {}); started = true; }
     screens.quiz.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   questions.forEach(function (q) {
@@ -178,7 +178,7 @@
       var opt = ev.target.closest(".wj-option");
       if (!opt) return;
       answers["q" + step] = opt.getAttribute("data-value");
-      track("quiz_answer", { question: "q" + step, answer: answers["q" + step] });
+      track("journey_answer", { question: "q" + step, answer: answers["q" + step] });
       if (step === 1 && DIRECT[answers.q1]) { delete answers.q2; delete answers.q3; }
       renderStep();
     });
@@ -223,7 +223,7 @@
     screens.result.querySelector('[data-wj-action="forget"]').hidden = !saved;
     screens.result.setAttribute("data-route", r.key);
     show("result");
-    if (!fromSaved) track("quiz_complete", { route: r.key, q1: ans.q1, q2: ans.q2 || null, q3: ans.q3 || null });
+    if (!fromSaved) track("journey_complete", { route: r.key, q1: ans.q1, q2: ans.q2 || null, q3: ans.q3 || null });
     return r;
   }
   window.wjRenderResult = renderResult;
