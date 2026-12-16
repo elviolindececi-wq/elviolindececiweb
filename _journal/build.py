@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BLOG = ROOT / "blog"
 SITE = "https://elviolindececi.com"
 PUBLISH_DATE = "2026-12-14"
+SITE_UPDATED = "2026-12-15"  # dateModified de los artículos y lastmod del sitemap: actualizalo cuando cambies contenido
 JOURNAL_NAME = "The Wedding Journal by Ceci Lezcano"
 
 ARTICLES = json.loads((Path(__file__).parent / "articles.json").read_text(encoding="utf-8"))
@@ -39,6 +40,7 @@ CHAPTERS = {
 import hashlib as _hl
 _ROOT = __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 # Versión de los archivos del blog para que los navegadores no usen una copia vieja del CSS/JS
+STYLE_V = _hl.md5(open(f"{_ROOT}/style.css", "rb").read()).hexdigest()[:8]
 ASSET_V = _hl.md5(b"".join(open(f"{_ROOT}/blog/{n}", "rb").read() for n in ("journal.css", "journal.js"))).hexdigest()[:8]
 
 PHOTO_SIZE = {"cecilia-lezcano-violinista-bodas.webp": (1200, 1600), "violin-boda-ceremonia-principal.webp": (1400, 2000)}
@@ -244,6 +246,18 @@ def share_html(title, url):
   </div>
 </section>'''
 
+# ── Banner "Tu boda, paso a paso" (BrideCtaBanner): presente en todos los artículos salvo no_sales ──
+def bride_cta_html(a):
+    tbo = html.escape(ORGANIZER_URL.format(slug=a["slug"]).replace("utm_campaign=wedding_journal", "utm_campaign=wedding_journal_banner"))
+    return f'''<aside class="wj-bride-cta" aria-label="Tu boda, paso a paso con El Violín de Ceci">
+  <p class="eyebrow">Tu boda, paso a paso</p>
+  <div class="wj-bride-links">
+    <a href="../../test/" data-wj-cta="banner_test"><small>01 · Inspiración</small><strong>Test para Novios</strong><span>Descubrí la identidad sonora de tu boda →</span></a>
+    <a href="{tbo}" target="_blank" rel="noopener" data-wj-cta="banner_organizer"><small>02 · Organización</small><strong>Tu Boda Organizada</strong><span>Presupuesto, invitados y cronograma en un lugar →</span></a>
+    <a href="../../booking/" data-wj-cta="banner_booking"><small>03 · Tu fecha</small><strong>Consultá disponibilidad</strong><span>Consultar disponibilidad de fecha con Cecilia Lezcano →</span></a>
+  </div>
+</aside>'''
+
 # ── Relacionados: siguientes artículos de la ruta donde aparece; si no, del capítulo ──
 def related_ids(a, n=3):
     for _, (_, _, ids) in ROUTES.items():
@@ -275,7 +289,7 @@ TRACKING = '''  <!-- Google tag (gtag.js) -->
 </script>'''
 NOSCRIPT = ''  # sin GTM: la medición es gtag.js directo (G-HW5H8V2SRT)
 
-def head(title, description, canonical, image, depth, og_type="article", extra=""):
+def head(title, description, canonical, image, depth, og_type="article", extra="", image_alt=""):
     e = html.escape
     return f'''<!doctype html>
 <html lang="es">
@@ -294,11 +308,16 @@ def head(title, description, canonical, image, depth, og_type="article", extra="
   <meta property="og:description" content="{e(description)}" />
   <meta property="og:url" content="{canonical}" />
   <meta property="og:image" content="{SITE}/assets/fotos/{image}" />
+  <meta property="og:locale" content="es_PY" />
+  <meta property="og:image:alt" content="{e(image_alt or title)}" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{e(title)}" />
+  <meta name="twitter:description" content="{e(description)}" />
+  <meta name="twitter:image" content="{SITE}/assets/fotos/{image}" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{depth}style.css" />
+  <link rel="stylesheet" href="{depth}style.css?v={STYLE_V}" />
   <link rel="stylesheet" href="{depth}blog/journal.css?v={ASSET_V}" />
 {extra}</head>
 <body class="wj">
@@ -381,13 +400,23 @@ def build_article(a):
         "isPartOf": {"@type": "Blog", "name": JOURNAL_NAME, "url": f"{SITE}/blog/"},
         **({"keywords": ", ".join(a.get("keywords", []) + [t for t in a.get("tags", []) if t.lower() not in a.get("keywords", [])])} if a.get("tags") or a.get("keywords") else {}),
         **({"audience": {"@type": "Audience", "audienceType": a["journey_stage"]}} if a.get("journey_stage") else {}),
-        "author": {"@type": "Person", "name": "Ceci Lezcano", "url": f"{SITE}/", "sameAs": ["https://instagram.com/elviolindececi"]},
-        "publisher": {"@type": "Organization", "name": "El Violín de Ceci", "url": f"{SITE}/"},
+        "dateModified": SITE_UPDATED,
+        "author": {"@type": "Person", "@id": f"{SITE}/#cecilia-lezcano", "name": "Cecilia Lezcano", "alternateName": "Ceci Lezcano",
+                   "jobTitle": "Violinista y Diseñadora de Experiencias Musicales", "url": f"{SITE}/", "sameAs": ["https://www.instagram.com/elviolindececi/"]},
+        "publisher": {"@type": "Organization", "@id": f"{SITE}/#organizacion", "name": "El Violín de Ceci", "url": f"{SITE}/",
+                      "logo": {"@type": "ImageObject", "url": f"{SITE}/assets/fotos/cecilia-lezcano-violinista-bodas.webp"}},
     }
+    crumbs = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Inicio", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": JOURNAL_NAME, "item": f"{SITE}/blog/"},
+        {"@type": "ListItem", "position": 3, "name": f"Capítulo {a['chapter']:02d} · {ch_name}", "item": f"{SITE}/blog/#capitulo-{a['chapter']:02d}"},
+        {"@type": "ListItem", "position": 4, "name": a["title"], "item": url}]}
+    ld.pop("@context")
+    ld = {"@context": "https://schema.org", "@graph": [ld, crumbs]}
     extra = (f'  <meta property="article:published_time" content="{PUBLISH_DATE}" />\n'
              f'  <meta property="article:section" content="{e(ch_name)}" />\n'
              + (f'  <meta property="og:image:width" content="{w}" />\n  <meta property="og:image:height" content="{h}" />\n'
-                f'  <meta property="og:image:alt" content="{e(alt)}" />\n' if own else "")
+                if own else "")
              + "".join(f'  <meta property="article:tag" content="{e(t)}" />\n' for t in a.get("tags", []))
              + (f'  <meta name="keywords" content="{e(", ".join(a.get("keywords") or a["tags"]))}" />\n' if a.get("tags") or a.get("keywords") else "")
              + f'  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')
@@ -397,7 +426,7 @@ def build_article(a):
     nav += (f'<a class="is-next" href="../{next_a["slug"]}/"><small>Siguiente →</small>{e(next_a["title"])}</a>' if next_a else "<span></span>")
     nav += "</nav>"
     seo_title = a.get("seo_title") or a["title"]
-    page = head(f"{seo_title} | {JOURNAL_NAME}", a.get("description") or a["excerpt"], url, photo, "../../", extra=extra)
+    page = head(f"{seo_title} | {JOURNAL_NAME}", a.get("description") or a["excerpt"], url, photo, "../../", extra=extra, image_alt=alt)
     page += f'''
   <main>
     <div class="wj-progress-bar" aria-hidden="true"><i data-wj-progress></i></div>
@@ -419,6 +448,7 @@ def build_article(a):
         {tags_html(a)}{memories_html(a) if a.get("memories") else ""}{"" if a.get("no_sales") else solve_html(a)}
         {share_html(a["title"], url)}
         {cta_html(kind, a["slug"]) if kind != "organizer" and not a.get("no_sales") else ""}
+        {"" if a.get("no_sales") else bride_cta_html(a)}
         {SIGNATURE_SHORT}
         <section class="wj-related" aria-labelledby="wj-related-title">
           <h2 id="wj-related-title">Para seguir leyendo</h2>
@@ -476,7 +506,7 @@ def build_home():
     extra = f'  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
     page = head(f"{JOURNAL_NAME} | El Violín de Ceci",
                 "Historias, inspiración y todo lo que sucede antes del sí. Un espacio para acompañarte durante cada capítulo de tu historia, desde el compromiso hasta el comienzo de todos tus para siempre.",
-                url, "entrada-novia-violin.webp", "../", og_type="website", extra=extra)
+                url, "entrada-novia-violin.webp", "../", og_type="website", extra=extra, image_alt="Entrada de la novia con violín en vivo")
     page += f'''
   <main>
     <section class="section wj-hero">
@@ -574,18 +604,20 @@ def build_home():
     (BLOG / "index.html").write_text(page, encoding="utf-8")
 
 # ── Sitemap ─────────────────────────────────────────────────────────────────
+STATIC_PAGES = [  # (ruta, prioridad, changefreq). Las galerías de bodas/ quedan fuera hasta tener fotos propias.
+    ("/", "1.0", "weekly"), ("/test/", "0.9", "monthly"), ("/booking/", "0.9", "monthly"),
+    ("/reviews/", "0.7", "weekly"), ("/blog/", "0.9", "weekly"), ("/blog/lo-que-vi-detras-de-100-bodas/", "0.8", "monthly"),
+]
+
 def update_sitemap():
-    p = ROOT / "sitemap.xml"
-    s = p.read_text(encoding="utf-8")
-    s = re.sub(r"\n?<!-- wedding-journal:start -->.*?<!-- wedding-journal:end -->\n?", "\n", s, flags=re.S)
-    urls = [f"{SITE}/blog/"] + [f"{SITE}/blog/{a['slug']}/" for a in ARTICLES]
-    block = "<!-- wedding-journal:start -->\n" + "".join(
-        f"<url>\n  <loc>{u}</loc>\n  <lastmod>{PUBLISH_DATE}</lastmod>\n  <priority>{'0.90' if u.endswith('/blog/') else '0.70'}</priority>\n</url>\n" for u in urls
-    ) + "<!-- wedding-journal:end -->\n"
-    body = s.rstrip()
-    assert body.endswith("</urlset>")
-    s = body[: -len("</urlset>")].rstrip() + "\n\n" + block + "</urlset>\n"
-    p.write_text(s, encoding="utf-8")
+    def url(loc, prio, freq, mod=SITE_UPDATED):
+        return f"<url>\n  <loc>{SITE}{loc}</loc>\n  <lastmod>{mod}</lastmod>\n  <changefreq>{freq}</changefreq>\n  <priority>{prio}</priority>\n</url>\n"
+    s = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+         "<!-- Generado por _journal/build.py: no editar a mano -->\n"
+         + "".join(url(*p) for p in STATIC_PAGES)
+         + "".join(url(f"/blog/{a['slug']}/", "0.8", "monthly") for a in ARTICLES)
+         + "</urlset>\n")
+    (ROOT / "sitemap.xml").write_text(s, encoding="utf-8")
 
 if __name__ == "__main__":
     BLOG.mkdir(exist_ok=True)

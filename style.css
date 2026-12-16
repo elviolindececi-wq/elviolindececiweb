@@ -2736,3 +2736,34 @@ ul{margin:0;padding-left:22px;color:#dbe3ea;line-height:1.9}
 /* El botón de música aparece después del Hero también en compu */
 .music-toggle{display:none}
 body.has-contact-sticky .music-toggle{display:inline-flex}
+
+/* ── Recorrido de la novia · Guías esenciales · Preguntas frecuentes (dic 2026) ── */
+.delay-3{transition-delay:.36s}
+.journey-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:none}
+.journey-step{position:relative;display:flex;flex-direction:column;padding:28px 24px 24px;background:var(--card);border:1px solid rgba(240,210,162,.12);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.journey-step::before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+.journey-num{font-family:"Cormorant Garamond",serif;font-size:2.6rem;line-height:1;color:var(--gold-light);font-weight:600}
+.journey-kicker{margin:14px 0 4px;text-transform:uppercase;letter-spacing:.16em;font-size:.7rem;color:var(--muted);font-weight:700}
+.journey-step h3{font-family:"Cormorant Garamond",serif;font-size:1.6rem;margin:0 0 10px;font-weight:600}
+.journey-step p:not(.journey-kicker){color:var(--muted);line-height:1.6;margin:0 0 18px;font-size:.95rem}
+.journey-links{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.journey-links a{color:var(--gold-light);font-weight:700;font-size:.9rem;text-decoration:none}
+.journey-links a:hover{text-decoration:underline}
+.guides-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:34px}
+.guide-card{display:flex;flex-direction:column;padding:26px 24px;border-radius:22px;border:1px solid rgba(240,210,162,.14);background:rgba(255,255,255,.03);color:var(--text);text-decoration:none;transition:border-color .2s ease, transform .2s ease, background .2s ease}
+.guide-card:hover{border-color:rgba(240,210,162,.45);background:rgba(255,255,255,.05);transform:translateY(-3px)}
+.guide-num{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-light);font-weight:700}
+.guide-card h3{font-family:"Cormorant Garamond",serif;font-size:1.5rem;line-height:1.15;margin:10px 0 8px;font-weight:600}
+.guide-card p{color:var(--muted);margin:0 0 16px;line-height:1.55;font-size:.95rem}
+.guide-more{margin-top:auto;color:var(--gold-light);font-weight:700;font-size:.88rem}
+.faq-wrap{max-width:880px}
+.faq-list{display:grid;gap:12px}
+.faq-item{border:1px solid rgba(240,210,162,.14);border-radius:18px;background:rgba(255,255,255,.03);padding:0 24px}
+.faq-item[open]{border-color:rgba(240,210,162,.32);background:rgba(255,255,255,.05)}
+.faq-item summary{cursor:pointer;list-style:none;padding:20px 32px 20px 0;position:relative;font-family:"Cormorant Garamond",serif;font-size:1.35rem;font-weight:600;line-height:1.25}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--gold-light);font-family:Inter,sans-serif;font-size:1.4rem;font-weight:400}
+.faq-item[open] summary::after{content:"–"}
+.faq-item p{margin:0 0 22px;color:var(--muted);line-height:1.7}
+@media (max-width:1100px){.journey-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.journey-grid,.guides-grid{grid-template-columns:1fr}.faq-item{padding:0 18px}.faq-item summary{font-size:1.2rem}}
