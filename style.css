@@ -2767,3 +2767,186 @@ body.has-contact-sticky .music-toggle{display:inline-flex}
 .faq-item p{margin:0 0 22px;color:var(--muted);line-height:1.7}
 @media (max-width:1100px){.journey-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.journey-grid,.guides-grid{grid-template-columns:1fr}.faq-item{padding:0 18px}.faq-item summary{font-size:1.2rem}}
+
+/* ═════════ Home v2 · dirección de arte editorial (dic 2026) ═════════
+   Todo va bajo body.home-v2 para no tocar booking, test, reseñas ni el blog. */
+body.home-v2{
+  --ivory:#F7F1E6; --ivory-2:#EFE5D3; --champagne:#EBDDC3;
+  --ink:#152233; --ink-soft:#4C5561; --gold-ink:#8E6526;
+  background:#071b2e;
+}
+body.home-v2::before,body.home-v2::after{display:none}
+body.home-v2 p,body.home-v2 li{font-size:1.04rem;line-height:1.72}
+body.home-v2 .section p,body.home-v2 .section li{color:#D5DCE3}
+body.home-v2 h1 em,body.home-v2 h2 em{font-style:italic;font-weight:500;color:var(--gold-light)}
+body.home-v2 .section{padding:clamp(80px,10vw,128px) 0}
+body.home-v2 .section-heading h2{line-height:1.04}
+body.home-v2 .btn{background:#D9B77E;box-shadow:none;color:#0b1624;letter-spacing:.01em}
+body.home-v2 .btn:hover{background:#E6C894;transform:none}
+body.home-v2 .btn-outline,body.home-v2 .btn-ghost{background:transparent;color:inherit;border:1px solid currentColor}
+
+/* Marca */
+body.home-v2 .brand-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(240,210,162,.55);background:transparent;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:1.55rem;font-weight:500;color:var(--gold-light);line-height:1}
+body.home-v2 .brand small{letter-spacing:.14em;text-transform:uppercase;font-size:.62rem}
+
+/* Hero: foto protagonista a sangre */
+body.home-v2 .hero{padding:0;min-height:min(100svh,940px);display:flex;align-items:stretch}
+body.home-v2 .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;width:100%;max-width:none;padding:0;margin:0}
+body.home-v2 .hero-copy{align-self:center;padding:clamp(120px,14vh,160px) clamp(24px,5vw,72px) 80px max(24px,calc((100vw - 1180px)/2))}
+body.home-v2 .hero h1{font-size:clamp(3.2rem,6.4vw,6.2rem);line-height:.98;margin:0 0 26px;max-width:11ch}
+body.home-v2 .hero .lead{font-size:1.12rem;color:#D5DCE3;max-width:46ch}
+body.home-v2 .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:34px}
+body.home-v2 .hero-textlink{color:var(--gold-light);font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+body.home-v2 .hero-visual{position:relative;margin:0;min-height:100%;overflow:hidden}
+body.home-v2 .hero-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+body.home-v2 .hero-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#071b2e 0%,rgba(7,27,46,0) 22%),linear-gradient(0deg,rgba(7,27,46,.55),transparent 30%)}
+body.home-v2 .hero-visual figcaption{position:absolute;z-index:1;left:clamp(24px,4vw,48px);bottom:32px;color:#F3EBDD;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}
+
+/* Franja de prensa */
+body.home-v2 .proof-strip{background:#061626;border-color:rgba(240,210,162,.14)}
+body.home-v2 .proof-inner{gap:4px 34px;padding:22px 0}
+body.home-v2 .proof-inner a{font-size:1.45rem;font-weight:500;opacity:.8}
+body.home-v2 .proof-inner .proof-award{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:1.2rem;font-weight:500;border:1px solid rgba(240,210,162,.4);border-radius:999px;padding:0 16px;min-height:38px}
+
+/* Tonos claros */
+body.home-v2 .tone-light{background:var(--ivory);color:var(--ink)}
+body.home-v2 .tone-champagne{background:var(--champagne);color:var(--ink)}
+body.home-v2 #sobre-ceci.tone-light{background:var(--ivory)}
+body.home-v2 .tone-light h2,body.home-v2 .tone-light h3,body.home-v2 .tone-champagne h2,body.home-v2 .tone-champagne h3{color:var(--ink)}
+body.home-v2 .tone-light h2 em,body.home-v2 .tone-champagne h2 em{color:var(--gold-ink)}
+body.home-v2 .tone-light p,body.home-v2 .tone-light li,body.home-v2 .tone-champagne p,body.home-v2 .tone-champagne li{color:var(--ink-soft)}
+body.home-v2 .tone-light .eyebrow,body.home-v2 .tone-champagne .eyebrow{color:var(--gold-ink)}
+body.home-v2 .tone-light .btn-outline{color:var(--ink);border-color:rgba(21,34,51,.35)}
+body.home-v2 .tone-light .btn-outline:hover{background:var(--ink);color:var(--ivory)}
+
+/* Intro + Sobre Ceci como una sola página clara */
+body.home-v2 #experiencia{padding-bottom:24px}
+body.home-v2 .section.about-ceci{padding-top:40px}
+body.home-v2 .section.about-ceci .about-photo-card{border:0;border-radius:4px;box-shadow:0 30px 70px rgba(21,34,51,.18);background:none}
+body.home-v2 .section.about-ceci .about-photo-card img{filter:none;opacity:1;border-radius:4px}
+body.home-v2 .section.about-ceci .about-photo-card::before,body.home-v2 .section.about-ceci .about-photo-card::after{display:none}
+body.home-v2 .section.about-ceci .about-name-pill{background:var(--ivory);color:var(--ink);border:0;border-radius:2px;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:1.1rem}
+body.home-v2 .section.about-ceci .about-quote{border-left:1px solid var(--gold-ink);padding-left:24px}
+body.home-v2 .section.about-ceci .about-quote p{color:var(--ink);font-style:italic}
+body.home-v2 .section.about-ceci .about-story{align-self:center}
+
+/* Formatos: columnas editoriales con foto, sin cajas */
+body.home-v2 .formats-grid{gap:clamp(24px,3vw,44px)}
+body.home-v2 .format-card,body.home-v2 .format-card.featured-card{background:none;border:0;border-radius:0;box-shadow:none;padding:0;backdrop-filter:none;transform:none}
+body.home-v2 .format-card:hover{transform:none}
+body.home-v2 .format-photo{aspect-ratio:4/5;overflow:hidden;border-radius:2px;margin-bottom:22px}
+body.home-v2 .format-photo img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease}
+body.home-v2 .format-card:hover .format-photo img{transform:scale(1.04)}
+body.home-v2 .format-card .card-tag{background:none;border:0;padding:0;color:var(--gold-light);font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:1.1rem;letter-spacing:0;text-transform:none}
+body.home-v2 .format-card h3{font-size:clamp(1.7rem,2.4vw,2.1rem);margin:6px 0 12px;padding-bottom:14px;border-bottom:1px solid rgba(240,210,162,.25)}
+body.home-v2 .format-card ul{padding-left:0;list-style:none}
+body.home-v2 .format-card li{position:relative;padding-left:18px;font-size:.98rem}
+body.home-v2 .format-card li::before{content:"—";position:absolute;left:0;color:var(--gold-light)}
+
+/* Reels */
+body.home-v2 .reels-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:40px}
+body.home-v2 .reel-tile{position:relative;aspect-ratio:9/16;border:0;padding:0;border-radius:4px;overflow:hidden;cursor:pointer;background:#0b1624;color:#fff;text-align:left}
+body.home-v2 .reel-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s ease}
+body.home-v2 .reel-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,27,46,.05) 40%,rgba(7,27,46,.82))}
+body.home-v2 .reel-tile:hover img{transform:scale(1.05)}
+body.home-v2 .reel-play{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(247,241,230,.92);color:var(--ink);font-size:1.1rem;padding-left:4px;transition:transform .3s ease}
+body.home-v2 .reel-tile:hover .reel-play{transform:translate(-50%,-50%) scale(1.08)}
+body.home-v2 .reel-copy{position:absolute;z-index:1;left:18px;right:18px;bottom:18px;display:grid;gap:2px}
+body.home-v2 .reel-copy small{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#F0D2A2}
+body.home-v2 .reel-copy strong{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.45rem;font-weight:500;line-height:1.1;color:#fff}
+body.home-v2 .reel-embed{aspect-ratio:9/16;min-height:520px;border-radius:4px;overflow:hidden;background:#fff}
+body.home-v2 .reel-embed iframe{width:100%;height:100%;border:0}
+
+/* Recorrido: sin tarjetas, líneas finas */
+body.home-v2 .journey-step{background:none;border:0;border-top:1px solid rgba(240,210,162,.3);border-radius:0;box-shadow:none;backdrop-filter:none;padding:26px 0 0}
+body.home-v2 .journey-step::before{display:none}
+body.home-v2 .journey-num{font-size:3.4rem;font-weight:400}
+body.home-v2 .journey-grid{gap:clamp(20px,3vw,40px)}
+
+/* Testimonios: una cita protagonista */
+body.home-v2 .testimonials-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;max-width:980px;margin:0 auto 48px}
+body.home-v2 .testimonials-grid .quote-card{background:none;border:0;border-radius:0;box-shadow:none;padding:0;backdrop-filter:none}
+body.home-v2 .testimonials-grid .quote-card p{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.55rem;line-height:1.3;color:var(--ink);font-style:italic}
+body.home-v2 .testimonials-grid .quote-card strong{display:block;margin-top:12px;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-ink)}
+body.home-v2 .testimonials-grid .quote-card:first-child{grid-column:1/-1;text-align:center;padding-bottom:36px;border-bottom:1px solid rgba(142,101,38,.25)}
+body.home-v2 .testimonials-grid .quote-card:first-child p{font-size:clamp(2rem,3.6vw,3rem);line-height:1.15;max-width:22ch;margin:0 auto}
+
+/* Momentos: mosaico editorial */
+body.home-v2 .moments-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:clamp(120px,14vw,190px);gap:12px}
+body.home-v2 .moment{position:relative;margin:0;overflow:hidden;border-radius:2px}
+body.home-v2 .moment img{width:100%;height:100%;object-fit:cover;transition:transform 1s ease}
+body.home-v2 .moment:hover img{transform:scale(1.04)}
+body.home-v2 .moment figcaption{position:absolute;left:14px;bottom:12px;color:#fff;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:1.1rem;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+body.home-v2 .m1{grid-column:1/8;grid-row:span 3}
+body.home-v2 .m2{grid-column:8/13;grid-row:span 2}
+body.home-v2 .m3{grid-column:8/13;grid-row:span 2}
+body.home-v2 .m4{grid-column:1/5;grid-row:span 2}
+body.home-v2 .m5{grid-column:5/8;grid-row:span 1}
+body.home-v2 .m6{grid-column:5/8;grid-row:span 1}
+
+/* Test + organizador: banda champagne sin cajas */
+body.home-v2 .cta-band-box,body.home-v2 .org-card{background:none;border:0;box-shadow:none;backdrop-filter:none;border-radius:0;padding-left:0;padding-right:0}
+body.home-v2 #test-novios{padding-bottom:20px}
+body.home-v2 #organiza-tu-boda{padding-top:20px}
+body.home-v2 #organiza-tu-boda .org-card{border-top:1px solid rgba(21,34,51,.18);padding-top:56px}
+body.home-v2 .org-points li{background:transparent;border-color:rgba(21,34,51,.2);color:var(--ink)}
+body.home-v2 .org-price,body.home-v2 .org-price span{color:var(--ink)}
+body.home-v2 .org-price small{color:var(--ink-soft)}
+
+/* Prensa como índice editorial */
+body.home-v2 .news-list{display:block;max-width:980px;margin:0 auto}
+body.home-v2 .news-card{display:block;background:none;border:0;border-top:1px solid rgba(240,210,162,.2);border-radius:0;box-shadow:none;padding:26px 0;transform:none}
+body.home-v2 .news-card:last-child{border-bottom:1px solid rgba(240,210,162,.2)}
+body.home-v2 .news-card:hover h3{color:var(--gold-light)}
+body.home-v2 .news-content{display:grid;grid-template-columns:200px 1fr;gap:4px 32px}
+body.home-v2 .news-tag{grid-row:span 2;background:none;border:0;padding:6px 0 0;color:var(--gold-light);font-size:.72rem;letter-spacing:.2em}
+body.home-v2 .news-content h3{font-size:clamp(1.5rem,2.4vw,2rem);margin:0;transition:color .2s ease}
+body.home-v2 .news-content p{margin:6px 0 0;font-size:.98rem;max-width:62ch}
+body.home-v2 .press-award{max-width:980px;margin:34px auto 0;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:1.35rem;color:#F3EBDD}
+body.home-v2 .press-award span{display:inline-block;margin-right:10px;font-family:Inter,system-ui,sans-serif;font-style:normal;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light)}
+
+/* Guías en fondo claro */
+body.home-v2 .tone-light .guide-card{background:#fff;border-color:rgba(21,34,51,.08);color:var(--ink);border-radius:4px}
+body.home-v2 .tone-light .guide-card:hover{border-color:rgba(142,101,38,.45);background:#fff}
+body.home-v2 .tone-light .guide-num,body.home-v2 .tone-light .guide-more{color:var(--gold-ink)}
+body.home-v2 .tone-light .btn-ghost{color:var(--ink);border-color:rgba(21,34,51,.35)}
+
+/* Preguntas y cierre */
+body.home-v2 .faq-item{background:none;border:0;border-bottom:1px solid rgba(240,210,162,.2);border-radius:0;padding:0}
+body.home-v2 .faq-item[open]{background:none}
+body.home-v2 .final-box{background:none;border:0;box-shadow:none;backdrop-filter:none;text-align:center;border-top:1px solid rgba(240,210,162,.2);border-radius:0;padding-top:72px}
+body.home-v2 .final-box h2{font-size:clamp(2.6rem,5vw,4.4rem)}
+
+/* Flotantes: en celular solo queda la barra inferior */
+@media (max-width:760px){
+  body.home-v2 .whatsapp-float,body.home-v2 .music-toggle{display:none}
+  body.home-v2 .hero{min-height:auto}
+  body.home-v2 .hero-grid{grid-template-columns:1fr}
+  body.home-v2 .hero-visual{order:-1;height:58svh;min-height:380px}
+  body.home-v2 .hero-visual::after{background:linear-gradient(0deg,#071b2e 0%,rgba(7,27,46,0) 45%)}
+  body.home-v2 .hero-visual figcaption{display:none}
+  body.home-v2 .hero-copy{padding:0 22px 56px;margin-top:-70px;position:relative;z-index:1}
+  body.home-v2 .hero h1{font-size:clamp(2.7rem,12vw,3.4rem)}
+  body.home-v2 .proof-inner{gap:0 20px}
+  body.home-v2 .proof-inner a{font-size:1.15rem;min-height:36px}
+  body.home-v2 .reels-grid{grid-template-columns:repeat(4,72%);overflow-x:auto;scroll-snap-type:x mandatory;margin-left:-22px;margin-right:-22px;padding:0 22px 6px;scrollbar-width:none}
+  body.home-v2 .reel-tile,body.home-v2 .reel-embed{scroll-snap-align:center}
+  body.home-v2 .testimonials-grid{grid-template-columns:1fr}
+  body.home-v2 .moments-grid{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
+  body.home-v2 .moments-grid .moment{grid-column:auto;grid-row:span 1}
+  body.home-v2 .moments-grid .m1{grid-column:1/-1;grid-row:span 2}
+  body.home-v2 .news-content{grid-template-columns:1fr}
+  body.home-v2 .news-tag{grid-row:auto}
+}
+@media (min-width:761px) and (max-width:1100px){
+  body.home-v2 .reels-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* ajustes v2 */
+body.home-v2 .header{background:#071b2e;backdrop-filter:none;border-bottom-color:rgba(240,210,162,.12)}
+body.home-v2 .m3{grid-row:span 3}
+body.home-v2 .org-price s{color:rgba(21,34,51,.45)}
+body.home-v2 .cta-band-actions .btn{white-space:nowrap}
+body.home-v2 .final-box{display:block;max-width:820px;margin:0 auto}
+body.home-v2 .final-box p{margin-left:auto;margin-right:auto;max-width:56ch}
+body.home-v2 .final-box .hero-actions{justify-content:center;margin-top:30px}
+@media (max-width:760px){body.home-v2 .moments-grid .m6{grid-column:1/-1}}
