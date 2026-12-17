@@ -27,57 +27,146 @@
   <meta name="twitter:title" content="Consultar disponibilidad de fecha con Cecilia Lezcano | El Violín de Ceci" />
   <meta name="twitter:description" content="Consultá la disponibilidad de tu fecha y recibí una propuesta de música en vivo para tu boda o evento en Asunción, Ciudad del Este, Encarnación, San Bernardino o tu destino." />
   <meta name="twitter:image" content="https://elviolindececi.com/assets/fotos/violin-boda-ceremonia-principal.webp" />
+  <link rel="icon" href="../assets/home/img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="preload" href="../assets/home/fonts/butler/Butler-Free-Med.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,400&family=Parisienne&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/home/css/styles.css?v=9">
+  <link rel="stylesheet" href="../assets/home/css/v2.css?v=16">
+  <link rel="stylesheet" href="../assets/home/css/extra.css?v=2">
 </head>
-<body>
-  <header class="header">
-    <div class="container nav">
-      <a class="brand" href="../">
-        <span class="brand-mark">🎻</span>
-        <span><strong>El Violín de Ceci</strong><small>Reserva de eventos</small></span>
-      </a>
-      <nav class="nav-menu" style="display:flex">
-        <a href="../">Inicio</a>
-        <a href="../test/">Test para novios</a>
-        <a href="https://wa.me/595985689454" target="_blank" rel="noopener">WhatsApp</a>
+<body class="page-booking">
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="header" id="top">
+    <div class="wrap nav">
+      <nav class="nav-left" aria-label="Secciones">
+        <a href="../#prensa">Prensa</a>
+        <a href="../#sobre-ceci">Sobre Ceci</a>
+        <a href="../#formatos">Experiencias</a>
+        <a href="../#galeria-parejas">Bodas</a>
+        <div class="nav-more">
+          <button type="button" class="nav-more-btn" id="navMoreBtn" aria-expanded="false" aria-controls="navMorePanel">Más <svg viewBox="0 0 12 8" width="10" height="7" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+          <div class="nav-more-panel" id="navMorePanel">
+            <a href="../#testimonios">Reseñas</a>
+            <a href="../#recorrido">Cómo trabajamos</a>
+            <a href="../#preguntas-frecuentes">Preguntas frecuentes</a>
+            <a href="../#organiza-tu-boda">Test y organizador</a>
+            <a href="../#contacto">Contacto</a>
+            <a href="../blog/" class="nav-more-ext">The Wedding Journal ↗</a>
+          </div>
+        </div>
       </nav>
+
+      <a class="brand" href="../" aria-label="El Violín de Ceci, inicio">
+        <svg class="brand-violin" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-30 32 34)" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="8" r="3"/><path d="M32 11v15"/><path d="M32 26c-5 0-8 1.5-8 5 0 3 2.5 4.5 4 5.5-1 1.5-1 4.5 0 6-3 1-6 3-6 7.5C22 55.5 27 58 32 58s10-2.5 10-8c0-4.5-3-6.5-6-7.5 1-1.5 1-4.5 0-6 1.5-1 4-2.5 4-5.5 0-3.5-3-5-8-5Z"/><path d="M28.6 43c1 1.5 1 3.4 0 5M35.4 43c-1 1.5-1 3.4 0 5"/></g><path d="M12 20 L52 50" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span class="brand-text">
+          <span class="brand-name">El Violín de Ceci</span>
+          <span class="brand-sub">Cecilia Lezcano · Violinista</span>
+        </span>
+      </a>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Principal">
+        <a class="nav-l" href="../#prensa">Prensa</a>
+        <a class="nav-l" href="../#sobre-ceci">Sobre Ceci</a>
+        <a class="nav-l" href="../#formatos">Experiencias</a>
+        <a class="nav-l" href="../#galeria-parejas">Bodas</a>
+        <a class="nav-l" href="../#testimonios">Reseñas</a>
+        <a class="nav-l" href="../#recorrido">Cómo trabajamos</a>
+        <a class="nav-l" href="../#preguntas-frecuentes">Preguntas frecuentes</a>
+        <a class="nav-l" href="../#organiza-tu-boda">Test y organizador</a>
+        <a class="nav-l" href="../#contacto">Contacto</a>
+        <a class="nav-l" href="../blog/">The Wedding Journal</a>
+        <button type="button" class="music" id="musicToggle" data-music aria-pressed="false" aria-label="Escuchar a Ceci tocando Turning Page">
+          <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="music-label">Escuchar a Ceci</span>
+        </button>
+        <a class="btn btn-sm" href="../booking/" data-cta="nav_reservar">Reservar fecha</a>
+      </nav>
+
+      <button type="button" class="music-mini" data-music aria-pressed="false" aria-label="Escuchar a Ceci tocando Turning Page">
+        <svg class="music-note" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="music-label">Escuchar a Ceci</span>
+      </button>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Abrir menú">
+        <span></span><span></span>
+      </button>
     </div>
   </header>
 
-  <main>
-    <section class="section">
-      <div class="container split split-intro">
-        <div>
-          <p class="eyebrow">Reserva</p>
-          <h1>Consultá disponibilidad para tu evento</h1>
-          <p class="lead">Completá el formulario y se abrirá un correo listo para enviar a <strong>elviolindececi@gmail.com</strong>. También podés escribir directamente por WhatsApp.</p>
-          <div class="contact-row">
-            <a class="contact-pill" href="tel:+595985689454">📞 +595 985 689454</a>
-            <a class="contact-pill" href="https://wa.me/595985689454" target="_blank" rel="noopener">💬 WhatsApp</a>
+  <main id="contenido">
+    <section class="section booking-hero">
+      <div class="wrap booking-grid">
+        <div class="booking-copy reveal">
+          <p class="eyebrow eyebrow-script">Reservá tu fecha</p>
+          <h1>Consultá disponibilidad <em>para tu evento</em></h1>
+          <p class="booking-lead">Completá el formulario y se abrirá un correo listo para enviar a <strong>elviolindececi@gmail.com</strong>. Te respondemos con una propuesta para tu fecha.</p>
+          <ul class="booking-points">
+            <li>Respuesta personalizada de Cecilia Lezcano</li>
+            <li>Violín solista, dúo con piano o trío con piano de cola y cello</li>
+            <li>Asunción, todo Paraguay y bodas de destino</li>
+          </ul>
+          <div class="booking-contact">
+            <a class="link-u" href="https://wa.me/595985689454?text=Hola%20Ceci%2C%20quiero%20consultar%20disponibilidad%20para%20un%20evento." target="_blank" rel="noopener" data-cta="booking_whatsapp">Prefiero escribir por WhatsApp →</a>
+            <a class="link-u" href="tel:+595985689454">+595 985 689 454</a>
           </div>
         </div>
-        <div class="info-card">
+        <div class="booking-card reveal d1">
           <form id="bookingForm" class="booking-form">
-            <label>Nombre completo<input required name="nombre" type="text"></label>
-            <label>Email<input required name="email" type="email"></label>
-            <label>Teléfono<input name="telefono" type="tel"></label>
-            <label>Tipo de evento<input required name="tipo" type="text" placeholder="Boda, corporativo, privado"></label>
-            <label>Fecha<input name="fecha" type="date"></label>
-            <label>Ciudad / lugar<input name="lugar" type="text"></label>
-            <label>Mensaje<textarea name="mensaje" rows="5" placeholder="Contame sobre el evento"></textarea></label>
-            <div class="hero-actions">
-              <button class="btn" type="submit">Enviar consulta por email</button>
-              <a class="btn btn-ghost" href="https://wa.me/595985689454?text=Hola%20Ceci%2C%20quiero%20consultar%20disponibilidad%20para%20un%20evento." target="_blank" rel="noopener">Ir a WhatsApp</a>
+            <label>Nombre completo<input required name="nombre" type="text" autocomplete="name" placeholder="Ej: Paulina Benítez"></label>
+            <div class="booking-row">
+              <label>Email<input required name="email" type="email" autocomplete="email" placeholder="tu@email.com"></label>
+              <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" placeholder="0985 000 000"></label>
             </div>
+            <div class="booking-row">
+              <label>Tipo de evento<input required name="tipo" type="text" placeholder="Boda, corporativo, privado"></label>
+              <label>Fecha<input name="fecha" type="date"></label>
+            </div>
+            <label>Ciudad / lugar<input name="lugar" type="text" placeholder="Ej: Asunción, San Bernardino"></label>
+            <label>Mensaje<textarea name="mensaje" rows="5" placeholder="Contame sobre el evento: formato que imaginás, cantidad de invitados, momentos que querés musicalizar…"></textarea></label>
+            <button class="btn btn-gold booking-submit" type="submit" data-cta="booking_enviar">Enviar consulta por email</button>
+            <p class="booking-note">Sin compromiso · también podés escribirnos por WhatsApp</p>
           </form>
         </div>
       </div>
     </section>
   </main>
 
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <p class="footer-name">El Violín de Ceci</p>
+        <p>Bodas y eventos premium desde Paraguay, disponibles para viajar.</p>
+      </div>
+      <nav class="footer-col" aria-label="Explorar">
+        <p class="footer-h">Explorar</p>
+        <a href="../#formatos">Experiencias</a>
+        <a href="../#sobre-ceci">Sobre Ceci</a>
+        <a href="../#galeria-parejas">Bodas</a>
+        <a href="../reviews/">Reseñas</a>
+        <a href="../#preguntas-frecuentes">Preguntas frecuentes</a>
+      </nav>
+      <nav class="footer-col" aria-label="Recursos">
+        <p class="footer-h">Para novios</p>
+        <a href="../test/">Test para novios</a>
+        <a href="../#organiza-tu-boda">Organizador de bodas</a>
+        <a href="../blog/">The Wedding Journal</a>
+      </nav>
+      <div class="footer-col">
+        <p class="footer-h">Contacto</p>
+        <a href="mailto:elviolindececi@gmail.com">elviolindececi@gmail.com</a>
+        <a href="https://wa.me/595985689454" target="_blank" rel="noopener">WhatsApp +595 985 689 454</a>
+        <a href="https://www.instagram.com/elviolindececi/" target="_blank" rel="noopener">Instagram @elviolindececi</a>
+      </div>
+    </div>
+    <div class="wrap footer-base">
+      <span>© <span id="year">2026</span> El Violín de Ceci · Cecilia Lezcano</span>
+      <span>Asunción · Paraguay</span>
+    </div>
+  </footer>
+
+  <audio id="siteMusic" src="../test/audio/turning-page-web.mp3" preload="none" loop></audio>
   <script>
     document.getElementById('bookingForm').addEventListener('submit', function (event) {
       event.preventDefault();
@@ -96,14 +185,6 @@ ${data.get('mensaje')}`);
       window.location.href = `mailto:elviolindececi@gmail.com?subject=${subject}&body=${body}`;
     });
   </script>
-
-  <style>
-    .booking-form{display:grid;gap:16px}
-    .booking-form label{display:grid;gap:8px;color:var(--text);font-weight:600}
-    .booking-form input,.booking-form textarea{
-      width:100%;border-radius:16px;border:1px solid rgba(240,210,162,.18);background:rgba(255,255,255,.04);
-      color:var(--text);padding:14px 16px;font:inherit
-    }
-  </style>
+  <script src="../assets/home/js/main.js?v=11" defer></script>
 </body>
 </html>
