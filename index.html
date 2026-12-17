@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9aee3338" />
+  <link rel="stylesheet" href="style.css?v=7f52fb47" />
   <meta name="google-site-verification" content="aHfk83KyyHycCtl_HrZ8QX9L1sjIAgn_O2LHiL6ez6E" />
   <meta name="keywords" content="violinista para bodas paraguay, violinista de lujo paraguay, música en vivo para bodas paraguay, violinista en asunción, violinista ciudad del este, violinista encarnación, violinista san bernardino, música para ceremonia de boda, entrada de la novia violín, cecilia lezcano">
   <meta property="og:url" content="https://elviolindececi.com/" />
@@ -889,6 +889,14 @@
 
   <script src="app.js"></script>
   <script>
+    window.addEventListener('message', function (e) {
+      if (!/instagram\.com$/.test(new URL(e.origin).hostname)) return;
+      var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+      if (!d || d.type !== 'MEASURE' || !d.details || !d.details.height) return;
+      document.querySelectorAll('.reel-embed iframe').forEach(function (f) {
+        if (f.contentWindow === e.source) f.style.height = d.details.height + 'px';
+      });
+    });
     document.querySelectorAll('[data-reel]').forEach(function (tile) {
       tile.addEventListener('click', function () {
         var code = tile.getAttribute('data-reel');
@@ -900,6 +908,8 @@
         var box = document.createElement('div');
         box.className = 'reel-embed';
         box.appendChild(f);
+        var w = tile.getBoundingClientRect().width;
+        f.style.height = Math.round(w * 16 / 9 + 210) + 'px';
         tile.replaceWith(box);
         if (window.gtag) gtag('event', 'reel_play', { reel: code });
       });
