@@ -211,3 +211,74 @@
 .wj-bride-links strong{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.35rem;font-weight:600;line-height:1.1}
 .wj-bride-links span{color:var(--muted);font-size:.86rem;line-height:1.45}
 @media (max-width:760px){.wj-bride-links{grid-template-columns:1fr}}
+
+/* ═════════ The Wedding Journal · estética de la home v3 (crema y chocolate) ═════════ */
+body.wj.home-v3{background:var(--linen)}
+body.home-v3 .nav-text{font-size:.86rem;color:var(--ink);text-decoration:none}
+body.home-v3 .nav-text:hover{color:var(--brown)}
+body.wj.home-v3 .wj-hero{background:var(--linen);padding:72px 0 32px}
+body.wj.home-v3 .wj-hero h1{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:clamp(2.6rem,5.6vw,4.4rem);line-height:1.02}
+body.wj.home-v3 .wj-hero .eyebrow{font-family:Parisienne,cursive;font-size:1.8rem;text-transform:none;letter-spacing:0;color:var(--brown)}
+/* tarjetas claras */
+body.wj.home-v3 .wj-featured,body.wj.home-v3 .wj-card,body.wj.home-v3 .wj-prevnext a,body.wj.home-v3 .wj-share,body.wj.home-v3 .wj-author{background:var(--cream);border:0;border-radius:var(--radius);box-shadow:none;color:var(--ink)}
+body.wj.home-v3 .wj-featured:hover,body.wj.home-v3 .wj-card:hover{background:#fbf7f0;border:0}
+body.wj.home-v3 .wj-featured img{border-radius:12px}
+body.wj.home-v3 .wj-featured h2,body.wj.home-v3 .wj-card strong{font-family:var(--serif);font-weight:600;color:var(--ink)}
+body.wj.home-v3 .wj-card-num,body.wj.home-v3 .wj-card-chapter,body.wj.home-v3 .wj-chapter-num,body.wj.home-v3 .wj-featured-link{color:var(--brown)}
+body.wj.home-v3 .wj-card-excerpt{color:var(--muted)}
+/* My Wedding Journey: tarjeta oscura */
+body.wj.home-v3 .wj-journey{background:var(--tan)}
+body.wj.home-v3 .wj-journey-card{--text:#F6F0E6;--muted:rgba(246,240,230,.8);--ink:#F6F0E6;--brown:var(--champ);--gold-light:var(--champ);background:var(--cocoa);border:0;box-shadow:none;color:var(--text)}
+body.wj.home-v3 .wj-journey-card h2,body.wj.home-v3 .wj-q legend{font-family:var(--serif);font-weight:600;color:var(--cream)}
+body.wj.home-v3 .wj-option{border-color:rgba(246,240,230,.25);background:transparent;color:var(--cream)}
+body.wj.home-v3 .wj-option[aria-pressed="true"]{border-color:var(--champ);background:rgba(217,191,152,.16)}
+body.wj.home-v3 .wj-progress b{background:var(--champ)}
+/* buscador y capítulos */
+body.wj.home-v3 .wj-catalog{background:var(--linen)}
+body.wj.home-v3 .wj-catalog h2,body.wj.home-v3 .wj-chapter h3{font-family:var(--serif);font-weight:600;color:var(--ink)}
+body.wj.home-v3 .wj-search input{background:var(--cream);border:1px solid var(--line);color:var(--ink)}
+body.wj.home-v3 .wj-search input::placeholder{color:rgba(94,74,55,.6)}
+body.wj.home-v3 .wj-chip{background:transparent;border:1px solid rgba(43,33,26,.2);color:var(--ink)}
+body.wj.home-v3 .wj-chip.is-active{background:var(--cocoa);border-color:var(--cocoa);color:var(--cream)}
+body.wj.home-v3 .wj-chapter{border-color:var(--line)}
+body.wj.home-v3 .wj-chapter-more{color:var(--ink);border-color:rgba(43,33,26,.3)}
+/* artículo */
+body.wj.home-v3 .wj-article{background:var(--linen)}
+body.wj.home-v3 .wj-breadcrumb,body.wj.home-v3 .wj-breadcrumb a,body.wj.home-v3 .wj-meta{color:var(--muted)}
+body.wj.home-v3 .wj-breadcrumb a:hover{color:var(--brown)}
+body.wj.home-v3 .wj-title{font-family:var(--serif);font-weight:600;color:var(--ink);letter-spacing:-.015em}
+body.wj.home-v3 .wj-dek{color:var(--brown)}
+body.wj.home-v3 .wj-tags li{background:transparent;border:1px solid rgba(43,33,26,.2);color:var(--muted)}
+body.wj.home-v3 .wj-cover img{border-radius:var(--radius)}
+body.wj.home-v3 .wj-cover figcaption{color:var(--muted)}
+body.wj.home-v3 .wj-body p,body.wj.home-v3 .wj-body li{color:#4a3a2c;font-size:1.04rem;line-height:1.8}
+body.wj.home-v3 .wj-body h2,body.wj.home-v3 .wj-body h3{font-family:var(--serif);font-weight:600;color:var(--ink)}
+body.wj.home-v3 .wj-body strong{color:var(--ink)}
+body.wj.home-v3 .wj-body em{color:var(--brown)}
+body.wj.home-v3 .wj-body li::marker{color:var(--brown)}
+body.wj.home-v3 .wj-body blockquote{border-left-color:var(--brown);background:var(--cream);color:var(--ink)}
+body.wj.home-v3 .wj-table th{background:var(--sand);color:var(--ink)}
+body.wj.home-v3 .wj-table th,body.wj.home-v3 .wj-table td{border-color:var(--line);color:#4a3a2c}
+body.wj.home-v3 .wj-body a{color:var(--brown)}
+/* bloques de venta y CTA: oscuros */
+body.wj.home-v3 .wj-cta,body.wj.home-v3 .wj-solve{--text:#F6F0E6;--muted:rgba(246,240,230,.8);--ink:#F6F0E6;--brown:var(--champ);--gold-light:var(--champ);background:var(--cocoa);border:0;box-shadow:none;border-radius:var(--radius)}
+body.wj.home-v3 .wj-cta h2,body.wj.home-v3 .wj-solve h2{font-family:var(--serif);font-weight:600;color:var(--cream)}
+body.wj.home-v3 .wj-cta p,body.wj.home-v3 .wj-solve p{color:rgba(246,240,230,.8)}
+body.wj.home-v3 .wj-cta .btn,body.wj.home-v3 .wj-solve .btn{background:var(--champ);border-color:var(--champ);color:var(--cocoa)}
+body.wj.home-v3 .wj-bride-cta{background:var(--tan);border:0;border-radius:var(--radius)}
+body.wj.home-v3 .wj-bride-cta .eyebrow{color:var(--ink)}
+body.wj.home-v3 .wj-bride-links a{background:var(--cream);border:0;border-radius:14px;color:var(--ink)}
+body.wj.home-v3 .wj-bride-links a:hover{background:#fbf7f0}
+body.wj.home-v3 .wj-bride-links small{color:var(--brown)}
+body.wj.home-v3 .wj-bride-links strong{font-family:var(--serif);font-weight:600;color:var(--ink)}
+body.wj.home-v3 .wj-bride-links span{color:var(--muted)}
+/* firma, autora, relacionados */
+body.wj.home-v3 .wj-signature p,body.wj.home-v3 .wj-author p{color:var(--muted)}
+body.wj.home-v3 .wj-signature .wj-signature-name,body.wj.home-v3 .wj-author-name{font-family:var(--serif);color:var(--ink)}
+body.wj.home-v3 .wj-related h2{font-family:var(--serif);font-weight:600;color:var(--ink)}
+body.wj.home-v3 .wj-prevnext a small{color:var(--brown)}
+body.wj.home-v3 .wj-progress-bar{background:transparent}
+body.wj.home-v3 .wj-progress-bar i{background:var(--brown)}
+body.wj.home-v3 .wj-memories{border-radius:var(--radius)}
+body.wj.home-v3 .wj-journey-link{color:var(--ink)}
+body.wj.home-v3 .wj-journey-link b{color:var(--brown)}

@@ -301,7 +301,7 @@ def head(title, description, canonical, image, depth, og_type="article", extra="
   <meta name="description" content="{e(description)}" />
   <meta name="author" content="Ceci Lezcano" />
   <link rel="canonical" href="{canonical}" />
-  <meta name="theme-color" content="#081624" />
+  <meta name="theme-color" content="#EFE6D8" />
   <meta property="og:type" content="{og_type}" />
   <meta property="og:site_name" content="El Violín de Ceci" />
   <meta property="og:title" content="{e(title)}" />
@@ -316,21 +316,34 @@ def head(title, description, canonical, image, depth, og_type="article", extra="
   <meta name="twitter:image" content="{SITE}/assets/fotos/{image}" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="{depth}assets/fonts/butler/Butler-Free-Med.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{depth}style.css?v={STYLE_V}" />
   <link rel="stylesheet" href="{depth}blog/journal.css?v={ASSET_V}" />
 {extra}</head>
-<body class="wj">
-  <header class="header">
-    <div class="container nav">
-      <a class="brand" href="{depth}">
-        <span class="brand-mark">🎻</span>
-        <span><strong>El Violín de Ceci</strong><small>Blog</small></span>
-      </a>
-      <nav class="nav-menu wj-nav" aria-label="Blog">
+<body class="wj home-v3">
+  <header class="header" id="top">
+    <div class="container nav nav-v3">
+      <nav class="nav-left" aria-label="Principal">
+        <a href="{depth}#prensa">Prensa</a>
+        <a href="{depth}#sobre-ceci">Sobre Ceci</a>
+        <a href="{depth}#formatos">Experiencias</a>
+        <a href="{depth}blog/">The Wedding Journal</a>
+      </nav>
+      <a class="brand brand-v3" href="{depth}" aria-label="El Violín de Ceci, inicio">El Violín de Ceci</a>
+      <div class="nav-right">
+        <a class="nav-text" href="{depth}test/">Test para novios</a>
+        <a class="btn btn-small" href="{depth}booking/">Reservar fecha</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+      <nav class="nav-menu" id="navMenu" aria-label="Menú">
         <a href="{depth}">Inicio</a>
-        <a href="{depth}blog/">Blog</a>
-        <a href="{depth}booking/">Reservar</a>
+        <a href="{depth}blog/">The Wedding Journal</a>
+        <a href="{depth}#formatos">Experiencias</a>
+        <a href="{depth}#sobre-ceci">Sobre Ceci</a>
+        <a href="{depth}test/">Test para novios</a>
+        <a href="{depth}reviews/">Reseñas</a>
+        <a class="btn btn-small" href="{depth}booking/">Reservar fecha</a>
       </nav>
     </div>
   </header>
@@ -338,21 +351,40 @@ def head(title, description, canonical, image, depth, og_type="article", extra="
 
 def foot(depth):
     return f'''
-  <footer class="footer">
-    <div class="container footer-grid">
+  <footer class="footer footer-v3">
+    <div class="container footer-cols">
       <div>
-        <strong>{JOURNAL_NAME}</strong>
+        <strong class="footer-brand">{JOURNAL_NAME}</strong>
         <p>Historias, inspiración y todo lo que sucede antes del sí.</p>
       </div>
-      <div class="footer-links">
-        <a href="{depth}blog/">Blog</a>
+      <div>
+        <h3>Explorar</h3>
+        <a href="{depth}">El Violín de Ceci</a>
+        <a href="{depth}#formatos">Experiencias</a>
+        <a href="{depth}reviews/">Reseñas</a>
+      </div>
+      <div>
+        <h3>Para novias</h3>
+        <a href="{depth}blog/">The Wedding Journal</a>
         <a href="{depth}blog/#my-wedding-journey">My Wedding Journey</a>
-        <a href="{depth}booking/">Reservar</a>
-        <a href="https://wa.me/595985689454" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="{depth}test/">Test para novios</a>
+      </div>
+      <div>
+        <h3>Contacto</h3>
+        <a href="{depth}booking/">Reservar fecha</a>
+        <a href="https://wa.me/595985689454" target="_blank" rel="noopener">WhatsApp +595 985 689 454</a>
+        <a href="https://www.instagram.com/elviolindececi/" target="_blank" rel="noopener">Instagram @elviolindececi</a>
       </div>
     </div>
+    <p class="container footer-legal">© 2026 El Violín de Ceci · Cecilia Lezcano · Asunción, Paraguay</p>
   </footer>
-  <a class="whatsapp-float" href="https://wa.me/595985689454" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+  <script>
+    (function () {{
+      var t = document.getElementById('navToggle'), m = document.getElementById('navMenu');
+      if (!t || !m) return;
+      t.addEventListener('click', function () {{ var o = m.classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); }});
+    }})();
+  </script>
   <script src="{depth}blog/journal.js?v={ASSET_V}" defer></script>
 </body>
 </html>
