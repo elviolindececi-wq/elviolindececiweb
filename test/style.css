@@ -1,35 +1,38 @@
+@font-face{font-family:"Butler";src:url(../assets/fonts/butler/Butler-Free-Rmn.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Butler";src:url(../assets/fonts/butler/Butler-Free-Med.woff2) format("woff2");font-weight:500 800;font-display:swap}
 /* =========================================================
    Test para Novios — El Violín de Ceci
    v20 · Paleta cálida y colorida (inspirada en las flores de las fotos)
    ========================================================= */
 :root{
-  --cream:#fbf3e8;
-  --paper:#fffaf3;
-  --ink:#2b211c;
-  --muted:#76665c;
-  --line:rgba(43,33,28,.10);
+  /* v23 · estética de elviolindececi.com: crema, arena y chocolate */
+  --cream:#EFE6D8;
+  --paper:#F6F0E6;
+  --ink:#2B211A;
+  --muted:#5E4A37;
+  --line:rgba(43,33,26,.12);
 
-  --coral:#ef6f5e;
-  --coral-soft:#fde3dd;
-  --mustard:#f2b544;
-  --mustard-soft:#fdf0d2;
-  --sage:#7fae86;
-  --sage-soft:#e2efe2;
-  --lilac:#a78bdb;
-  --lilac-soft:#ece5fa;
-  --pink:#ee8fab;
-  --pink-soft:#fce4ec;
-  --teal:#3f9e97;
-  --teal-soft:#dcf0ee;
-  --gold:#c9974d;
+  --coral:#6B4D2C;
+  --coral-soft:#E7DAC6;
+  --mustard:#B08A5A;
+  --mustard-soft:#EFE3CC;
+  --sage:#7D7457;
+  --sage-soft:#E4DFCF;
+  --lilac:#8A6F63;
+  --lilac-soft:#EADFD8;
+  --pink:#A0603F;
+  --pink-soft:#F0DDD2;
+  --teal:#4E3A2A;
+  --teal-soft:#DCC9AD;
+  --gold:#B08A5A;
 
-  --accent: var(--coral);
+  --accent: var(--ink);
   --accent-soft: var(--coral-soft);
 
-  --radius:26px;
-  --shadow: 0 18px 50px -18px rgba(90,55,30,.28), 0 2px 0 rgba(255,255,255,.6) inset;
-  --display: "Cormorant Garamond", Georgia, serif;
-  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --radius:18px;
+  --shadow: 0 18px 50px -22px rgba(43,33,26,.30);
+  --display: "Butler", Georgia, serif;
+  --sans: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 *{ box-sizing:border-box; }
@@ -630,3 +633,10 @@ hr{ border:0; border-top:1px dashed var(--line); margin:18px 0; }
   .gift-grid{ grid-template-columns: 1fr 1fr; }
   .gift img{ width:120px; }
 }
+
+/* v23 · ajustes de estética (crema y chocolate, sin manchas de color) */
+.b1,.b2,.b3{display:none!important}
+.btn.primary{background:var(--ink);color:#F6F0E6}
+.btn.primary:hover{background:#3d2f25}
+.btn.ghost{background:transparent;border-color:rgba(43,33,26,.35)}
+.btn.wa{background:#E7DAC6}
