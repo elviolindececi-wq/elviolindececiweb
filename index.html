@@ -30,8 +30,9 @@
   <meta property="og:description" content="Experiencias musicales de lujo, sofisticación y máxima calidad para bodas y eventos en Paraguay y bodas de destino. Diseñadas por la violinista Cecilia Lezcano." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7f52fb47" />
+  <link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="./assets/fonts/butler/Butler-Free-Med.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=f5d7b57c" />
   <meta name="google-site-verification" content="aHfk83KyyHycCtl_HrZ8QX9L1sjIAgn_O2LHiL6ez6E" />
   <meta name="keywords" content="violinista para bodas paraguay, violinista de lujo paraguay, música en vivo para bodas paraguay, violinista en asunción, violinista ciudad del este, violinista encarnación, violinista san bernardino, música para ceremonia de boda, entrada de la novia violín, cecilia lezcano">
   <meta property="og:url" content="https://elviolindececi.com/" />
@@ -434,31 +435,50 @@
   </script>
 
 </head>
-<body class="home-v2">
+<body class="home-v3">
   <audio id="siteMusic" src="./test/audio/turning-page-web.mp3" preload="none" loop></audio>
   <button type="button" class="music-toggle" id="musicToggle" aria-pressed="false" aria-label="Escuchar a Ceci tocando Turning Page"><span class="music-toggle-icon" aria-hidden="true">▶</span><span class="music-toggle-label">Escuchar a Ceci</span></button>
   <header class="header" id="top">
-    <div class="container nav">
-      <a class="brand" href="#top" aria-label="El Violín de Ceci, inicio">
-        <span class="brand-mark" aria-hidden="true">C</span>
-        <span>
-          <strong>El Violín de Ceci</strong>
-          <small>Bodas y eventos premium</small>
-        </span>
-      </a>
+    <div class="container nav nav-v3">
+      <nav class="nav-left" aria-label="Principal">
+        <a href="#prensa">Prensa</a>
+        <a href="#sobre-ceci">Sobre Ceci</a>
+        <a href="#formatos">Experiencias</a>
+        <a href="#galeria-parejas">Bodas</a>
+        <details class="nav-more">
+          <summary>Más</summary>
+          <div class="nav-more-menu">
+            <a href="./reviews/">Reseñas</a>
+            <a href="#recorrido">Cómo trabajamos</a>
+            <a href="#preguntas-frecuentes">Preguntas frecuentes</a>
+            <a href="#organiza-tu-boda">Test y organizador</a>
+            <a href="#contacto">Contacto</a>
+            <a href="./blog/">The Wedding Journal</a>
+          </div>
+        </details>
+      </nav>
+
+      <a class="brand brand-v3" href="#top" aria-label="El Violín de Ceci, inicio">El Violín de Ceci</a>
+
+      <div class="nav-right">
+        <button type="button" class="nav-listen" data-listen aria-label="Escuchar a Ceci tocando Turning Page"><span aria-hidden="true">▶</span> Escuchar a Ceci</button>
+        <a class="btn btn-small" href="./booking/" data-cta="header_reservar">Reservar fecha</a>
+      </div>
 
       <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
 
-      <nav class="nav-menu" id="navMenu">
-        <a href="#formatos">Formatos</a>
+      <nav class="nav-menu" id="navMenu" aria-label="Menú">
+        <a href="#prensa">Prensa</a>
         <a href="#sobre-ceci">Sobre Ceci</a>
+        <a href="#formatos">Experiencias</a>
         <a href="#galeria-parejas">Bodas</a>
-        <a href="./test/">Test para novios</a>
-        <a href="#organiza-tu-boda">Organizador</a>
-        <a href="./blog/">Blog</a>
+        <a href="./reviews/">Reseñas</a>
+        <a href="#recorrido">Cómo trabajamos</a>
+        <a href="#preguntas-frecuentes">Preguntas frecuentes</a>
+        <a href="#organiza-tu-boda">Test y organizador</a>
         <a href="#contacto">Contacto</a>
-        <a class="btn btn-outline btn-small" href="./reviews/">Reseñas</a>
-        <a class="btn btn-small" href="./booking/">Reservar</a>
+        <a href="./blog/">The Wedding Journal</a>
+        <a class="btn btn-small" href="./booking/">Reservar fecha</a>
       </nav>
     </div>
   </header>
@@ -467,12 +487,12 @@
     <section class="hero section">
       <div class="container hero-grid">
         <div class="hero-copy reveal">
-          <p class="eyebrow">Violinista para bodas · Paraguay y destino</p>
-          <h1>La emoción de una boda también se <em>diseña</em>.</h1>
+          <p class="hero-kicker">Cecilia Lezcano · Violinista en Paraguay</p>
+          <h1>La emoción de una boda <em>también se diseña.</em></h1>
           <p class="lead">Cecilia Lezcano crea experiencias musicales de alta gama para ceremonias, recepciones y celebraciones especiales. Desde Paraguay, disponible para viajar.</p>
           <div class="hero-actions">
             <a class="btn" href="./booking/" data-cta="hero_disponibilidad">Consultar disponibilidad</a>
-            <a class="hero-textlink" href="https://wa.me/595985689454?text=%C2%A1Hola%20Ceci!%20Quiero%20consultar%20disponibilidad%20para%20mi%20boda." target="_blank" rel="noopener" data-cta="hero_whatsapp">o escribile por WhatsApp →</a>
+            <a class="hero-textlink" href="https://wa.me/595985689454?text=%C2%A1Hola%20Ceci!%20Quiero%20consultar%20disponibilidad%20para%20mi%20boda." target="_blank" rel="noopener" data-cta="hero_whatsapp">Escribir por WhatsApp →</a>
           </div>
         </div>
         <figure class="hero-visual">
@@ -482,18 +502,20 @@
       </div>
     </section>
 
-    <section class="proof-strip" aria-label="Prensa y reconocimientos">
-      <div class="container proof-inner">
-        <span class="proof-label">Como se vio en</span>
-        <a href="#prensa">Forbes Paraguay</a>
-        <a href="#prensa">Última Hora</a>
-        <a href="#prensa">5Días</a>
-        <a href="#prensa">Pausa</a>
-        <a href="#prensa" class="proof-award">Reconocimiento LAWA 2025</a>
+    <section class="press-strip" id="prensa" aria-label="Prensa y reconocimientos">
+      <div class="container">
+        <p class="press-label">Como se vio en</p>
+        <div class="press-logos">
+          <a class="press-logo press-forbes" href="https://www.forbes.com.py/tags/el-violin-ceci-t40221" target="_blank" rel="noopener noreferrer" aria-label="Nota en Forbes Paraguay" style="--logo:url(./assets/prensa/logos/forbes.svg);--w:128px;--h:32px"></a>
+          <a class="press-logo press-uh" href="https://www.ultimahora.com/sonidos-nacionales-ambientaron-la-celebracion-de-los-50-anos-de-uh" target="_blank" rel="noopener noreferrer" aria-label="Nota en Última Hora" style="--logo:url(./assets/prensa/logos/ultimahora.png);--w:100px;--h:38px"></a>
+          <a class="press-logo press-5d" href="https://5dias.com.py/article/cmo-transformar-un-violn-en-una-marca-premium-dentro-de-la-industria-de-eventos" target="_blank" rel="noopener noreferrer" aria-label="Nota en 5Días" style="--logo:url(./assets/prensa/logos/5dias.svg);--w:92px;--h:33px"></a>
+          <a class="press-logo press-pausa" href="https://www.pausa.com.py/cultura/musica/el-violin-de-ceci/6014/" target="_blank" rel="noopener noreferrer" aria-label="Nota en Revista Pausa" style="--logo:url(./assets/prensa/logos/pausa.png);--w:66px;--h:45px"></a>
+          <span class="press-lawa" role="img" aria-label="Reconocida en LAWA 2025 · Latin American Wedding Awards"><img src="./assets/prensa/logos/lawa.png" alt="Latin American Wedding Awards" width="72" height="72" loading="lazy"></span>
+        </div>
       </div>
     </section>
 
-    <section class="section intro tone-light" id="experiencia">
+    <section class="section intro" id="experiencia">
       <div class="container split split-intro">
         <div class="reveal">
           <p class="eyebrow">Experiencia musical</p>
@@ -506,7 +528,7 @@
       </div>
     </section>
 
-    <section class="section about-ceci tone-light" id="sobre-ceci">
+    <section class="section about-ceci tone-dark" id="sobre-ceci">
       <div class="container about-shell">
         <div class="about-photo-card reveal">
           <img src="./assets/fotos/cecilia-lezcano-violinista-bodas.webp" alt="Cecilia Lezcano, Profesora Superior de Violín y fundadora de El Violín de Ceci, con su violín" width="900" height="1200">
@@ -514,13 +536,14 @@
         </div>
 
         <div class="about-story reveal delay-1">
-          <p class="eyebrow">Sobre Ceci</p>
-          <h2>Arte, sensibilidad y <em>visión escénica</em></h2>
+          <p class="script">Sobre Ceci</p>
+          <h2>Arte, sensibilidad y visión escénica</h2>
           <p>Cecilia Lezcano es Profesora Superior de Violín. Empezó a tocar a los 3 años con el método Suzuki y se formó en la Escuela Musical Miranda. Con el tiempo entendió que, en una boda, la música no solo acompaña: amplifica la emoción de los momentos que se van a recordar toda la vida.</p>
           <p>Por eso su trabajo une formación artística, curaduría musical y una mirada estratégica sobre la experiencia completa de la pareja y sus invitados.</p>
 
           <blockquote class="about-quote">
             <p>“No se trata de tocar durante una boda. Se trata de diseñar cómo se va a sentir ese recuerdo.”</p>
+            <cite>— Cecilia Lezcano</cite>
           </blockquote>
         </div>
       </div>
@@ -530,7 +553,7 @@
       <div class="container">
         <div class="section-heading reveal">
           <p class="eyebrow">Experiencias musicales</p>
-          <h2>Tres formatos, <em>una misma emoción</em></h2>
+          <h2>Formatos para distintos estilos de celebración</h2>
           <p>La elección del formato acompaña la escala emocional y visual del evento.</p>
         </div>
 
@@ -573,11 +596,11 @@
     </section>
 
 
-    <section class="section tone-light reels-section" id="escuchala" aria-labelledby="reels-title">
+    <section class="section tone-dark reels-section" id="escuchala" aria-labelledby="reels-title">
       <div class="container">
         <div class="section-heading reveal">
-          <p class="eyebrow">Escuchala en vivo</p>
-          <h2 id="reels-title">La música se escucha, <em>no se describe</em></h2>
+          <p class="script">Escuchala en vivo</p>
+          <h2 id="reels-title">La música se escucha, no se describe</h2>
           <p>Más de un millón de reproducciones en Instagram. Tocá un video para verlo acá mismo.</p>
         </div>
         <div class="reels-grid">
@@ -606,10 +629,56 @@
       </div>
     </section>
 
+    <section class="section gallery-section" id="galeria-parejas">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="eyebrow">Bodas y parejas</p>
+          <h2>Momentos que también cuentan la historia</h2>
+        </div>
+
+        <div class="moments-grid">
+          <figure class="moment m1 reveal"><img src="./assets/fotos/ceremonia-boda-aire-libre.webp" alt="Ceremonia de boda al aire libre en Paraguay con violín en vivo de El Violín de Ceci" width="1200" height="900" loading="lazy"><figcaption>Ceremonia al aire libre</figcaption></figure>
+          <figure class="moment m2 reveal"><img src="./assets/fotos/entrada-novia-violin.webp" alt="Entrada de la novia acompañada por violín en vivo en una boda en Asunción" width="1200" height="900" loading="lazy"><figcaption>La entrada</figcaption></figure>
+          <figure class="moment m3 reveal"><img src="./assets/fotos/duo-violin-piano-boda.webp" alt="Dúo de violín y piano musicalizando una ceremonia de boda elegante" width="1200" height="900" loading="lazy"><figcaption>Violín y piano</figcaption></figure>
+          <figure class="moment m4 reveal"><img src="./assets/fotos/detalle-ceremonia-musica.webp" alt="Detalle editorial de la ambientación musical de una ceremonia de boda" width="1200" height="900" loading="lazy"><figcaption>Los detalles</figcaption></figure>
+          <figure class="moment m5 reveal"><img src="./assets/fotos/votos-boda-musica-en-vivo.webp" alt="Novia con el librito de votos durante una ceremonia con música en vivo" width="1200" height="900" loading="lazy"><figcaption>Los votos</figcaption></figure>
+          <figure class="moment m6 reveal"><img src="./assets/fotos/salida-novios-musica-violin.webp" alt="Salida de los novios de la ceremonia con violín en vivo en Paraguay" width="1200" height="900" loading="lazy"><figcaption>La salida</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-brown" id="testimonios">
+      <div class="container">
+        <div class="section-heading reveal">
+          <p class="script">Lo que dicen las parejas</p>
+          <h2 class="sr-only">Testimonios</h2>
+        </div>
+
+        <div class="cards-grid testimonials-grid">
+          <article class="quote-card reveal">
+            <p>“La música convirtió nuestra ceremonia en un momento mágico. No era solo música: era emoción pura.”</p>
+            <strong>Laura &amp; Andrés</strong>
+          </article>
+          <article class="quote-card reveal delay-1">
+            <p>“Desde la primera reunión entendimos que Ceci no solo tocaba el violín. Diseñó la experiencia completa.”</p>
+            <strong>Sofía &amp; Martín</strong>
+          </article>
+          <article class="quote-card reveal delay-2">
+            <p>“El momento de la entrada fue simplemente inolvidable. Se sintió elegante, íntimo y profundamente nuestro.”</p>
+            <strong>Mariana &amp; Felipe</strong>
+          </article>
+        </div>
+
+        <div class="center reveal">
+          <a class="link-arrow" href="./reviews/">Ver todas las reseñas →</a>
+        </div>
+      </div>
+    </section>
+
     <section class="section journey-section" id="recorrido" aria-labelledby="recorrido-title">
       <div class="container">
         <div class="section-heading reveal">
-          <p class="eyebrow">Bride Journey</p>
+          <p class="eyebrow">Cómo trabajamos</p>
           <h2 id="recorrido-title">El Recorrido de tu Boda junto a El Violín de Ceci</h2>
           <p>Te acompañamos en las cuatro etapas de la planificación, desde el “sí” hasta el último acorde del gran día.</p>
         </div>
@@ -646,130 +715,64 @@
       </div>
     </section>
 
-    <section class="section tone-light" id="testimonios">
-      <div class="container">
+    <section class="section" id="preguntas-frecuentes" aria-labelledby="faq-title">
+      <div class="container faq-wrap">
         <div class="section-heading reveal">
-          <p class="eyebrow">Testimonios</p>
-          <h2>La emoción también se puede contar</h2>
+          <p class="eyebrow">Preguntas frecuentes</p>
+          <h2 id="faq-title">Lo que las novias nos preguntan antes de reservar</h2>
         </div>
-
-        <div class="cards-grid testimonials-grid">
-          <article class="quote-card reveal">
-            <p>“La música convirtió nuestra ceremonia en un momento mágico. No era solo música: era emoción pura.”</p>
-            <strong>Laura &amp; Andrés</strong>
-          </article>
-          <article class="quote-card reveal delay-1">
-            <p>“Desde la primera reunión entendimos que Ceci no solo tocaba el violín. Diseñó la experiencia completa.”</p>
-            <strong>Sofía &amp; Martín</strong>
-          </article>
-          <article class="quote-card reveal delay-2">
-            <p>“El momento de la entrada fue simplemente inolvidable. Se sintió elegante, íntimo y profundamente nuestro.”</p>
-            <strong>Mariana &amp; Felipe</strong>
-          </article>
-        </div>
-
-        <div class="center reveal">
-          <a class="btn btn-outline" href="./reviews/">Ver reseñas</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section gallery-section" id="galeria-parejas">
-      <div class="container">
-        <div class="section-heading reveal">
-          <p class="eyebrow">Bodas y parejas</p>
-          <h2>Momentos que también <em>cuentan la historia</em></h2>
-        </div>
-
-        <div class="moments-grid">
-          <figure class="moment m1 reveal"><img src="./assets/fotos/ceremonia-boda-aire-libre.webp" alt="Ceremonia de boda al aire libre en Paraguay con violín en vivo de El Violín de Ceci" width="1200" height="900" loading="lazy"><figcaption>Ceremonia al aire libre</figcaption></figure>
-          <figure class="moment m2 reveal"><img src="./assets/fotos/entrada-novia-violin.webp" alt="Entrada de la novia acompañada por violín en vivo en una boda en Asunción" width="1200" height="900" loading="lazy"><figcaption>La entrada</figcaption></figure>
-          <figure class="moment m3 reveal"><img src="./assets/fotos/duo-violin-piano-boda.webp" alt="Dúo de violín y piano musicalizando una ceremonia de boda elegante" width="1200" height="900" loading="lazy"><figcaption>Violín y piano</figcaption></figure>
-          <figure class="moment m4 reveal"><img src="./assets/fotos/detalle-ceremonia-musica.webp" alt="Detalle editorial de la ambientación musical de una ceremonia de boda" width="1200" height="900" loading="lazy"><figcaption>Los detalles</figcaption></figure>
-          <figure class="moment m5 reveal"><img src="./assets/fotos/votos-boda-musica-en-vivo.webp" alt="Novia con el librito de votos durante una ceremonia con música en vivo" width="1200" height="900" loading="lazy"><figcaption>Los votos</figcaption></figure>
-          <figure class="moment m6 reveal"><img src="./assets/fotos/salida-novios-musica-violin.webp" alt="Salida de los novios de la ceremonia con violín en vivo en Paraguay" width="1200" height="900" loading="lazy"><figcaption>La salida</figcaption></figure>
+        <div class="faq-list reveal">
+          <details class="faq-item" open>
+            <summary>¿Qué diferencia a El Violín de Ceci de otros servicios musicales en Paraguay?</summary>
+            <p>El Violín de Ceci no solo interpreta música: diseña experiencias musicales a medida. Es la propuesta de lujo, sofisticación y máxima calidad para bodas en Paraguay, la alta costura de la música para bodas. Cecilia Lezcano, Profesora Superior de Violín, combina formación académica superior, curaduría artística, estética escénica impecable y asesoría integral para ceremonias y eventos exclusivos.</p>
+          </details>
+          <details class="faq-item">
+            <summary>¿En qué ciudades de Paraguay trabaja El Violín de Ceci?</summary>
+            <p>Tenemos base en Paraguay y realizamos bodas y eventos de alto nivel en Asunción, Ciudad del Este, Encarnación, San Bernardino y todo el interior del país. Además, tenemos disponibilidad para viajar a bodas de destino en el exterior.</p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué formatos musicales ofrecen para ceremonias y recepciones?</summary>
+            <p>Diseñamos tres experiencias según la escala y la estética de tu evento: violín solista (íntimo y delicado), dúo de violín y piano (cinematográfico y envolvente) y trío de violín, piano de cola y cello (escenográfico, sofisticado y completo).</p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué herramientas ofrece El Violín de Ceci para ayudar a organizar la boda?</summary>
+            <p>Acompañamos a las novias desde el inicio de su planificación con el Test para Novios gratuito, las más de 50 guías de inspiración de The Wedding Journal y la plataforma digital Tu Boda Organizada, que centraliza checklist, presupuesto, lista de invitados y cronograma.</p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Con cuánta anticipación debemos reservar nuestra fecha?</summary>
+            <p>Recomendamos consultar disponibilidad con al menos 6 a 12 meses de anticipación, especialmente para fechas de temporada alta en Paraguay. Podés verificar tu fecha en el formulario de reserva de la web o por WhatsApp.</p>
+          </details>
         </div>
       </div>
     </section>
 
-    <section class="section cta-band tone-champagne" id="test-novios">
-      <div class="container cta-band-box reveal">
-        <div>
-          <p class="eyebrow">Test para novios</p>
-          <h2>Descubran qué experiencia musical encaja mejor con su boda</h2>
-          <p>El test ayuda a identificar el estilo emocional de la boda, el rol de la música y el formato ideal para su historia.</p>
-        </div>
-        <div class="cta-band-actions">
-          <a class="btn" href="./test/">Hacer el Test para Novios</a>
-        </div>
-      </div>
-    </section>
-
-
-    <section class="section organizer-teaser tone-champagne" id="organiza-tu-boda" aria-labelledby="org-title">
-      <div class="container org-card reveal">
-        <div class="org-copy">
-          <p class="eyebrow">Tu Boda Organizada · El Violín de Ceci</p>
+    <section class="section tone-tan" id="organiza-tu-boda" aria-labelledby="org-title">
+      <div class="container duo-cards">
+        <article class="duo-card duo-light reveal" id="test-novios">
+          <p class="eyebrow">Test para novios · gratis</p>
+          <h2>Descubran qué experiencia musical encaja con su boda</h2>
+          <p>Un test gratuito para entender qué música necesita su historia. Al terminar van a saber:</p>
+          <ul class="dash-list">
+            <li>El estilo emocional de su boda</li>
+            <li>El rol que tendrá la música en cada momento</li>
+            <li>El formato ideal: solista, dúo o trío</li>
+          </ul>
+          <a class="btn" href="./test/" data-cta="home_test">Hacer el Test para Novios</a>
+        </article>
+        <article class="duo-card duo-dark reveal delay-1">
+          <p class="eyebrow">Tu Boda Organizada</p>
           <h2 id="org-title">Que organizar tu boda no te impida disfrutarla.</h2>
           <p>Una plataforma para organizar la música, el presupuesto, los invitados, los proveedores y cada detalle importante de tu boda desde un solo lugar.</p>
           <ul class="org-points">
-            <li>Personalización de Música</li><li>Checklist</li><li>Presupuesto</li><li>Invitados</li><li>Proveedores</li><li>Cronograma</li>
+            <li>Música</li><li>Checklist</li><li>Presupuesto</li><li>Invitados</li><li>Proveedores</li><li>Cronograma</li>
           </ul>
-        </div>
-        <div class="org-side">
           <p class="org-price"><span data-org-price>USD 37</span><small>Pago único · acceso inmediato · garantía de 7 días</small></p>
-          <a class="btn" data-cta="organizador" href="https://tu-boda-organizada.vercel.app/?utm_source=elviolindececi&amp;utm_medium=web&amp;utm_campaign=home_organizador" target="_blank" rel="noopener">Conocer Tu Boda Organizada →</a>
-        </div>
+          <a class="btn btn-light" data-cta="organizador" href="https://tu-boda-organizada.vercel.app/?utm_source=elviolindececi&amp;utm_medium=web&amp;utm_campaign=home_organizador" target="_blank" rel="noopener">Conocer la plataforma →</a>
+        </article>
       </div>
     </section>
 
-
-    <section class="section" id="prensa">
-      <div class="container">
-        <div class="section-heading reveal">
-          <p class="eyebrow">Noticias</p>
-          <h2>En los <em>medios</em></h2>
-        </div>
-
-        <div class="news-list">
-          <a class="news-card reveal" href="https://www.forbes.com.py/tags/el-violin-ceci-t40221" target="_blank" rel="noopener noreferrer">
-            <div class="news-content">
-              <span class="news-tag">FORBES PARAGUAY</span>
-              <h3>Arte con propósito: El Violín de Ceci</h3>
-              <p>Una mirada sobre cómo la música dejó de ser un servicio tradicional para convertirse en una experiencia con identidad de marca, sensibilidad artística y visión premium.</p>
-            </div>
-          </a>
-
-          <a class="news-card reveal delay-1" href="https://5dias.com.py/article/cmo-transformar-un-violn-en-una-marca-premium-dentro-de-la-industria-de-eventos" target="_blank" rel="noopener noreferrer">
-            <div class="news-content">
-              <span class="news-tag">5DÍAS</span>
-              <h3>Cómo transformar un violín en una marca premium dentro de la industria de eventos</h3>
-              <p>La evolución del proyecto, desde sus primeros pasos hasta consolidarse como una propuesta diferenciada en bodas y celebraciones de alto valor emocional.</p>
-            </div>
-          </a>
-
-          <a class="news-card reveal delay-2" href="https://www.pausa.com.py/cultura/musica/el-violin-de-ceci/6014/" target="_blank" rel="noopener noreferrer">
-            <div class="news-content">
-              <span class="news-tag">PAUSA</span>
-              <h3>El Violín de Ceci y su propuesta musical para eventos</h3>
-              <p>Un perfil centrado en el enfoque artístico de Ceci, su conexión con el violín y la manera en que la música acompaña momentos irrepetibles.</p>
-            </div>
-          </a>
-          <a class="news-card reveal" href="https://www.ultimahora.com/sonidos-nacionales-ambientaron-la-celebracion-de-los-50-anos-de-uh" target="_blank" rel="noopener noreferrer">
-            <div class="news-content">
-              <span class="news-tag">ÚLTIMA HORA</span>
-              <h3>Sonidos nacionales ambientaron la celebración de los 50 años de ÚH</h3>
-              <p>El Violín de Ceci, a cargo de Cecilia Lezcano, recibió a los invitados de los 50 años del diario Última Hora en Puerto Liebig con un recorrido musical desde los 70 hasta hoy.</p>
-            </div>
-          </a>
-        </div>
-        <p class="press-award reveal" id="lawa"><span>Reconocimiento</span> LAWA 2025 · reconocida dentro del universo de bodas y eventos de la región</p>
-      </div>
-    </section>
-
-
-
-    <section class="section tone-light" id="blog" aria-labelledby="guias-title">
+    <section class="section" id="blog" aria-labelledby="guias-title">
       <div class="container">
         <div class="section-heading reveal">
           <p class="eyebrow">The Wedding Journal by Ceci Lezcano</p>
@@ -821,38 +824,7 @@
       </div>
     </section>
 
-    <section class="section" id="preguntas-frecuentes" aria-labelledby="faq-title">
-      <div class="container faq-wrap">
-        <div class="section-heading reveal">
-          <p class="eyebrow">Preguntas frecuentes</p>
-          <h2 id="faq-title">Lo que las novias preguntan <em>antes de reservar</em></h2>
-        </div>
-        <div class="faq-list reveal">
-          <details class="faq-item" open>
-            <summary>¿Qué diferencia a El Violín de Ceci de otros servicios musicales en Paraguay?</summary>
-            <p>El Violín de Ceci no solo interpreta música: diseña experiencias musicales a medida. Es la propuesta de lujo, sofisticación y máxima calidad para bodas en Paraguay, la alta costura de la música para bodas. Cecilia Lezcano, Profesora Superior de Violín, combina formación académica superior, curaduría artística, estética escénica impecable y asesoría integral para ceremonias y eventos exclusivos.</p>
-          </details>
-          <details class="faq-item">
-            <summary>¿En qué ciudades de Paraguay trabaja El Violín de Ceci?</summary>
-            <p>Tenemos base en Paraguay y realizamos bodas y eventos de alto nivel en Asunción, Ciudad del Este, Encarnación, San Bernardino y todo el interior del país. Además, tenemos disponibilidad para viajar a bodas de destino en el exterior.</p>
-          </details>
-          <details class="faq-item">
-            <summary>¿Qué formatos musicales ofrecen para ceremonias y recepciones?</summary>
-            <p>Diseñamos tres experiencias según la escala y la estética de tu evento: violín solista (íntimo y delicado), dúo de violín y piano (cinematográfico y envolvente) y trío de violín, piano de cola y cello (escenográfico, sofisticado y completo).</p>
-          </details>
-          <details class="faq-item">
-            <summary>¿Qué herramientas ofrece El Violín de Ceci para ayudar a organizar la boda?</summary>
-            <p>Acompañamos a las novias desde el inicio de su planificación con el Test para Novios gratuito, las más de 50 guías de inspiración de The Wedding Journal y la plataforma digital Tu Boda Organizada, que centraliza checklist, presupuesto, lista de invitados y cronograma.</p>
-          </details>
-          <details class="faq-item">
-            <summary>¿Con cuánta anticipación debemos reservar nuestra fecha?</summary>
-            <p>Recomendamos consultar disponibilidad con al menos 6 a 12 meses de anticipación, especialmente para fechas de temporada alta en Paraguay. Podés verificar tu fecha en el formulario de reserva de la web o por WhatsApp.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section class="section final-cta" id="contacto">
+    <section class="section final-cta contact-photo" id="contacto">
       <div class="container final-box reveal">
         <div>
           <p class="eyebrow">Contacto</p>
@@ -861,7 +833,7 @@
         </div>
         <div class="hero-actions center-actions">
           <a class="btn" href="./booking/">Reservar fecha</a>
-          <a class="btn btn-ghost" href="https://wa.me/595985689454" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+          <a class="btn btn-ghost-light" href="https://wa.me/595985689454" target="_blank" rel="noopener">Consultar por WhatsApp</a>
         </div>
       </div>
     </section>
@@ -869,26 +841,45 @@
 
   <a class="whatsapp-float" href="https://wa.me/595985689454" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
 
-  <footer class="footer">
-    <div class="container footer-grid">
+  <footer class="footer footer-v3">
+    <div class="container footer-cols">
       <div>
-        <strong>El Violín de Ceci</strong>
+        <strong class="footer-brand">El Violín de Ceci</strong>
         <p>Bodas y eventos premium desde Paraguay, disponibles para viajar.</p>
       </div>
-      <div class="footer-links">
+      <div>
+        <h3>Explorar</h3>
+        <a href="#formatos">Experiencias</a>
+        <a href="#sobre-ceci">Sobre Ceci</a>
+        <a href="#galeria-parejas">Bodas</a>
+        <a href="./reviews/">Reseñas</a>
+      </div>
+      <div>
+        <h3>Para novias</h3>
         <a href="./test/">Test para novios</a>
         <a href="#organiza-tu-boda">Organizador de bodas</a>
-        <a href="./reviews/">Reseñas</a>
-        <a href="./blog/">Blog</a>
+        <a href="./blog/">The Wedding Journal</a>
         <a href="#preguntas-frecuentes">Preguntas frecuentes</a>
+      </div>
+      <div>
+        <h3>Contacto</h3>
         <a href="mailto:elviolindececi@gmail.com">elviolindececi@gmail.com</a>
-        <a href="https://wa.me/595985689454" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://wa.me/595985689454" target="_blank" rel="noopener">WhatsApp +595 985 689 454</a>
+        <a href="https://www.instagram.com/elviolindececi/" target="_blank" rel="noopener">Instagram @elviolindececi</a>
       </div>
     </div>
+    <p class="container footer-legal">© 2026 El Violín de Ceci · Cecilia Lezcano · Asunción, Paraguay</p>
   </footer>
 
   <script src="app.js"></script>
   <script>
+    document.querySelectorAll('[data-listen]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = document.getElementById('musicToggle'); if (!t) return;
+        t.click(); var on = t.getAttribute('aria-pressed') === 'true';
+        b.classList.toggle('is-playing', on); b.firstElementChild.textContent = on ? '❚❚' : '▶';
+      });
+    });
     window.addEventListener('message', function (e) {
       if (!/instagram\.com$/.test(new URL(e.origin).hostname)) return;
       var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
