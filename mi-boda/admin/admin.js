@@ -172,7 +172,7 @@ async function tabData() {
       const { data: ts } = await sb.from("pwe_tasks").select("id,template_id").eq("wedding_id", w.id).not("template_id", "is", null);
       for (const t of ts || []) {
         const tp = (tps || []).find((x) => x.id === t.template_id); if (!tp) continue;
-        await sb.from("pwe_tasks").update({ due_at: new Date(new Date(nw.wedding_at).getTime() + tp.offset_days * 86400000).toISOString() }).eq("id", t.id);
+        await sb.from("pwe_tasks").update({ due_at: new Date(new Date(nw.wedding_at).getTime() + tp.offset_days * 86400000 > Date.now() || new Date(nw.wedding_at) < new Date() ? new Date(nw.wedding_at).getTime() + tp.offset_days * 86400000 : Date.now()).toISOString() }).eq("id", t.id);
       }
     }
     await sb.rpc("pwe_generate_tasks", { wid: w.id }); // suma tareas de servicios nuevos, sin duplicar
@@ -273,11 +273,7 @@ async function tabTasks() {
       <div class="row2"><label class="f"><span>Responsable</span><select name="assignee"><option value="couple">Pareja</option><option value="admin">Ceci / equipo</option></select></label>
       <label class="f"><span>Fecha límite</span><input type="date" name="due"></label></div>
       <button class="btn" type="submit">Agregar</button></form><div id="tm"></div></section>`;
-  $$("[data-task]").forEach((b) => (b.onclick = async () => {
-    b.disabled = true;
-    const { error } = await sb.rpc("pwe_set_task_done", { task: b.dataset.task, done: b.dataset.done !== "1" });
-    if (error) flash(errText(error), "err"); tabTasks();
-  }));
+  $$("[data-task]").forEach((b) => (b.onclick = () => toggleTask(b, tabTasks)));
   $$("[data-app]").forEach((b) => (b.onclick = async () => {
     const { error } = await sb.from("pwe_tasks").update({ applicable: b.dataset.v === "1" }).eq("id", b.dataset.app);
     if (error) flash(errText(error), "err"); tabTasks();
@@ -333,6 +329,23 @@ async function tabLetter() {
     const { error } = await sb.from("pwe_settings").upsert({ key: "welcome_letter", value: v, updated_at: new Date().toISOString() });
     $("#gm").innerHTML = error ? `<p class="msg err">${esc(errText(error))}</p>` : `<p class="msg ok">Carta general guardada.</p>`;
   };
+}
+
+// Marca la tarea al instante y la confirma con el servidor; si falla, la revierte y explica por qué al lado.
+async function toggleTask(b, refresh) {
+  if (b.dataset.busy) return;
+  b.dataset.busy = 1;
+  const done = b.dataset.done !== "1";
+  b.classList.toggle("done", done); b.textContent = done ? "✓" : ""; b.dataset.done = done ? "1" : "0";
+  const { error } = await sb.rpc("pwe_set_task_done", { task: b.dataset.task, done });
+  delete b.dataset.busy;
+  if (error) {
+    b.classList.toggle("done", !done); b.textContent = !done ? "✓" : ""; b.dataset.done = !done ? "1" : "0";
+    const li = b.closest("li"); li.querySelector(".task-err")?.remove();
+    li.querySelector(".t").insertAdjacentHTML("beforeend", `<small class="task-err" role="alert" style="color:var(--err)">No se pudo guardar: ${esc(errText(error))}</small>`);
+    return;
+  }
+  refresh();
 }
 
 function fatal(t) { app.innerHTML = `<p class="loading" role="alert">${esc(t)}<br><br><button class="btn" onclick="location.reload()">Reintentar</button></p>`; }

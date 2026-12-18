@@ -106,8 +106,9 @@ function taskItem(t) {
   const mine = t.assignee === "couple";
   const done = t.status === "done";
   return `<li>
-    <button class="chk ${done ? "done" : ""}" data-task="${t.id}" data-done="${done ? 1 : 0}" ${mine ? "" : "disabled"}
-      aria-label="${done ? "Marcar como pendiente" : "Marcar como hecha"}: ${esc(t.title)}" title="${mine ? "" : "La completa Ceci"}">${done ? "✓" : ""}</button>
+    ${mine ? `<button class="chk ${done ? "done" : ""}" data-task="${t.id}" data-done="${done ? 1 : 0}"
+      aria-label="${done ? "Marcar como pendiente" : "Marcar como hecha"}: ${esc(t.title)}">${done ? "✓" : ""}</button>`
+      : `<span class="chk ceci ${done ? "done" : ""}" title="La marca Ceci" aria-label="${done ? "Hecha por Ceci" : "La marca Ceci"}">${done ? "✓" : "C"}</span>`}
     <div class="t"><b>${esc(t.title)}</b><small>${esc(t.milestone)}${t.due_at ? " · hasta el " + fmtDate(t.due_at, state.wedding.time_zone) : ""} · ${mine ? "Les toca a ustedes" : "La gestiona Ceci"}</small></div>
     <span class="tag ${done ? "done" : ""}">${done ? "Listo" : "Pendiente"}</span>
   </li>`;
@@ -115,9 +116,17 @@ function taskItem(t) {
 
 function bindTasks() {
   $$("button.chk[data-task]").forEach((b) => (b.onclick = async () => {
-    b.disabled = true;
-    const { error } = await sb.rpc("pwe_set_task_done", { task: b.dataset.task, done: b.dataset.done !== "1" });
-    if (error) { alertMsg(errText(error)); b.disabled = false; return; }
+    if (b.dataset.busy) return;
+    b.dataset.busy = 1;
+    const done = b.dataset.done !== "1";
+    b.classList.toggle("done", done); b.textContent = done ? "✓" : ""; b.dataset.done = done ? "1" : "0";
+    const { error } = await sb.rpc("pwe_set_task_done", { task: b.dataset.task, done });
+    delete b.dataset.busy;
+    if (error) {
+      b.classList.toggle("done", !done); b.textContent = !done ? "✓" : ""; b.dataset.done = !done ? "1" : "0";
+      b.closest("li").querySelector(".t").insertAdjacentHTML("beforeend", `<small class="task-err" role="alert" style="color:var(--err)">No se pudo guardar: ${esc(errText(error))}</small>`);
+      return;
+    }
     await loadAll(); route();
   }));
 }
@@ -132,7 +141,8 @@ function alertMsg(t) {
 function viewHome() {
   const w = state.wedding, p = progress(), d = daysUntil(w.wedding_at, w.time_zone);
   const count = d > 1 ? `${d} días para su para siempre` : d === 1 ? "Mañana es el gran día" : d === 0 ? "Hoy es el gran día" : "Ya son parte de nuestra historia";
-  const next = state.tasks.filter((t) => t.applicable && t.status !== "done").slice(0, 4);
+  const pending = state.tasks.filter((t) => t.applicable && t.status !== "done");
+  const next = [...pending.filter((t) => t.assignee === "couple"), ...pending.filter((t) => t.assignee !== "couple")].slice(0, 4);
   const answered = Object.values(state.answers).filter((a) => a.answer.trim()).length;
   const qText = state.qstatus?.submitted_at ? "Enviado a Ceci el " + fmtDate(state.qstatus.submitted_at, w.time_zone)
     : `${answered} de 8 respuestas`;
