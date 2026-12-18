@@ -93,7 +93,7 @@ export function renderLogin(root, { title, lead, redirect }) {
       </form>
       <form id="f-code" hidden novalidate>
         <p class="msg ok" id="sent"></p>
-        <label class="f"><span>Código de 6 dígitos del correo</span><input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
+        <label class="f"><span>Código de 6 dígitos (opcional)</span><input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
         <button class="btn" type="submit">Ingresar</button>
         <button class="link" type="button" id="again" style="margin-left:12px">Usar otro correo</button>
       </form>
@@ -111,7 +111,7 @@ export function renderLogin(root, { title, lead, redirect }) {
     b.disabled = false; b.textContent = "Recibir acceso por correo";
     if (error) return msg(errText(error));
     $("#f-email").hidden = true; $("#f-code").hidden = false;
-    $("#sent").textContent = `Te enviamos un correo a ${email}. Tocá el enlace o escribí acá el código.`;
+    $("#sent").textContent = `Te enviamos un correo a ${email}. Abrilo en este mismo dispositivo y tocá el enlace para entrar. Si el correo trae un código de 6 dígitos, también podés escribirlo acá.`;
     $("#code").focus();
   };
   $("#f-code").onsubmit = async (ev) => {
