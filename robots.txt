@@ -2,6 +2,7 @@
 # Rastreo abierto para buscadores y asistentes de IA.
 
 User-agent: *
+Disallow: /mi-boda/
 Allow: /
 
 User-agent: Googlebot
