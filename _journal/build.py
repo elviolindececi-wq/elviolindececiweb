@@ -55,7 +55,7 @@ ARTICLE_PHOTOS = {
 
 # ── Rutas de recomendación (del documento; IDs estables) ────────────────────
 ROUTES = {
-    "inicio":      ("El comienzo de todo", "Antes de resolver cada detalle, construí una visión compartida y definí tus prioridades.", [1, 2, 4, 50, 13, 3]),
+    "inicio":      ("El comienzo de todo", "Antes de resolver cada detalle, construí una visión compartida y definí tus prioridades.", [1, 56, 2, 59, 4, 50, 13, 3, 58]),
     "ideas":       ("De las ideas a la realidad", "Es momento de darle identidad a tu celebración y elegir un lugar que acompañe esa visión.", [5, 6, 7, 8, 52, 51]),
     "equipo":      ("Construyendo tu equipo", "Priorizá las reservas importantes, compará propuestas completas y definí quién coordinará tu día.", [13, 9, 11, 10, 12, 4]),
     "altar":       ("Camino al altar", "Construí una ceremonia que refleje tu historia, respetando las formalidades y el protocolo.", [14, 15, 16, 17, 18, 19, 55, 45, 36]),
@@ -166,8 +166,9 @@ ARTICLE_MODULE = {
     41: "musica", 42: "musica", 43: "invitados",
     44: "musica", 45: "musica", 46: "musica", 47: "cronograma", 48: "musica", 49: "planner",
     50: "invitados", 51: "invitados", 52: "invitados", 53: "mesas", 54: "cronograma", 55: "responsables",
+    56: "checklist", 57: "invitados", 58: "checklist", 59: "presupuesto",
 }
-assert set(ARTICLE_MODULE) == set(range(1, 56))
+assert set(ARTICLE_MODULE) == set(range(1, 60))
 LANDING = "https://tu-boda-organizada.vercel.app/"
 
 MEMORY_QUESTIONS = [
