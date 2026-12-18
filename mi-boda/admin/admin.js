@@ -1,0 +1,338 @@
+// Panel de administración de Ceci
+import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js";
+
+const app = $("#app");
+const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
+const st = { user: null, weddings: [], filter: { status: "", package: "" }, w: null, tab: "datos" };
+
+boot().catch((e) => fatal(errText(e)));
+window.addEventListener("hashchange", () => st.user && route());
+
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return renderLogin(app, { title: "Panel de Ceci", lead: "Acceso exclusivo para Ceci y su equipo.", redirect: location.origin + location.pathname });
+  st.user = session.user;
+  const { data: isAdmin, error } = await sb.rpc("pwe_is_admin");
+  if (error) return fatal(errText(error));
+  if (!isAdmin) {
+    app.innerHTML = `<p class="loading">La cuenta ${esc(st.user.email)} no tiene permisos de administración.<br><br><button class="btn" id="out">Cerrar sesión</button></p>`;
+    $("#out").onclick = () => sb.auth.signOut().then(() => location.reload());
+    return;
+  }
+  route();
+}
+
+function shell(html) {
+  app.innerHTML = `<div class="shell">
+    <aside class="side"><a class="brand" href="#">El Violín de Ceci</a><div class="status">Panel · Private Wedding Experience</div>
+      <nav><a href="#" class="${location.hash.startsWith("#boda") ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver portal de parejas ↗</a></nav>
+      <div class="foot"><div>${esc(st.user.email)}</div><button class="link" id="out">Cerrar sesión</button></div></aside>
+    <main class="main" id="main"><div class="topbar"><button class="link" id="out2">Cerrar sesión</button></div>${html}</main></div>`;
+  for (const id of ["out", "out2"]) { const b = $("#" + id); if (b) b.onclick = () => sb.auth.signOut().then(() => location.reload()); }
+}
+
+async function route() {
+  const h = location.hash;
+  if (h.startsWith("#boda/")) return viewWedding(h.split("/")[1]);
+  await viewList();
+  if (h === "#nueva") openWeddingForm();
+}
+
+function flash(text, cls = "ok") {
+  const m = $("#main"); if (!m) return;
+  const p = document.createElement("p"); p.className = "msg " + cls; p.setAttribute("role", cls === "err" ? "alert" : "status"); p.textContent = text;
+  m.prepend(p); setTimeout(() => p.remove(), 6000);
+}
+
+// ---------- Listado
+async function viewList() {
+  shell(`<p class="loading">Cargando bodas…</p>`);
+  const [w, t, s] = await Promise.all([
+    sb.from("pwe_weddings").select("*").order("wedding_at"),
+    sb.from("pwe_tasks").select("wedding_id,title,status,applicable,due_at,sort").order("sort"),
+    sb.from("pwe_questionnaire_status").select("*"),
+  ]);
+  if (w.error || t.error || s.error) return flash(errText(w.error || t.error || s.error), "err");
+  st.weddings = w.data;
+  const f = st.filter;
+  const rows = w.data.filter((x) => (!f.status || x.status === f.status) && (!f.package || x.package === f.package));
+  const nextStep = (id) => {
+    const p = t.data.find((k) => k.wedding_id === id && k.applicable && k.status !== "done");
+    return p ? p.title : "—";
+  };
+  const prog = (id) => { const a = t.data.filter((k) => k.wedding_id === id && k.applicable); return a.length ? Math.round(a.filter((k) => k.status === "done").length / a.length * 100) + "%" : "—"; };
+  $("#main").innerHTML = `<div class="topbar"></div>
+    <div class="head"><div><p class="eyebrow">Panel de Ceci</p><h1>Bodas</h1></div><button class="btn" id="new">Nueva pareja</button></div>
+    <div class="filters">
+      <label class="sr" for="fs">Estado</label><select id="fs"><option value="">Todos los estados</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <label class="sr" for="fp">Paquete</label><select id="fp"><option value="">Todos los paquetes</option>${Object.entries(PACKAGES).map(([k, v]) => `<option value="${k}" ${f.package === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+    </div>
+    <div class="card" style="padding:8px 16px;overflow-x:auto">
+    ${rows.length ? `<table class="table"><thead><tr><th>Pareja</th><th>Paquete</th><th>Fecha</th><th>Estado</th><th>Avance</th><th>Próximo paso</th></tr></thead><tbody>
+      ${rows.map((x) => `<tr class="click" data-id="${x.id}" tabindex="0"><td><b>${esc(x.partner1)} &amp; ${esc(x.partner2)}</b><br><span class="muted">${s.data.find((q) => q.wedding_id === x.id)?.submitted_at ? "Cuestionario enviado" : ""}</span></td>
+        <td>${esc(PACKAGES[x.package])}</td><td>${fmtShort(x.wedding_at, x.time_zone)}<br><span class="muted">${daysUntil(x.wedding_at, x.time_zone)} días</span></td>
+        <td><span class="st ${x.status}">${esc(STATUS[x.status])}</span></td><td>${prog(x.id)}</td><td>${esc(nextStep(x.id))}</td></tr>`).join("")}
+    </tbody></table>` : `<p class="muted" style="padding:20px 4px">${w.data.length ? "Ninguna boda coincide con el filtro." : "Todavía no hay bodas. Creá la primera con “Nueva pareja”."}</p>`}</div>`;
+  $("#new").onclick = () => openWeddingForm();
+  $("#fs").onchange = (e) => { f.status = e.target.value; viewList(); };
+  $("#fp").onchange = (e) => { f.package = e.target.value; viewList(); };
+  $$("tr[data-id]").forEach((r) => { r.onclick = () => (location.hash = "#boda/" + r.dataset.id); r.addEventListener("keydown", (e) => { if (e.key === "Enter") r.click(); }); });
+}
+
+// ---------- Formulario de boda (alta y edición)
+function weddingFields(w = {}) {
+  const tz = w.time_zone || "America/Asuncion";
+  const z = w.wedding_at ? isoToZoned(w.wedding_at, tz) : { date: "", time: "18:00" };
+  const zones = ["America/Asuncion", "America/Argentina/Buenos_Aires", "America/Sao_Paulo", "America/Montevideo", "America/Santiago", "America/Lima", "America/Bogota", "America/Mexico_City", "America/New_York", "Europe/Madrid"];
+  if (!zones.includes(tz)) zones.unshift(tz);
+  return `<div class="row2"><label class="f"><span>Integrante 1</span><input type="text" name="partner1" required maxlength="80" value="${esc(w.partner1)}"></label>
+    <label class="f"><span>Integrante 2</span><input type="text" name="partner2" required maxlength="80" value="${esc(w.partner2)}"></label></div>
+    <div class="row2"><label class="f"><span>Fecha de la boda</span><input type="date" name="date" required value="${z.date}"></label>
+    <label class="f"><span>Hora de inicio</span><input type="time" name="time" required value="${z.time}"></label></div>
+    <div class="row2"><label class="f"><span>Zona horaria del evento</span><select name="time_zone">${zones.map((x) => `<option ${x === tz ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+    <label class="f"><span>Estado de la reserva</span><select name="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${(w.status || "pending") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label></div>
+    <div class="row2"><label class="f"><span>Lugar</span><input type="text" name="venue" maxlength="160" value="${esc(w.venue)}"></label>
+    <label class="f"><span>Ciudad</span><input type="text" name="city" maxlength="80" value="${esc(w.city)}"></label></div>
+    <label class="f"><span>Paquete</span><select name="package">${Object.entries(PACKAGES).map(([k, v]) => `<option value="${k}" ${(w.package || "signature") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+    <fieldset class="f" style="border:0;padding:0;margin:0 0 14px"><legend class="muted" style="margin-bottom:6px">Servicios contratados</legend><div class="checks">
+      ${Object.entries(SERVICES).map(([k, v]) => `<label><input type="checkbox" name="services" value="${k}" ${(w.services || []).includes(k) ? "checked" : ""}> ${v}</label>`).join("")}</div></fieldset>
+    <fieldset class="f" style="border:0;padding:0;margin:0 0 14px"><legend class="muted" style="margin-bottom:6px">Beneficios habilitados (solo si están en el contrato)</legend><div class="checks">
+      ${Object.entries(BENEFITS).map(([k, v]) => `<label><input type="checkbox" name="benefits" value="${k}" ${(w.benefits || []).includes(k) ? "checked" : ""}> ${v}</label>`).join("")}</div></fieldset>
+    <label class="f"><span>Notas internas (no las ve la pareja)</span><textarea name="admin_notes" rows="3" maxlength="2000" style="min-height:80px">${esc(w.admin_notes)}</textarea></label>`;
+}
+function readWedding(form) {
+  const fd = new FormData(form), tz = fd.get("time_zone");
+  return {
+    partner1: fd.get("partner1").trim(), partner2: fd.get("partner2").trim(),
+    wedding_at: zonedToIso(fd.get("date"), fd.get("time"), tz), time_zone: tz, status: fd.get("status"),
+    venue: fd.get("venue").trim() || null, city: fd.get("city").trim() || null, package: fd.get("package"),
+    services: fd.getAll("services"), benefits: fd.getAll("benefits"), admin_notes: fd.get("admin_notes").trim() || null,
+  };
+}
+
+function openWeddingForm() {
+  const ov = document.createElement("div"); ov.className = "overlay";
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Nueva pareja</h2>
+    <form id="wf">${weddingFields()}<div id="wm"></div><p style="display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0">
+    <button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn" type="submit">Crear boda</button></p></form></div>`;
+  document.body.append(ov);
+  const close = () => { ov.remove(); if (location.hash === "#nueva") history.replaceState(null, "", "#"); };
+  $("#cancel", ov).onclick = close;
+  ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+  $("input", ov).focus();
+  $("#wf", ov).onsubmit = async (e) => {
+    e.preventDefault();
+    const b = e.submitter; b.disabled = true;
+    const data = { ...readWedding(e.target), created_by: st.user.id };
+    const { data: w, error } = await sb.from("pwe_weddings").insert(data).select().single();
+    if (error) { $("#wm", ov).innerHTML = `<p class="msg err">${esc(errText(error))}</p>`; b.disabled = false; return; }
+    const g = await sb.rpc("pwe_generate_tasks", { wid: w.id });
+    close();
+    location.hash = "#boda/" + w.id;
+    setTimeout(() => flash(g.error ? "Boda creada, pero no se pudieron crear las tareas: " + errText(g.error) : `Boda creada con ${g.data} tareas del journey.`, g.error ? "err" : "ok"), 300);
+  };
+}
+
+// ---------- Ficha de boda
+async function viewWedding(id) {
+  shell(`<p class="loading">Cargando…</p>`);
+  const { data: w, error } = await sb.from("pwe_weddings").select("*").eq("id", id).maybeSingle();
+  if (error || !w) return flash(error ? errText(error) : "No se encontró la boda.", "err");
+  st.w = w;
+  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["carta", "Carta de bienvenida"]];
+  $("#main").innerHTML = `<div class="topbar"></div><p><a href="#">← Todas las bodas</a></p>
+    <div class="head"><div><p class="eyebrow">${esc(PACKAGES[w.package])} · ${fmtDate(w.wedding_at, w.time_zone)}</p><h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1></div><span class="st ${w.status}">${esc(STATUS[w.status])}</span></div>
+    <div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}">${v}</button>`).join("")}</div>
+    <div id="tab"></div>`;
+  $$("[data-tab]").forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; $$("[data-tab]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); renderTab(); }));
+  renderTab();
+}
+function renderTab() { ({ datos: tabData, acceso: tabAccess, tareas: tabTasks, historia: tabQuestionnaire, carta: tabLetter }[st.tab])(); }
+
+async function tabData() {
+  const w = st.w, el = $("#tab");
+  const cover = await signedUrl(w.cover_path, 600);
+  el.innerHTML = `<div class="grid g2">
+    <section class="card"><h2>Datos de la boda</h2><form id="ef">${weddingFields(w)}<div id="em"></div><button class="btn" type="submit">Guardar cambios</button></form></section>
+    <section class="card" style="align-self:start"><h2>Portada</h2>
+      ${cover ? `<img class="cover-prev" src="${esc(cover)}" alt="Portada actual">` : `<div class="cover-prev" role="img" aria-label="Sin portada"></div>`}
+      <p class="muted">JPG, PNG o WebP de hasta 8 MB. Es privada: solo la ven la pareja y el equipo.</p>
+      <label class="btn ghost sm" style="cursor:pointer">Subir portada<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <div id="cm"></div></section></div>`;
+  $("#ef").onsubmit = async (e) => {
+    e.preventDefault(); const b = e.submitter; b.disabled = true;
+    const data = readWedding(e.target);
+    const dateChanged = data.wedding_at !== w.wedding_at;
+    const { data: nw, error } = await sb.from("pwe_weddings").update(data).eq("id", w.id).select().single();
+    b.disabled = false;
+    if (error) return ($("#em").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`);
+    if (dateChanged) {
+      // Reprograma las fechas límite de las tareas generadas desde plantillas.
+      const { data: tps } = await sb.from("pwe_task_templates").select("id,offset_days");
+      const { data: ts } = await sb.from("pwe_tasks").select("id,template_id").eq("wedding_id", w.id).not("template_id", "is", null);
+      for (const t of ts || []) {
+        const tp = (tps || []).find((x) => x.id === t.template_id); if (!tp) continue;
+        await sb.from("pwe_tasks").update({ due_at: new Date(new Date(nw.wedding_at).getTime() + tp.offset_days * 86400000).toISOString() }).eq("id", t.id);
+      }
+    }
+    await sb.rpc("pwe_generate_tasks", { wid: w.id }); // suma tareas de servicios nuevos, sin duplicar
+    st.w = nw; viewWedding(w.id).then(() => flash("Cambios guardados."));
+  };
+  $("#cv").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 8 * 1024 * 1024) return ($("#cm").innerHTML = `<p class="msg err">La imagen supera 8 MB.</p>`);
+    $("#cm").innerHTML = `<p class="msg">Subiendo…</p>`;
+    const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[f.type] || "jpg";
+    const path = `${w.id}/cover/portada-${Date.now()}.${ext}`;
+    const up = await sb.storage.from("pwe-private").upload(path, f, { contentType: f.type, upsert: false });
+    if (up.error) return ($("#cm").innerHTML = `<p class="msg err">${esc(errText(up.error))}</p>`);
+    const old = w.cover_path;
+    const { error } = await sb.from("pwe_weddings").update({ cover_path: path }).eq("id", w.id);
+    if (error) return ($("#cm").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`);
+    if (old) await sb.storage.from("pwe-private").remove([old]);
+    st.w.cover_path = path; tabData();
+  };
+}
+
+async function tabAccess() {
+  const w = st.w, el = $("#tab");
+  const [inv, mem] = await Promise.all([
+    sb.from("pwe_invitations").select("*").eq("wedding_id", w.id).order("created_at", { ascending: false }),
+    sb.from("pwe_members").select("*").eq("wedding_id", w.id),
+  ]);
+  if (inv.error || mem.error) return (el.innerHTML = `<p class="msg err">${esc(errText(inv.error || mem.error))}</p>`);
+  const state = (i) => i.accepted_at ? ["Aceptada", "done"] : i.revoked_at ? ["Revocada", "revocada"] : new Date(i.expires_at) < new Date() ? ["Vencida", "vencida"] : ["Vigente", "vigente"];
+  el.innerHTML = `<div class="grid g2">
+    <section class="card"><h2>Invitar a la pareja</h2>
+      ${w.status !== "confirmed" ? `<p class="msg">La reserva no está confirmada: pueden crear la invitación, pero no podrán entrar hasta que confirmes la reserva en “Datos”.</p>` : ""}
+      <p class="muted">Cada integrante recibe su propia invitación. Es de un solo uso, vence y solo funciona con ese correo.</p>
+      <form id="if"><label class="f"><span>Correo del integrante</span><input type="email" name="email" required></label>
+      <label class="f"><span>Vigencia</span><select name="days"><option value="7">7 días</option><option value="14" selected>14 días</option><option value="30">30 días</option></select></label>
+      <button class="btn" type="submit">Crear invitación</button></form><div id="im"></div></section>
+    <section class="card" style="align-self:start"><h2>Integrantes con acceso</h2>
+      ${mem.data.length ? `<ul class="tasks">${mem.data.map((m) => `<li><div class="t"><b>${esc(m.email)}</b><small>${m.active ? "Activo" : "Sin acceso"} · desde ${fmtShort(m.joined_at, w.time_zone)}${m.welcome_seen_at ? " · leyó la bienvenida" : ""}</small></div>
+        <button class="btn sm ${m.active ? "danger" : "ghost"}" data-mem="${m.user_id}" data-act="${m.active ? 0 : 1}">${m.active ? "Quitar acceso" : "Reactivar"}</button></li>`).join("")}</ul>` : `<p class="muted">Todavía nadie aceptó una invitación.</p>`}
+    </section></div>
+    <section class="card" style="margin-top:20px;overflow-x:auto"><h2>Invitaciones</h2>
+      ${inv.data.length ? `<table class="table"><thead><tr><th>Correo</th><th>Estado</th><th>Creada</th><th>Vence</th><th></th></tr></thead><tbody>
+      ${inv.data.map((i) => { const [t, c] = state(i); return `<tr><td>${esc(i.email)}</td><td><span class="st ${c}">${t}</span></td><td>${fmtShort(i.created_at, w.time_zone)}</td><td>${fmtShort(i.expires_at, w.time_zone)}</td>
+        <td>${c === "vigente" ? `<button class="btn sm danger" data-rev="${i.id}">Revocar</button>` : ""}</td></tr>`; }).join("")}</tbody></table>` : `<p class="muted">Sin invitaciones.</p>`}
+    </section>`;
+  $("#if").onsubmit = async (e) => {
+    e.preventDefault(); const b = e.submitter; b.disabled = true;
+    const fd = new FormData(e.target), email = fd.get("email").trim().toLowerCase();
+    const { data: tok, error } = await sb.rpc("pwe_create_invitation", { wid: w.id, invite_email: email, valid_days: +fd.get("days") });
+    b.disabled = false;
+    if (error) return ($("#im").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`);
+    const link = `${PORTAL_URL}?invitacion=${tok}`;
+    const text = `¡Hola! Les comparto el acceso a su espacio privado de El Violín de Ceci, donde vamos a diseñar juntos la música de su boda 🤍\n\nIngresá con este correo (${email}) desde este enlace personal:\n${link}`;
+    $("#im").innerHTML = `<div class="msg ok">Invitación creada para <b>${esc(email)}</b>. Este enlace se muestra una sola vez: copialo y envialo ahora.
+      <div class="copy-box"><input type="text" readonly value="${esc(link)}" id="lnk" aria-label="Enlace de invitación"><button class="btn sm" type="button" id="cp">Copiar</button></div>
+      <p style="margin:10px 0 0"><a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Enviar por WhatsApp</a>
+      <a class="btn sm ghost" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Su espacio privado · El Violín de Ceci")}&body=${encodeURIComponent(text)}">Enviar por correo</a></p></div>`;
+    $("#cp").onclick = async () => { try { await navigator.clipboard.writeText(link); $("#cp").textContent = "Copiado"; } catch { $("#lnk").select(); } };
+    e.target.reset();
+    const tb = await sb.from("pwe_invitations").select("id").eq("wedding_id", w.id); // refresca la tabla sin perder el enlace
+    if (!tb.error) { const keep = $("#im").innerHTML; await tabAccess(); $("#im").innerHTML = keep; $("#cp").onclick = async () => { try { await navigator.clipboard.writeText(link); $("#cp").textContent = "Copiado"; } catch { $("#lnk").select(); } }; }
+  };
+  $$("[data-rev]").forEach((b) => (b.onclick = async () => {
+    if (!confirmInline(b, "¿Revocar?")) return;
+    const { error } = await sb.rpc("pwe_revoke_invitation", { inv: b.dataset.rev });
+    if (error) return flash(errText(error), "err");
+    tabAccess();
+  }));
+  $$("[data-mem]").forEach((b) => (b.onclick = async () => {
+    if (b.dataset.act === "0" && !confirmInline(b, "¿Confirmar?")) return;
+    const { error } = await sb.from("pwe_members").update({ active: b.dataset.act === "1" }).eq("wedding_id", w.id).eq("user_id", b.dataset.mem);
+    if (error) return flash(errText(error), "err");
+    tabAccess();
+  }));
+}
+// Confirmación en dos clics, sin diálogos del navegador.
+function confirmInline(b, label) {
+  if (b.dataset.armed) return true;
+  const old = b.textContent; b.dataset.armed = 1; b.textContent = label;
+  setTimeout(() => { delete b.dataset.armed; b.textContent = old; }, 3000);
+  return false;
+}
+
+async function tabTasks() {
+  const w = st.w, el = $("#tab");
+  const { data: ts, error } = await sb.from("pwe_tasks").select("*").eq("wedding_id", w.id).order("sort");
+  if (error) return (el.innerHTML = `<p class="msg err">${esc(errText(error))}</p>`);
+  const ap = ts.filter((t) => t.applicable), done = ap.filter((t) => t.status === "done").length, pct = ap.length ? Math.round(done / ap.length * 100) : 0;
+  el.innerHTML = `<section class="card"><h2>Journey · ${pct}% (${done} de ${ap.length})</h2><div class="bar"><i style="width:${pct}%"></i></div>
+    <ul class="tasks">${ts.map((t) => `<li style="${t.applicable ? "" : "opacity:.5"}">
+      <button class="chk ${t.status === "done" ? "done" : ""}" data-task="${t.id}" data-done="${t.status === "done" ? 1 : 0}" aria-label="Cambiar estado: ${esc(t.title)}">${t.status === "done" ? "✓" : ""}</button>
+      <div class="t"><b>${esc(t.title)}</b><small>${esc(t.milestone)} · ${t.assignee === "couple" ? "Pareja" : "Ceci"}${t.due_at ? " · " + fmtShort(t.due_at, w.time_zone) : ""}${t.applicable ? "" : " · no aplica"}</small></div>
+      <button class="link" data-app="${t.id}" data-v="${t.applicable ? 0 : 1}">${t.applicable ? "No aplica" : "Aplica"}</button></li>`).join("")}</ul></section>
+    <section class="card" style="margin-top:20px"><h2>Agregar tarea</h2><form id="tf">
+      <div class="row2"><label class="f"><span>Tarea</span><input type="text" name="title" required maxlength="160"></label>
+      <label class="f"><span>Hito</span><input type="text" name="milestone" required maxlength="80" list="ms"></label></div>
+      <datalist id="ms">${[...new Set(ts.map((t) => t.milestone))].map((m) => `<option value="${esc(m)}">`).join("")}</datalist>
+      <div class="row2"><label class="f"><span>Responsable</span><select name="assignee"><option value="couple">Pareja</option><option value="admin">Ceci / equipo</option></select></label>
+      <label class="f"><span>Fecha límite</span><input type="date" name="due"></label></div>
+      <button class="btn" type="submit">Agregar</button></form><div id="tm"></div></section>`;
+  $$("[data-task]").forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await sb.rpc("pwe_set_task_done", { task: b.dataset.task, done: b.dataset.done !== "1" });
+    if (error) flash(errText(error), "err"); tabTasks();
+  }));
+  $$("[data-app]").forEach((b) => (b.onclick = async () => {
+    const { error } = await sb.from("pwe_tasks").update({ applicable: b.dataset.v === "1" }).eq("id", b.dataset.app);
+    if (error) flash(errText(error), "err"); tabTasks();
+  }));
+  $("#tf").onsubmit = async (e) => {
+    e.preventDefault(); const fd = new FormData(e.target);
+    const due = fd.get("due") ? zonedToIso(fd.get("due"), "23:59", w.time_zone) : null;
+    const { error } = await sb.from("pwe_tasks").insert({ wedding_id: w.id, title: fd.get("title").trim(), milestone: fd.get("milestone").trim(), assignee: fd.get("assignee"), due_at: due, sort: (ts.at(-1)?.sort || 0) + 5 });
+    if (error) return ($("#tm").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`);
+    tabTasks();
+  };
+}
+
+async function tabQuestionnaire() {
+  const w = st.w, el = $("#tab");
+  const [q, s, m] = await Promise.all([
+    sb.from("pwe_questionnaire").select("*").eq("wedding_id", w.id),
+    sb.from("pwe_questionnaire_status").select("*").eq("wedding_id", w.id).maybeSingle(),
+    sb.from("pwe_members").select("user_id,email").eq("wedding_id", w.id),
+  ]);
+  if (q.error || s.error) return (el.innerHTML = `<p class="msg err">${esc(errText(q.error || s.error))}</p>`);
+  const ans = Object.fromEntries(q.data.map((a) => [a.question_id, a]));
+  const who = (u) => m.data?.find((x) => x.user_id === u)?.email || "";
+  el.innerHTML = `<section class="card">
+    <h2>Before the First Note</h2>
+    <p>${s.data?.submitted_at ? `<span class="st done">Enviado</span> el ${fmtDate(s.data.submitted_at, w.time_zone, true)} por ${esc(who(s.data.submitted_by))}` : `<span class="st">Borrador</span> · ${q.data.filter((a) => a.answer.trim()).length} de 8 respondidas`}</p>
+    ${s.data?.submitted_at ? `<p><button class="btn sm ghost" id="reopen">Reabrir para que puedan editar</button></p>` : ""}
+    <dl class="q-review">${QUESTIONS.map((t, i) => { const a = ans[i + 1]; return `<dt>${i + 1}. ${esc(t)}</dt>${a?.answer?.trim() ? `<dd>${esc(a.answer)}<br><span class="muted">${esc(who(a.updated_by))} · ${fmtShort(a.updated_at, w.time_zone)}</span></dd>` : `<dd class="muted">Sin respuesta</dd>`}`; }).join("")}</dl></section>`;
+  if ($("#reopen")) $("#reopen").onclick = async () => {
+    const { error } = await sb.rpc("pwe_reopen_questionnaire", { wid: w.id });
+    if (error) return flash(errText(error), "err");
+    tabQuestionnaire(); flash("Cuestionario reabierto.");
+  };
+}
+
+async function tabLetter() {
+  const w = st.w, el = $("#tab");
+  const { data } = await sb.from("pwe_settings").select("value").eq("key", "welcome_letter").maybeSingle();
+  const base = data?.value || "";
+  el.innerHTML = `<div class="grid g2">
+    <section class="card"><h2>Carta para esta pareja</h2><p class="muted">Si la dejás vacía, se usa la carta general. Separá los párrafos con una línea en blanco.</p>
+      <form id="lf"><textarea name="letter" rows="14" maxlength="6000">${esc(w.welcome_letter || "")}</textarea><p><button class="btn" type="submit">Guardar carta de la pareja</button></p></form><div id="lm"></div></section>
+    <section class="card"><h2>Carta general</h2><p class="muted">Es la que reciben todas las parejas sin carta personalizada.</p>
+      <form id="gf"><textarea name="letter" rows="14" maxlength="6000">${esc(base)}</textarea><p><button class="btn ghost" type="submit">Guardar carta general</button></p></form><div id="gm"></div></section></div>`;
+  $("#lf").onsubmit = async (e) => {
+    e.preventDefault(); const v = new FormData(e.target).get("letter").trim() || null;
+    const { error } = await sb.from("pwe_weddings").update({ welcome_letter: v }).eq("id", w.id);
+    $("#lm").innerHTML = error ? `<p class="msg err">${esc(errText(error))}</p>` : `<p class="msg ok">Guardada.</p>`;
+    if (!error) st.w.welcome_letter = v;
+  };
+  $("#gf").onsubmit = async (e) => {
+    e.preventDefault(); const v = new FormData(e.target).get("letter").trim();
+    const { error } = await sb.from("pwe_settings").upsert({ key: "welcome_letter", value: v, updated_at: new Date().toISOString() });
+    $("#gm").innerHTML = error ? `<p class="msg err">${esc(errText(error))}</p>` : `<p class="msg ok">Carta general guardada.</p>`;
+  };
+}
+
+function fatal(t) { app.innerHTML = `<p class="loading" role="alert">${esc(t)}<br><br><button class="btn" onclick="location.reload()">Reintentar</button></p>`; }

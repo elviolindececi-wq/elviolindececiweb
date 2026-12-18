@@ -1,0 +1,61 @@
+# Genera y corre casos: cada caso en su propia transacción para aislar errores
+import subprocess
+P=["psql","-h","/tmp/pg","-p","5544","-U","postgres","-d","pwe","-qAt","-v","ON_ERROR_STOP=1"]
+def run(uid,sql,expect_ok=True,expect=None,name=""):
+    q="begin; set local role authenticated; set local request.jwt.claims='{\"sub\":\"%s\",\"role\":\"authenticated\"}'; %s; commit;" % (uid, sql)
+    p=subprocess.run(P+["-c",q],capture_output=True,text=True)
+    ok=p.returncode==0
+    out=p.stdout.strip().splitlines()[-1] if p.stdout.strip() else ""
+    good = (ok==expect_ok) and (expect is None or out==str(expect))
+    print(("PASS" if good else "FAIL"),"|",name,"|",out if ok else p.stderr.strip().splitlines()[-1][:110])
+    return good
+A="00000000-0000-0000-0000-00000000000a"; S1="00000000-0000-0000-0000-0000000000a1"; S2="00000000-0000-0000-0000-0000000000a2"
+B1="00000000-0000-0000-0000-0000000000b1"; C1="00000000-0000-0000-0000-0000000000c1"; D1="00000000-0000-0000-0000-0000000000d1"
+W1="11111111-1111-1111-1111-111111111111"; W2="22222222-2222-2222-2222-222222222222"; W3="33333333-3333-3333-3333-333333333333"
+r=[]
+r.append(run(S1,"select count(*) from pwe_weddings",expect=0,name="Antes de aceptar, Sofía no ve ninguna boda"))
+r.append(run(S1,f"select pwe_accept_invitation((select b1 from tok))",False,name="Sofía no puede usar la invitación de Ana"))
+r.append(run(S1,f"select pwe_accept_invitation('cualquiera')",False,name="Token inventado rechazado"))
+r.append(run(S1,f"select pwe_accept_invitation((select a1 from tok))",expect=W1,name="Sofía acepta su invitación (correo con mayúsculas normalizado)"))
+r.append(run(S1,f"select pwe_accept_invitation((select a1 from tok))",False,name="Invitación de un solo uso"))
+r.append(run(S2,f"select pwe_accept_invitation((select a2 from tok))",expect=W1,name="Santiago acepta: ambos en la misma boda"))
+r.append(run(B1,f"select pwe_accept_invitation((select b1 from tok))",expect=W2,name="Ana acepta su boda"))
+r.append(run(C1,f"select pwe_accept_invitation((select c1 from tok))",False,name="Reserva no confirmada: no da acceso"))
+r.append(run(D1,f"select pwe_accept_invitation((select d1 from tok))",False,name="Correo no verificado: rechazado"))
+r.append(run(S1,"select count(*) from pwe_weddings",expect=1,name="Sofía ve solo su boda"))
+r.append(run(S1,f"select count(*) from pwe_weddings where id='{W2}'",expect=0,name="Sofía NO ve la boda de Ana"))
+r.append(run(S1,f"select count(*) from pwe_tasks where wedding_id='{W2}'",expect=0,name="Sofía NO ve tareas de Ana"))
+r.append(run(S1,f"select count(*) from pwe_members where wedding_id='{W2}'",expect=0,name="Sofía NO ve integrantes de Ana"))
+r.append(run(S1,"select count(*) from pwe_invitations",expect=0,name="Pareja no ve invitaciones"))
+r.append(run(S1,f"update pwe_weddings set package='signature', status='confirmed', benefits='{{video_privado}}' where id='{W1}' returning id",expect="",name="Pareja no puede cambiar paquete/estado/beneficios (0 filas)"))
+r.append(run(S1,f"select benefits::text from pwe_weddings where id='{W1}'",expect="{}",name="Beneficios siguen intactos"))
+r.append(run(S1,f"insert into pwe_admins values ('{S1}')",False,name="Pareja no puede hacerse admin"))
+r.append(run(S1,f"insert into pwe_members(wedding_id,user_id,email) values ('{W2}','{S1}','sofia@x.com')",False,name="Pareja no puede sumarse a otra boda"))
+r.append(run(S1,f"select pwe_create_invitation('{W1}','amigo@x.com')",False,name="Pareja no puede crear invitaciones"))
+r.append(run(S1,f"insert into pwe_questionnaire(wedding_id,question_id,answer) values ('{W2}',1,'hack')",False,name="Sofía no puede escribir el cuestionario de Ana"))
+r.append(run(S1,f"insert into pwe_questionnaire(wedding_id,question_id,answer) values ('{W1}',1,'En la facu') returning updated_by",expect=S1,name="Sofía guarda respuesta (autor lo pone el servidor)"))
+r.append(run(S2,f"update pwe_questionnaire set answer='En la facu, 2015' where wedding_id='{W1}' and question_id=1 returning updated_by",expect=S2,name="Santiago edita la misma respuesta (autor registrado)"))
+r.append(run(S1,f"select pwe_submit_questionnaire('{W1}')",False,name="No se puede enviar incompleto"))
+r.append(run(S1,";".join([f"insert into pwe_questionnaire(wedding_id,question_id,answer) values ('{W1}',{i},'resp {i}')" for i in range(2,9)])+f"; select pwe_submit_questionnaire('{W1}'); select 'ok'",expect="ok",name="Completa las 8 y envía"))
+r.append(run(S1,f"update pwe_questionnaire set answer='cambio' where wedding_id='{W1}' and question_id=2",False,name="Enviado: la pareja ya no puede editar"))
+r.append(run(A,f"select pwe_reopen_questionnaire('{W1}'); select 'ok'",expect="ok",name="Ceci reabre el cuestionario"))
+r.append(run(S1,f"update pwe_questionnaire set answer='cambio' where wedding_id='{W1}' and question_id=2 returning answer",expect="cambio",name="Reabierto: la pareja puede editar"))
+r.append(run(S1,f"select status from pwe_tasks where wedding_id='{W1}' and milestone='Cuestionario inicial'",expect="done",name="Tarea del cuestionario se marcó sola al enviar"))
+r.append(run(S1,f"select pwe_set_task_done((select id from pwe_tasks where wedding_id='{W1}' and assignee='admin' limit 1), true)",False,name="Pareja no completa tareas de Ceci"))
+r.append(run(S1,f"select pwe_set_task_done((select id from pwe_tasks where wedding_id='{W1}' and milestone='Primera reunión musical'), true); select 'ok'",expect="ok",name="Pareja completa su tarea"))
+r.append(run(B1,f"select pwe_set_task_done('{'00000000-0000-0000-0000-000000000000'}', true)",False,name="Tarea inexistente"))
+r.append(run(S1,f"update pwe_tasks set status='done' where wedding_id='{W1}' returning id",expect="",name="Pareja no edita tareas directo (0 filas)"))
+r.append(run(A,"select count(*) from pwe_weddings",expect=3,name="Ceci ve todas las bodas"))
+r.append(run(A,f"select count(*) from pwe_questionnaire where wedding_id='{W1}'",expect=8,name="Ceci ve las respuestas"))
+r.append(run(A,f"select pwe_revoke_invitation((select id from pwe_invitations where email='noverif@x.com')); select 'ok'",expect="ok",name="Ceci revoca invitación"))
+r.append(run(D1,"select pwe_accept_invitation((select d1 from tok))",False,name="Invitación revocada no funciona"))
+r.append(run(A,f"create table tok2 as select pwe_create_invitation('{W1}','intruso@x.com') t; update pwe_invitations set revoked_at=now() where email='intruso@x.com' and wedding_id='{W1}'; select 'ok'",expect="ok",name="(prep) invitación verificada y revocada"))
+r.append(run(C1,"select pwe_accept_invitation((select t from tok2))",False,name="Invitación revocada (correo verificado) no da acceso"))
+r.append(run(A,f"update pwe_invitations set expires_at=now()-interval '1 day' where email='intruso@x.com'; update pwe_weddings set status='confirmed' where id='{W3}'; select 'ok'",expect="ok",name="(prep) vence invitación y confirma boda 3"))
+r.append(run(C1,"select pwe_accept_invitation((select c1 from tok))",False,name="Invitación vencida no funciona"))
+r.append(run(A,f"delete from pwe_members where wedding_id='{W2}'; select 'ok'",expect="ok",name="Ceci quita el acceso de Ana"))
+r.append(run(B1,"select count(*) from pwe_weddings",expect=0,name="Ana sin acceso ya no ve nada"))
+r.append(run(S1,"select count(*) from pwe_audit",expect=0,name="Pareja no ve la auditoría"))
+p=subprocess.run(["psql","-h","/tmp/pg","-p","5544","-U","postgres","-d","pwe","-At","-c","set role anon; select count(*) from pwe_weddings"],capture_output=True,text=True)
+print(("PASS" if p.returncode!=0 else "FAIL"),"| Visitante anónimo no puede leer bodas |",p.stderr.strip()[:80]); r.append(p.returncode!=0)
+print(f"\n{sum(r)}/{len(r)} pruebas OK")
