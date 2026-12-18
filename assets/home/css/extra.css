@@ -39,3 +39,17 @@
   .booking-row{grid-template-columns:1fr}
   .booking-hero{padding-top:110px}
 }
+
+/* Guías: más aire entre número, título, texto y link */
+.guide{padding:32px 28px 30px}
+.guide-num{display:block;margin-bottom:14px;font-weight:500}
+.guide h3{margin:0 0 14px;line-height:1.22}
+.guide p{line-height:1.7;margin:0 0 28px}
+#blog .sec-head p:not(.eyebrow){line-height:1.7}
+#blog .sec-head h2{margin-bottom:18px}
+@media (max-width:760px){
+  .guide{padding:28px 24px 26px;min-height:230px}
+  .guide h3{font-size:1.4rem;margin-bottom:12px}
+  .guide p{font-size:.95rem;margin-bottom:24px}
+  #blog .sec-head{margin-bottom:34px}
+}
