@@ -329,3 +329,11 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 .wc-preview{background:#d9cfc0;border-radius:8px;padding:14px;display:flex;justify-content:center}
 .wc-preview canvas{width:100%;max-width:420px;height:auto;box-shadow:0 10px 30px rgba(43,33,26,.18);border-radius:2px;background:#f6f0e6}
 @media (max-width:900px){.wc-preview-card{order:-1}.wc-preview canvas{max-width:320px}}
+.wc-pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 20px}
+.wc-pieces button{text-align:left;background:var(--ivory);border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;color:var(--ink)}
+.wc-pieces button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.wc-pieces b{font-family:var(--serif);font-weight:400;font-size:1.15rem}
+.wc-pieces small{color:var(--muted);font-size:.8rem}
+.wc-pieces .st{align-self:flex-start;margin-top:4px}
+.wc-pieces em{font-style:normal;font-size:.74rem;color:#8a3b1e;font-weight:600}
+@media (max-width:700px){.wc-pieces{grid-template-columns:1fr}}

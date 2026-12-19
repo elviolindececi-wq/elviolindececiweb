@@ -1,7 +1,7 @@
 // Panel de administración de Ceci
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
 import { renderSoundtrack } from "../soundtrack.js?v=8";
-import { renderWelcomeTab } from "./welcome-admin.js?v=1";
+import { renderWelcomeTab } from "./welcome-admin.js?v=2";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -181,7 +181,7 @@ async function viewWedding(id) {
   const { data: w, error } = await sb.from("pwe_weddings").select("*").eq("id", id).maybeSingle();
   if (error || !w) return flash(error ? errText(error) : "No se encontró la boda.", "err");
   st.w = w;
-  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["carta", "Carta de bienvenida"], ["tarjeta", "Tarjeta de bienvenida"]];
+  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["carta", "Carta de bienvenida"], ["tarjeta", "Tarjetas y cartas"]];
   $("#main").innerHTML = `<div class="topbar"></div><p><a href="#">← Todas las bodas</a></p>
     <div class="head"><div><p class="eyebrow">${esc(w.package_name || PACKAGES[w.package])} · ${fmtDate(w.wedding_at, w.time_zone)}</p><h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1></div><span class="st ${w.status}">${esc(STATUS[w.status])}</span></div>
     <div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}">${v}</button>`).join("")}</div>

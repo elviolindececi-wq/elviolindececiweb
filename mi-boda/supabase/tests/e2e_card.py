@@ -6,7 +6,7 @@ def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
 sh(f'{P} -qc "drop database if exists pwe" && {P} -qc "create database pwe"')
 sh(f"{P} -d pwe -q -f /home/claude/pwe/stub.sql")
 sh(f'{P} -d pwe -qc "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role"')
-for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards"]:
+for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces"]:
     r = sh(f"{P} -d pwe -q -v ON_ERROR_STOP=1 -f /home/claude/evdc-web/mi-boda/supabase/{f}.sql")
     assert r.returncode == 0, r.stderr
 U = {"ceci": ("00000000-0000-0000-0000-00000000000a", "elviolindececi@gmail.com"),
@@ -60,7 +60,7 @@ import os, shutil, io
 shutil.rmtree("/tmp/mockstore", ignore_errors=True)
 WID = "cab42f6b-57e3-4442-b54b-06a166080951"
 sh(f"""{P} -d pwe -qc "insert into pwe_admins values ('{U['ceci'][0]}') on conflict do nothing" """)
-r = sh(f"""{P} -d pwe -qc "insert into pwe_weddings(id,partner1,partner2,wedding_at,package,package_name,status,couple_phone,services) values ('{WID}','Sofía','Santiago','2027-03-20 21:00+00','signature','Signature','confirmed','0981 123 456','{{ceremonia_religiosa}}')" """)
+r = sh(f"""{P} -d pwe -qc "insert into pwe_weddings(id,partner1,partner2,wedding_at,package,package_name,status,couple_phone,services) values ('{WID}','Sofía','Santiago',now() - interval '1 day','signature','Signature','confirmed','0981 123 456','{{ceremonia_religiosa}}')" """)
 assert r.returncode == 0, r.stderr
 res = []
 def ok(c, name): res.append(bool(c)); print("PASS" if c else "FAIL", "|", name)
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     for mobile in (False, True):
         pg = page_for(b, "ceci", mobile); pg.context.grant_permissions(["clipboard-read", "clipboard-write"], origin="http://127.0.0.1:8097")
         pg.goto(f"http://127.0.0.1:8097/mi-boda/admin/#boda/{WID}")
-        pg.get_by_role("tab", name="Tarjeta de bienvenida").click()
+        pg.get_by_role("tab", name="Tarjetas y cartas").click()
         pg.wait_for_selector("#wc-canvas"); pg.wait_for_timeout(600)
         tag = "móvil" if mobile else "compu"
         pg.screenshot(path=f"/home/claude/wc/e2e_{tag}.png", full_page=True)
@@ -95,19 +95,31 @@ with sync_playwright() as p:
         pg.fill("[name=n2]", "Juan 🎉"); pg.wait_for_timeout(300)
         ok("usá solo letras" in pg.inner_text("#wc-msg") and pg.get_attribute("#wc-wa", "aria-disabled") == "true", "Caracteres no admitidos: aviso y envío bloqueado")
         pg.fill("[name=n2]", "Juan Bautista Fernández"); pg.wait_for_timeout(300)
-        pg.click("#wc-gen"); pg.wait_for_selector("text=Tarjeta generada y guardada", timeout=15000)
-        ok(pg.locator("table >> tbody tr").count() == 1 and pg.text_content("#wc-status") == "Tarjeta generada", "Generar: historial 1 y estado 'generada'")
+        pg.click("#wc-gen"); pg.wait_for_selector("text=generada y guardada", timeout=15000)
+        ok(pg.locator("table >> tbody tr").count() == 1 and pg.text_content("#wc-status") == "Generada", "Generar: historial 1 y estado 'generada'")
         ok(pg.input_value("[name=n1]") == "María de los Ángeles", "Conserva los nombres personalizados")
-        pg.click("#wc-gen"); pg.wait_for_selector("text=Tarjeta generada y guardada", timeout=15000); pg.wait_for_timeout(300)
+        pg.click("#wc-gen"); pg.wait_for_selector("text=generada y guardada", timeout=15000); pg.wait_for_timeout(300)
         ok(pg.locator("table >> tbody tr").count() == 2, "Regenerar suma al historial sin pisar")
         pg.click("#wc-mark"); pg.wait_for_function("document.querySelector('#wc-status')?.textContent==='Envío confirmado'", timeout=10000)
         ok(True, "Marcar envío confirmado")
+        pg.click("[data-kind=ayer]"); pg.wait_for_selector("text=Historial · Ayer se casaron")
+        ok("Hoy toca enviarla" in pg.inner_text("[data-kind=ayer]"), "Aviso: hoy toca enviar 'Ayer se casaron'")
+        ok(pg.input_value("[name=n1]") == "María de los Ángeles", "Los nombres se mantienen al cambiar de pieza")
+        t2 = pg.input_value("#wc-text"); ok(t2.startswith("Buen día, María de los Ángeles y Juan Bautista Fernández 🤍") and "https://g.page/r/Cfdemfq4x3GZEBM/review" in t2, "Mensaje del día siguiente con link de reseñas")
+        ok((pg.get_attribute("#wc-wa", "href") or "").startswith("https://wa.me/595981123456?text=Buen%20d%C3%ADa"), "WhatsApp del día siguiente")
+        with pg.expect_download() as d: pg.click("#wc-pdf")
+        ok(d.value.suggested_filename.startswith("Ayer-se-casaron-"), "PDF 'Ayer se casaron'")
+        pg.click("#wc-gen"); pg.wait_for_selector("text=Ayer se casaron: generada", timeout=15000)
+        ok(pg.locator("table >> tbody tr").count() == 1, "Historial propio de la pieza")
+        pg.click("[data-kind=hoy]"); pg.wait_for_selector("text=Historial · Hoy es el día")
+        ok(pg.input_value("#wc-text").startswith("¡Hoy es el día, María de los Ángeles"), "Mensaje 'Hoy es el día'")
+        pg.screenshot(path="/home/claude/wc/e2e_hoy.png", full_page=True)
         row = sh(f"""{P} -d pwe -Atc "select partner1||'|'||partner2 from pwe_weddings where id='{WID}'" """).stdout.strip()
         ok(row == "Sofía|Santiago", "La ficha de la pareja no cambió")
         pg.close()
     b.close()
 api.terminate(); api.wait(); srv.shutdown()
 files = sorted(os.listdir("/tmp/mockstore")) if os.path.isdir("/tmp/mockstore") else []
-ok(len(files) == 4 and all(f.startswith(f"pwe-private__{WID}__bienvenida__") for f in files), f"PNG y PDF subidos a la carpeta privada de la boda ({len(files)})")
+ok(len(files) == 6 and sum(f.startswith(f"pwe-private__{WID}__bienvenida__") for f in files) == 4 and sum(f.startswith(f"pwe-private__{WID}__ayer__") for f in files) == 2, f"PNG y PDF subidos a la carpeta privada de la boda ({len(files)})")
 print("errores:", errors)
 print(f"{sum(res)}/{len(res)} pruebas E2E de tarjeta OK")
