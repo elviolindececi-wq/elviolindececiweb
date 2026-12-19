@@ -348,10 +348,12 @@ export function drawStory(canvas, img, n1, n2, dateLabel, view = { zoom: 1, x: 5
   const c = canvas.getContext("2d"); c.fontKerning = "none"; c.textBaseline = "alphabetic";
   c.fillStyle = C.ink; c.fillRect(0, 0, SW, SH);
   if (img) {
-    const src = opts.filter === "original" ? img : gradePhoto(img);
-    const iw = src.width, ih = src.height, sc = Math.max(SW / iw, SH / ih) * (view.zoom || 1), dw = iw * sc, dh = ih * sc;
+    // Intensidad del filtro: 0 = foto original, 100 = filtro completo (mezcla de ambas).
+    const k = Math.max(0, Math.min(100, opts.filter === "original" ? 0 : opts.intensity ?? 100)) / 100;
+    const iw = img.width, ih = img.height, sc = Math.max(SW / iw, SH / ih) * (view.zoom || 1), dw = iw * sc, dh = ih * sc;
     const dx = Math.min(0, Math.max(SW - dw, SW / 2 - dw * (view.x / 100))), dy = Math.min(0, Math.max(SH - dh, SH / 2 - dh * (view.y / 100)));
-    c.drawImage(src, dx, dy, dw, dh);
+    if (k < 1) c.drawImage(img, dx, dy, dw, dh);
+    if (k > 0) { c.save(); c.globalAlpha = k; c.drawImage(gradePhoto(img), dx, dy, dw, dh); c.restore(); }
   }
   // Velo cálido + oscurecido suave detrás del texto (legible con cualquier foto)
   c.fillStyle = "rgba(43,33,26,.18)"; c.fillRect(0, 0, SW, SH);
