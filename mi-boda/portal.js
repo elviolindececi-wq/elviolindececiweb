@@ -1,5 +1,6 @@
 // Portal de parejas: Mi boda
-import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=4";
+import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=5";
+import { renderSoundtrack, loadSoundtrack, soundtrackProgress } from "./soundtrack.js?v=5";
 
 const app = $("#app");
 const INVITE_KEY = "pwe_invite";
@@ -66,11 +67,12 @@ async function loadAll() {
   state.members = m.data; state.tasks = t.data; state.qstatus = s.data;
   state.answers = Object.fromEntries(q.data.map((a) => [a.question_id, a]));
   state.letter = state.wedding.welcome_letter || l.data?.value || "";
+  try { state.moments = (await loadSoundtrack(w)).moments; } catch (e) { state.moments = []; }
   if (state.cover === null) state.cover = (await signedUrl(state.wedding.cover_path)) || "";
 }
 
 const NAV = [
-  ["inicio", "Inicio"], ["historia", "Nuestra historia"], ["journey", "Nuestro journey"], ["bienvenida", "Carta de bienvenida"],
+  ["inicio", "Inicio"], ["historia", "Nuestra historia"], ["banda-sonora", "Nuestra banda sonora"], ["journey", "Nuestro journey"], ["bienvenida", "Carta de bienvenida"],
 ];
 
 function shell(active, html) {
@@ -97,7 +99,7 @@ function shell(active, html) {
 
 function route() {
   const r = (location.hash || "#inicio").slice(1);
-  ({ historia: viewQuestionnaire, journey: viewJourney, bienvenida: viewWelcome }[r] || viewHome)();
+  ({ historia: viewQuestionnaire, "banda-sonora": viewSoundtrack, journey: viewJourney, bienvenida: viewWelcome }[r] || viewHome)();
   window.scrollTo(0, 0);
 }
 
@@ -180,6 +182,12 @@ function viewHome() {
           <a class="btn" href="#historia">${state.qstatus?.submitted_at ? "Ver nuestras respuestas" : answered ? "Continuar" : "Empezar"}</a>
         </section>
         <section class="card">
+          <p class="eyebrow">Nuestra banda sonora</p>
+          <h2>El repertorio de su boda</h2>
+          ${(() => { const sp = soundtrackProgress(state.moments || []); return sp.total ? `<p class="muted" style="margin:0">${sp.ok} de ${sp.total} momentos aprobados</p><div class="bar"><i style="width:${sp.pct}%"></i></div>` : `<p class="muted">Propongan las canciones para cada momento de su boda.</p>`; })()}
+          <a class="btn" href="#banda-sonora">Elegir canciones</a>
+        </section>
+        <section class="card">
           <h2>Carta de bienvenida</h2>
           <p class="muted">La carta de Ceci para ustedes, para leerla cuando quieran.</p>
           <a class="btn ghost" href="#bienvenida">Leer la carta</a>
@@ -217,6 +225,12 @@ function viewJourney() {
       }).join("")}
     </ol>`);
   bindTasks();
+}
+
+function viewSoundtrack() {
+  shell("banda-sonora", `<div class="head"><div><p class="eyebrow">Nuestra banda sonora</p><h1>La música de cada momento</h1></div></div><div id="st"><p class="loading">Cargando…</p></div>`);
+  renderSoundtrack($("#st"), { wedding: state.wedding, isAdmin: false, userId: state.user.id, members: state.members, timeZone: state.wedding.time_zone,
+    onChange: async () => { try { state.moments = (await loadSoundtrack(state.wedding.id)).moments; } catch (e) {} } });
 }
 
 function viewWelcome() {

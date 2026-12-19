@@ -1,5 +1,6 @@
 // Panel de administración de Ceci
-import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=4";
+import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=5";
+import { renderSoundtrack } from "../soundtrack.js?v=5";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -127,6 +128,7 @@ function openWeddingForm() {
     const { data: w, error } = await sb.from("pwe_weddings").insert(data).select().single();
     if (error) { $("#wm", ov).innerHTML = `<p class="msg err">${esc(errText(error))}</p>`; b.disabled = false; return; }
     const g = await sb.rpc("pwe_generate_tasks", { wid: w.id });
+    await sb.rpc("pwe_generate_moments", { wid: w.id });
     close();
     location.hash = "#boda/" + w.id;
     setTimeout(() => flash(g.error ? "Boda creada, pero no se pudieron crear las tareas: " + errText(g.error) : `Boda creada con ${g.data} tareas del journey.`, g.error ? "err" : "ok"), 300);
@@ -139,7 +141,7 @@ async function viewWedding(id) {
   const { data: w, error } = await sb.from("pwe_weddings").select("*").eq("id", id).maybeSingle();
   if (error || !w) return flash(error ? errText(error) : "No se encontró la boda.", "err");
   st.w = w;
-  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["carta", "Carta de bienvenida"]];
+  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["carta", "Carta de bienvenida"]];
   $("#main").innerHTML = `<div class="topbar"></div><p><a href="#">← Todas las bodas</a></p>
     <div class="head"><div><p class="eyebrow">${esc(PACKAGES[w.package])} · ${fmtDate(w.wedding_at, w.time_zone)}</p><h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1></div><span class="st ${w.status}">${esc(STATUS[w.status])}</span></div>
     <div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}">${v}</button>`).join("")}</div>
@@ -147,7 +149,13 @@ async function viewWedding(id) {
   $$("[data-tab]").forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; $$("[data-tab]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); renderTab(); }));
   renderTab();
 }
-function renderTab() { ({ datos: tabData, acceso: tabAccess, tareas: tabTasks, historia: tabQuestionnaire, carta: tabLetter }[st.tab])(); }
+function renderTab() { ({ datos: tabData, acceso: tabAccess, banda: tabSoundtrack, tareas: tabTasks, historia: tabQuestionnaire, carta: tabLetter }[st.tab])(); }
+
+async function tabSoundtrack() {
+  const el = $("#tab"); el.innerHTML = `<p class="loading">Cargando…</p>`;
+  const { data: members } = await sb.from("pwe_members").select("user_id,email").eq("wedding_id", st.w.id);
+  renderSoundtrack(el, { wedding: st.w, isAdmin: true, userId: st.user.id, members: members || [], timeZone: st.w.time_zone });
+}
 
 async function tabData() {
   const w = st.w, el = $("#tab");
@@ -176,6 +184,7 @@ async function tabData() {
       }
     }
     await sb.rpc("pwe_generate_tasks", { wid: w.id }); // suma tareas de servicios nuevos, sin duplicar
+    await sb.rpc("pwe_generate_moments", { wid: w.id }); // suma momentos de servicios nuevos
     st.w = nw; viewWedding(w.id).then(() => flash("Cambios guardados."));
   };
   $("#cv").onchange = async (e) => {

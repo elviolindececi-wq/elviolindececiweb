@@ -6,7 +6,7 @@ def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
 sh(f'{P} -qc "drop database if exists pwe" && {P} -qc "create database pwe"')
 sh(f"{P} -d pwe -q -f /home/claude/pwe/stub.sql")
 sh(f'{P} -d pwe -qc "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role"')
-for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access"]:
+for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack"]:
     r = sh(f"{P} -d pwe -q -v ON_ERROR_STOP=1 -f /home/claude/evdc-web/mi-boda/supabase/{f}.sql")
     assert r.returncode == 0, r.stderr
 U = {"ceci": ("00000000-0000-0000-0000-00000000000a", "elviolindececi@gmail.com"),
@@ -93,6 +93,33 @@ with sync_playwright() as p:
     s.screenshot(path="s_couple_home.png", full_page=True)
     out["home_text"] = s.inner_text(".hero")
     out["progress"] = s.inner_text(".card .muted")
+    # ---- Banda sonora: la pareja propone, Ceci revisa y aprueba
+    s.goto("http://127.0.0.1:8097/mi-boda/#banda-sonora"); s.wait_for_selector(".moment")
+    out["momentos"] = s.locator(".moment h3").all_inner_texts()
+    card = s.locator(".moment", has_text="Entrada de la novia")
+    card.locator("[data-add]").click(); card.locator("[name=title]").fill("A Thousand Years"); card.locator("[name=artist]").fill("Christina Perri")
+    card.locator("[name=link]").fill("https://youtu.be/rtOvBOTyX00"); card.locator(".song-form button[type=submit]").click()
+    s.wait_for_selector(".moment:has-text('Entrada de la novia') .song")
+    card = s.locator(".moment", has_text="Entrada de la novia")
+    card.locator("summary").click(); card.locator(".cmt-form input").fill("¡La soñamos así!"); card.locator(".cmt-form button").click()
+    s.wait_for_selector("text=¡La soñamos así!")
+    s.locator(".moment", has_text="Entrada de la novia").locator("[data-review]").click()
+    s.wait_for_selector(".moment:has-text('Entrada de la novia') .mstatus.review")
+    s.screenshot(path="s_couple_soundtrack.png", full_page=True)
+    a.goto(a.url); a.click("[data-tab=banda]"); a.wait_for_selector(".moment")
+    card = a.locator(".moment", has_text="Entrada de la novia")
+    card.locator("[data-add]").click(); card.locator("[name=title]").fill("Canon in D"); card.locator("[name=artist]").fill("Pachelbel"); card.locator(".song-form [name=note]").fill("Alternativa más solemne para la iglesia")
+    card.locator(".song-form button[type=submit]").click(); a.wait_for_selector("text=Canon in D")
+    card = a.locator(".moment", has_text="Entrada de la novia")
+    card.locator(".song", has_text="A Thousand Years").locator("[data-act=choose]").click(); a.wait_for_selector(".song.chosen")
+    card = a.locator(".moment", has_text="Entrada de la novia")
+    card.locator(".note-box summary").click(); card.locator(".note-form textarea").fill("Para la iglesia sugiero entrar con Canon y terminar con A Thousand Years."); card.locator(".note-form button").click(); a.wait_for_selector("text=Guardada")
+    card.locator("[data-approve]").click(); a.wait_for_selector(".moment:has-text('Entrada de la novia') .mstatus.approved")
+    a.screenshot(path="s_admin_soundtrack.png", full_page=True)
+    s.goto("http://127.0.0.1:8097/mi-boda/#inicio"); s.goto("http://127.0.0.1:8097/mi-boda/#banda-sonora"); s.reload(); s.wait_for_selector(".ceci-note")
+    out["pareja_ve"] = s.locator(".moment", has_text="Entrada de la novia").inner_text()[:300]
+    out["sin_boton_agregar_aprobado"] = s.locator(".moment", has_text="Entrada de la novia").locator("[data-add]").count()
+    m2 = page_for(b, "sofia", mobile=True); m2.goto("http://127.0.0.1:8097/mi-boda/#banda-sonora"); m2.wait_for_selector(".ceci-note"); m2.screenshot(path="s_mobile_soundtrack.png", full_page=True)
     s.goto("http://127.0.0.1:8097/mi-boda/#journey"); s.wait_for_selector(".journey"); s.screenshot(path="s_couple_journey.png", full_page=True)
     # reuso del enlace por otra persona
     o = page_for(b, "otro")
