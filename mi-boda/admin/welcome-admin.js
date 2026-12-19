@@ -1,0 +1,121 @@
+// Panel de Ceci · Tarjeta de bienvenida (dentro de la ficha de cada pareja)
+import { sb, $, $$, esc, errText, fmtDate, signedUrl } from "../pwe-core.js?v=8";
+import * as WC from "../welcome-card.js?v=1";
+
+const STATE = { pending: ["Pendiente", "vigente"], generated: ["Tarjeta generada", "done"], sent: ["Envío confirmado", "done"] };
+
+export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: keep }) {
+  el.innerHTML = `<p class="loading">Cargando la plantilla…</p>`;
+  const [deps, priv, hist] = await Promise.allSettled([
+    WC.loadDeps(),
+    sb.from("pwe_wedding_private").select("welcome_status,welcome_sent_at").eq("wedding_id", w.id).maybeSingle(),
+    sb.from("pwe_welcome_cards").select("*").eq("wedding_id", w.id).order("created_at", { ascending: false }),
+  ]);
+  if (deps.status === "rejected") return (el.innerHTML = `<p class="msg err">No se pudo cargar la plantilla (${esc(errText(deps.reason))}). Revisá la conexión y volvé a abrir esta pestaña.</p>`);
+  const status = priv.value?.data?.welcome_status || "pending";
+  const history = hist.value?.data || [];
+  const phoneOk = !!WC.waNumber(w.couple_phone);
+  const canShareFiles = !!(navigator.canShare && navigator.share);
+
+  el.innerHTML = `<div class="grid g2 wc-grid">
+    <section class="card wc-controls"><h2>Tarjeta de bienvenida</h2>
+      <p class="muted">Se arma con los nombres de la ficha. Podés cambiarlos solo para la tarjeta: los datos de la pareja no se modifican.</p>
+      <p>Estado: <span class="st ${STATE[status][1]}" id="wc-status">${STATE[status][0]}</span></p>
+      <form id="wc-form" novalidate>
+        <div class="row2"><label class="f"><span>Nombre del primer integrante</span><input type="text" name="n1" maxlength="60" value="${esc(keep?.[0] ?? w.partner1)}" autocomplete="off"></label>
+        <label class="f"><span>Nombre del segundo integrante</span><input type="text" name="n2" maxlength="60" value="${esc(keep?.[1] ?? w.partner2)}" autocomplete="off"></label></div>
+        <div id="wc-msg" role="status"></div>
+        <div class="wc-actions">
+          <button class="btn" type="submit" id="wc-gen">Generar tarjeta</button>
+          <button class="btn ghost" type="button" id="wc-png">Descargar PNG</button>
+          <button class="btn ghost" type="button" id="wc-pdf">Descargar PDF</button>
+          ${canShareFiles ? `<button class="btn ghost" type="button" id="wc-share">Compartir imagen</button>` : ""}
+        </div>
+      </form>
+      <h3 class="wc-h3">Mensaje para la pareja</h3>
+      <textarea id="wc-text" rows="11" readonly aria-label="Mensaje de bienvenida"></textarea>
+      <div class="wc-actions">
+        <a class="btn" id="wc-wa" target="_blank" rel="noopener" ${phoneOk ? "" : 'aria-disabled="true"'}>Enviar por WhatsApp</a>
+        <button class="btn ghost" type="button" id="wc-copy">Copiar mensaje</button>
+      </div>
+      <p class="muted wc-note">${phoneOk ? `Se abre WhatsApp con ${esc(w.couple_phone)} y el mensaje listo. La imagen no se adjunta sola: descargala (o usá “Compartir imagen” en el celular) y adjuntala en la conversación.`
+        : `Falta el WhatsApp de la pareja. <button class="link" type="button" id="wc-phone">Cargalo en “Datos y portada”</button>.`}</p>
+      <p class="wc-sent"><button class="btn sm ${status === "sent" ? "ghost" : ""}" type="button" id="wc-mark">${status === "sent" ? "Quitar confirmación de envío" : "Marcar envío confirmado"}</button></p>
+    </section>
+    <section class="card wc-preview-card"><h2>Vista previa</h2>
+      <div class="wc-preview"><canvas id="wc-canvas" width="1080" height="1528" aria-label="Vista previa de la tarjeta"></canvas></div>
+      <p class="muted">PNG 1080 × 1528 para WhatsApp · PDF A5 vertical con 3 mm de sangrado. El QR lleva a elviolindececi.com/mi-boda.</p>
+    </section></div>
+    <section class="card" style="margin-top:20px;overflow-x:auto"><h2>Historial de tarjetas</h2>
+      ${history.length ? `<table class="table"><thead><tr><th>Fecha</th><th>Nombres</th><th>Generada por</th><th>Plantilla</th><th>Archivos</th></tr></thead><tbody>
+      ${history.map((h) => `<tr><td>${fmtDate(h.created_at, w.time_zone, true)}</td><td>${esc(h.name1)} &amp; ${esc(h.name2)}</td><td>${esc(h.created_by_email || "—")}</td><td>${esc(h.template_version)}</td>
+        <td>${h.png_path ? `<button class="link" data-file="${esc(h.png_path)}">PNG</button>` : ""} ${h.pdf_path ? ` · <button class="link" data-file="${esc(h.pdf_path)}">PDF</button>` : ""}</td></tr>`).join("")}</tbody></table>`
+        : `<p class="muted">Todavía no se generó ninguna tarjeta para esta pareja.</p>`}
+    </section>`;
+
+  const form = $("#wc-form"), canvas = $("#wc-canvas");
+  const msg = (t, cls = "ok") => ($("#wc-msg").innerHTML = t ? `<p class="msg ${cls}">${esc(t)}</p>` : "");
+  const names = () => [WC.cleanName(form.n1.value), WC.cleanName(form.n2.value)];
+  const invalid = () => { const [a, b] = names(); return WC.nameError(a, "el primer nombre") || WC.nameError(b, "el segundo nombre"); };
+  let timer = 0;
+  const refresh = () => {
+    const bad = invalid(), [a, b] = names();
+    $("#wc-text").value = WC.welcomeMessage(a || "…", b || "…");
+    const wa = WC.waLink(w.couple_phone, $("#wc-text").value);
+    if (wa && !bad) { $("#wc-wa").href = wa; $("#wc-wa").removeAttribute("aria-disabled"); } else { $("#wc-wa").removeAttribute("href"); $("#wc-wa").setAttribute("aria-disabled", "true"); }
+    if (bad) return msg(bad, "err");
+    msg("");
+    WC.drawCanvas(canvas, WC.layout(a, b), 1);
+  };
+  form.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 120); });
+  refresh();
+
+  const download = (blob, name) => { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+  const guard = () => { const bad = invalid(); if (bad) { msg(bad, "err"); return null; } return names(); };
+  const busy = async (btn, label, fn) => { const old = btn.textContent; btn.disabled = true; btn.textContent = label; try { await fn(); } catch (e) { msg(errText(e), "err"); } finally { btn.disabled = false; btn.textContent = old; } };
+
+  $("#wc-png").onclick = (e) => { const n = guard(); if (n) busy(e.currentTarget, "Preparando…", async () => download(await WC.pngBlob(WC.layout(...n)), WC.fileBase(...n) + ".png")); };
+  $("#wc-pdf").onclick = (e) => { const n = guard(); if (n) busy(e.currentTarget, "Preparando…", async () => download(WC.pdfBlob(WC.layout(...n), { title: `Bienvenida · ${n[0]} & ${n[1]}` }), WC.fileBase(...n) + ".pdf")); };
+  if ($("#wc-share")) $("#wc-share").onclick = (e) => {
+    const n = guard(); if (!n) return;
+    busy(e.currentTarget, "Abriendo…", async () => {
+      const file = new File([await WC.pngBlob(WC.layout(...n))], WC.fileBase(...n) + ".png", { type: "image/png" });
+      if (!navigator.canShare({ files: [file] })) { download(file, file.name); return msg("Este dispositivo no comparte archivos: la imagen se descargó para que la adjuntes en WhatsApp."); }
+      try { await navigator.share({ files: [file], text: $("#wc-text").value }); } catch (err) { if (err?.name !== "AbortError") throw err; }
+    });
+  };
+  $("#wc-copy").onclick = async (e) => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText($("#wc-text").value); b.textContent = "Copiado"; } catch { $("#wc-text").select(); document.execCommand?.("copy"); b.textContent = "Seleccionado"; }
+    setTimeout(() => (b.textContent = "Copiar mensaje"), 2500);
+  };
+  $("#wc-wa").onclick = (e) => { if (e.currentTarget.getAttribute("aria-disabled") === "true") { e.preventDefault(); msg(phoneOk ? invalid() : "Falta el WhatsApp de la pareja en “Datos y portada”.", "err"); } };
+  if ($("#wc-phone")) $("#wc-phone").onclick = () => onPhoneMissing?.();
+
+  form.onsubmit = (e) => {
+    e.preventDefault(); const n = guard(); if (!n) return;
+    busy($("#wc-gen"), "Generando…", async () => {
+      const ops = WC.layout(...n), stamp = new Date().toISOString().replace(/[-:.]/g, "").replace("Z", "") + "-" + Math.random().toString(36).slice(2, 6);
+      const base = `${w.id}/bienvenida/${stamp}-${WC.TEMPLATE_VERSION}`;
+      const png = await WC.pngBlob(ops), pdf = WC.pdfBlob(ops, { title: `Bienvenida · ${n[0]} & ${n[1]}` });
+      const up1 = await sb.storage.from("pwe-private").upload(base + ".png", png, { contentType: "image/png", upsert: false });
+      if (up1.error) throw up1.error;
+      const up2 = await sb.storage.from("pwe-private").upload(base + ".pdf", pdf, { contentType: "application/pdf", upsert: false });
+      if (up2.error) throw up2.error;
+      const { error } = await sb.rpc("pwe_record_welcome_card", { wid: w.id, p_name1: n[0], p_name2: n[1], p_version: WC.TEMPLATE_VERSION, p_png: base + ".png", p_pdf: base + ".pdf" });
+      if (error) throw error;
+      await renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: n });
+      $("#wc-msg").innerHTML = `<p class="msg ok">Tarjeta generada y guardada en el historial. Ya podés descargarla o enviarla.</p>`;
+    });
+  };
+  $("#wc-mark").onclick = (e) => busy(e.currentTarget, "Guardando…", async () => {
+    const { error } = await sb.rpc("pwe_set_welcome_status", { wid: w.id, p_status: status === "sent" ? (history.length ? "generated" : "pending") : "sent" });
+    if (error) throw error;
+    await renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: names() });
+  });
+  $$("[data-file]", el).forEach((b) => (b.onclick = async () => {
+    const u = await signedUrl(b.dataset.file, 300);
+    if (!u) return msg("No se pudo abrir el archivo.", "err");
+    window.open(u, "_blank", "noopener");
+  }));
+}

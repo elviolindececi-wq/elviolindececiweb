@@ -7,4 +7,4 @@ reset(){ $P -qc "drop database if exists pwe" && $P -qc "create database pwe" &&
  $P -d pwe -qc "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role"
  for f in $(ls $M/0*.sql | sort); do $P -d pwe -q -v ON_ERROR_STOP=1 -f $f 2>&1 | grep -v NOTICE; done
  $P -d pwe -q -f /home/claude/pwe/test.sql >/dev/null 2>&1; }
-for t in cases song_cases claim_cases; do reset; python3 /home/claude/pwe/$t.py | grep -E "FAIL|pruebas"; done
+for t in cases song_cases claim_cases welcome_cases; do reset; python3 /home/claude/pwe/$t.py | grep -E "FAIL|pruebas"; done

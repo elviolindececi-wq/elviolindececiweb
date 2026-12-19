@@ -1,6 +1,7 @@
 // Panel de administración de Ceci
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
 import { renderSoundtrack } from "../soundtrack.js?v=8";
+import { renderWelcomeTab } from "./welcome-admin.js?v=1";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -94,6 +95,7 @@ function weddingFields(w = {}) {
     <label class="f"><span>Estado de la reserva</span><select name="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${(w.status || "pending") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label></div>
     <div class="row2"><label class="f"><span>Lugar</span><input type="text" name="venue" maxlength="160" value="${esc(w.venue)}"></label>
     <label class="f"><span>Ciudad</span><input type="text" name="city" maxlength="80" value="${esc(w.city)}"></label></div>
+    <label class="f"><span>WhatsApp de la pareja (para enviar la bienvenida)</span><input type="text" name="couple_phone" maxlength="40" inputmode="tel" placeholder="+595 981 123 456" value="${esc(w.couple_phone)}"></label>
     <label class="f"><span>Paquete (lo ve la pareja)</span><input type="text" name="package_name" required maxlength="80" list="pkg-list" placeholder="Ej.: Signature · Ceremonia y cóctel" value="${esc(w.package_name)}">
       <datalist id="pkg-list">${[...new Set(st.weddings.map((x) => x.package_name).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join("")}</datalist></label>
     <fieldset class="f fees" style="border:0;padding:0;margin:0 0 6px"><legend class="muted" style="margin-bottom:6px">Honorarios (los ve la pareja)</legend>
@@ -116,7 +118,7 @@ function readWedding(form) {
   return {
     partner1: fd.get("partner1").trim(), partner2: fd.get("partner2").trim(),
     wedding_at: zonedToIso(fd.get("date"), fd.get("time"), tz), time_zone: tz, status: fd.get("status"),
-    venue: fd.get("venue").trim() || null, city: fd.get("city").trim() || null,
+    venue: fd.get("venue").trim() || null, city: fd.get("city").trim() || null, couple_phone: fd.get("couple_phone").trim() || null,
     planner_name: fd.get("planner_name").trim() || null, planner_phone: fd.get("planner_phone").trim() || null, planner_email: fd.get("planner_email").trim().toLowerCase() || null,
     services: fd.getAll("services"), benefits: fd.getAll("benefits"),
     package_name: fd.get("package_name").trim() || null, currency: fd.get("currency"),
@@ -179,7 +181,7 @@ async function viewWedding(id) {
   const { data: w, error } = await sb.from("pwe_weddings").select("*").eq("id", id).maybeSingle();
   if (error || !w) return flash(error ? errText(error) : "No se encontró la boda.", "err");
   st.w = w;
-  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["carta", "Carta de bienvenida"]];
+  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["carta", "Carta de bienvenida"], ["tarjeta", "Tarjeta de bienvenida"]];
   $("#main").innerHTML = `<div class="topbar"></div><p><a href="#">← Todas las bodas</a></p>
     <div class="head"><div><p class="eyebrow">${esc(w.package_name || PACKAGES[w.package])} · ${fmtDate(w.wedding_at, w.time_zone)}</p><h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1></div><span class="st ${w.status}">${esc(STATUS[w.status])}</span></div>
     <div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}">${v}</button>`).join("")}</div>
@@ -187,7 +189,10 @@ async function viewWedding(id) {
   $$("[data-tab]").forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; $$("[data-tab]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); renderTab(); }));
   renderTab();
 }
-function renderTab() { ({ datos: tabData, acceso: tabAccess, banda: tabSoundtrack, tareas: tabTasks, historia: tabQuestionnaire, carta: tabLetter }[st.tab])(); }
+function renderTab() { ({ datos: tabData, acceso: tabAccess, banda: tabSoundtrack, tareas: tabTasks, historia: tabQuestionnaire, carta: tabLetter, tarjeta: tabCard }[st.tab])(); }
+function tabCard() {
+  renderWelcomeTab($("#tab"), { wedding: st.w, user: st.user, onPhoneMissing: () => { st.tab = "datos"; viewWedding(st.w.id).then(() => $("[name=couple_phone]")?.focus()); } });
+}
 
 async function tabSoundtrack() {
   const el = $("#tab"); el.innerHTML = `<p class="loading">Cargando…</p>`;

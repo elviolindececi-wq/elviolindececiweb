@@ -6,6 +6,7 @@ import psycopg
 from psycopg import sql
 
 DSN = "host=/tmp/pg port=5544 user=postgres dbname=pwe"
+STORE = {}
 
 def claims_from(h):
     a = h.get("Authorization", "")
@@ -43,6 +44,7 @@ def order(params):
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_PUT(self): self.handle_any("PUT")
     def cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "*")
@@ -61,6 +63,10 @@ class H(BaseHTTPRequestHandler):
             if u.path.endswith("/user") and c: return self.out(200, {"id": c["sub"], "email": c.get("email"), "aud": "authenticated", "role": "authenticated"})
             if u.path.endswith("/logout"): return self.out(204, {})
             return self.out(401, {"msg": "no session"})
+        if u.path.startswith("/storage/v1/object/") and method == "POST" and "/sign/" not in u.path:
+            key = u.path.split("/storage/v1/object/", 1)[1]; n = int(self.headers.get("Content-Length") or 0); data = self.rfile.read(n)
+            STORE[key] = (self.headers.get("Content-Type"), data)
+            return self.out(200, {"Key": key, "Id": key})
         if u.path.startswith("/storage/v1/"):
             return self.out(400, {"statusCode": "404", "error": "not_found", "message": "Storage no disponible en pruebas locales"})
         m = re.match(r"^/rest/v1/(rpc/)?(\w+)$", u.path)
@@ -121,4 +127,8 @@ class H(BaseHTTPRequestHandler):
     def do_PATCH(self): self.handle_any("PATCH")
     def do_DELETE(self): self.handle_any("DELETE")
 
+def _dump():
+    import os; os.makedirs("/tmp/mockstore", exist_ok=True)
+    for k, (ct, d) in STORE.items(): open("/tmp/mockstore/" + k.replace("/", "__"), "wb").write(d)
+import atexit, signal; atexit.register(_dump); signal.signal(signal.SIGTERM, lambda *a: (_dump(), sys.exit(0)))
 ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8799), H).serve_forever()
