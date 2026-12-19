@@ -1,6 +1,6 @@
 // El Violín de Ceci · Novias VIP · Tarjeta de bienvenida
 // Plantilla determinística: el mismo diseño, medido una sola vez, se dibuja en canvas (PNG) y en PDF.
-export const TEMPLATE_VERSION = "2026-12-v6";
+export const TEMPLATE_VERSION = "2026-12-v7";
 export const PORTAL = "https://elviolindececi.com/mi-boda/";
 export const W = 1080, H = 1528; // PNG para WhatsApp
 const C = { bg: "#F6F0E6", detail: "#EFE6D8", ink: "#2B211A", gold: "#7A5A35", gold2: "#D9BF98", paper: "#FBF8F2" };
@@ -316,6 +316,31 @@ function grain(c, dark) {
   c.save(); c.globalAlpha = dark ? 0.05 : 0.045; c.globalCompositeOperation = dark ? "screen" : "multiply";
   c.fillStyle = c.createPattern(grainTile, "repeat"); c.fillRect(0, 0, SW, SH); c.restore();
 }
+// Filtro "editorial cálido": mismo tono para cualquier foto (determinístico, igual en todos los navegadores).
+const gradeCache = new WeakMap();
+function lutFor() {
+  const clamp = (v) => Math.max(0, Math.min(255, v));
+  const curve = (x) => { const t = x / 255, s = t + 0.08 * Math.sin(Math.PI * (t - 0.5)) * (1 - Math.abs(2 * t - 1)); return 16 + s * 229; }; // negros levantados, luces suaves, leve S
+  const R = new Uint8ClampedArray(256), G = new Uint8ClampedArray(256), B = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) { const v = curve(i); R[i] = clamp(v * 1.045 + 3); G[i] = clamp(v * 1.0); B[i] = clamp(v * 0.88 + 4); }
+  return { R, G, B };
+}
+export function gradePhoto(img) {
+  if (gradeCache.has(img)) return gradeCache.get(img);
+  const k = Math.min(1, 2400 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(img, 0, 0, w, h);
+  const d = c.getImageData(0, 0, w, h), p = d.data, { R, G, B } = lutFor(), SAT = 0.8, ink = [43, 33, 26];
+  for (let i = 0; i < p.length; i += 4) {
+    let r = p[i], g = p[i + 1], b = p[i + 2];
+    const L = 0.299 * r + 0.587 * g + 0.114 * b;
+    r = L + (r - L) * SAT; g = L + (g - L) * SAT; b = L + (b - L) * SAT;            // menos saturación
+    const sh = Math.pow(1 - L / 255, 2) * 0.28;                                       // sombras hacia chocolate
+    r += (ink[0] - r) * sh; g += (ink[1] - g) * sh; b += (ink[2] - b) * sh;
+    p[i] = R[r < 0 ? 0 : r > 255 ? 255 : r | 0]; p[i + 1] = G[g < 0 ? 0 : g > 255 ? 255 : g | 0]; p[i + 2] = B[b < 0 ? 0 : b > 255 ? 255 : b | 0];
+  }
+  c.putImageData(d, 0, 0); gradeCache.set(img, cv); return cv;
+}
 // Historia a foto completa con texto sobre la foto (variant: "pareja" | "ceci").
 export function drawStory(canvas, img, n1, n2, dateLabel, view = { zoom: 1, x: 50, y: 35 }, opts = {}) {
   canvas.width = SW; canvas.height = SH;
@@ -323,9 +348,10 @@ export function drawStory(canvas, img, n1, n2, dateLabel, view = { zoom: 1, x: 5
   const c = canvas.getContext("2d"); c.fontKerning = "none"; c.textBaseline = "alphabetic";
   c.fillStyle = C.ink; c.fillRect(0, 0, SW, SH);
   if (img) {
-    const iw = img.width, ih = img.height, sc = Math.max(SW / iw, SH / ih) * (view.zoom || 1), dw = iw * sc, dh = ih * sc;
+    const src = opts.filter === "original" ? img : gradePhoto(img);
+    const iw = src.width, ih = src.height, sc = Math.max(SW / iw, SH / ih) * (view.zoom || 1), dw = iw * sc, dh = ih * sc;
     const dx = Math.min(0, Math.max(SW - dw, SW / 2 - dw * (view.x / 100))), dy = Math.min(0, Math.max(SH - dh, SH / 2 - dh * (view.y / 100)));
-    c.drawImage(img, dx, dy, dw, dh);
+    c.drawImage(src, dx, dy, dw, dh);
   }
   // Velo cálido + oscurecido suave detrás del texto (legible con cualquier foto)
   c.fillStyle = "rgba(43,33,26,.18)"; c.fillRect(0, 0, SW, SH);

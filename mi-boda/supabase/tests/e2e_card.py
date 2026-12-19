@@ -114,6 +114,8 @@ with sync_playwright() as p:
         with pg.expect_download() as d: pg.click("#st-dl")
         shutil.copy(d.value.path(), "/home/claude/wc/historia.jpg"); im2 = Image.open("/home/claude/wc/historia.jpg")
         ok(im2.size == (1080, 1920) and d.value.suggested_filename.startswith("Historia-"), f"Historia 1080×1920 ({d.value.suggested_filename})")
+        ok(pg.is_checked("#st-filter"), "Filtro editorial activado por defecto")
+        pg.uncheck("#st-filter"); pg.wait_for_timeout(150); pg.check("#st-filter")
         pg.click("[data-var=ceci]"); pg.wait_for_selector("text=@sofi.gomez · @santi.r")
         with pg.expect_download() as d: pg.click("#st-dl")
         ok(d.value.suggested_filename.startswith("Historia-Ceci-"), "Versión para Ceci con los Instagram de la pareja")

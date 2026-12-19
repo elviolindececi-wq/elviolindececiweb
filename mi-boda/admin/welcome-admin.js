@@ -1,10 +1,10 @@
 // Panel de Ceci · Tarjeta de bienvenida (dentro de la ficha de cada pareja)
 import { sb, $, $$, esc, errText, fmtDate, signedUrl } from "../pwe-core.js?v=8";
-import * as WC from "../welcome-card.js?v=5";
+import * as WC from "../welcome-card.js?v=6";
 
 const STATE = { pending: ["Pendiente", "vigente"], generated: ["Generada", "done"], sent: ["Envío confirmado", "done"] };
 let KIND = "bienvenida";
-const PHOTO = { wid: null, img: null, name: "", view: { zoom: 1, x: 50, y: 35 }, variant: "pareja" }; // foto local para la historia (no se sube el original)
+const PHOTO = { wid: null, img: null, name: "", view: { zoom: 1, x: 50, y: 35 }, variant: "pareja", filter: "editorial" }; // foto local para la historia (no se sube el original)
 // Fecha sugerida de envío (en la zona horaria de la boda).
 function sendDate(w, off) {
   if (off === null || off === undefined) return null;
@@ -115,6 +115,7 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
         ${PHOTO.variant === "ceci" ? (w.social_ok ? `<p class="muted">Mencioná a la pareja con el sticker de Instagram${w.instagram1 || w.instagram2 ? `: ${esc([w.instagram1, w.instagram2].filter(Boolean).join(" · "))}` : ""}.${w.instagram1 || w.instagram2 ? "" : " Cargá sus usuarios en “Datos y portada” para que aparezcan en la imagen."}</p>` : `<p class="msg err">La pareja todavía no autorizó compartir fotos en redes. Marcalo en “Datos y portada” cuando te den el ok.</p>`) : `<p class="muted">Se envía con la carta. Pediles que agreguen la mención @elviolindececi al subirla.</p>`}
         <label class="btn ghost sm" style="cursor:pointer">${PHOTO.img ? "Cambiar foto" : "Elegir foto"}<input type="file" id="st-file" accept="image/jpeg,image/png,image/webp,image/heic" hidden></label>
         ${PHOTO.img ? `<span class="muted" style="margin-left:10px">${esc(PHOTO.name)}</span> <button class="link" type="button" id="st-clear">Quitar</button>
+        <label class="f check-line" style="margin-top:12px"><input type="checkbox" id="st-filter" ${PHOTO.filter !== "original" ? "checked" : ""}> Filtro editorial cálido (recomendado: misma estética en todas las fotos)</label>
         <div class="wc-sliders"><label class="f"><span>Zoom</span><input type="range" id="st-zoom" min="1" max="2.5" step="0.01" value="${PHOTO.view.zoom}"></label>
           <label class="f"><span>Mover a los lados</span><input type="range" id="st-x" min="0" max="100" step="1" value="${PHOTO.view.x}"></label>
           <label class="f"><span>Mover arriba / abajo</span><input type="range" id="st-y" min="0" max="100" step="1" value="${PHOTO.view.y}"></label></div>
@@ -145,7 +146,7 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
     drawStory();
   };
   const dateLabel = () => new Intl.DateTimeFormat("es-PY", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: w.time_zone }).format(new Date(w.wedding_at)).replace(/\//g, " · ");
-  function drawStory() { const sc = $("#st-canvas"); if (sc && PHOTO.img) { const [a, b] = names(); WC.drawStory(sc, PHOTO.img, a, b, dateLabel(), PHOTO.view, { variant: PHOTO.variant, handles: [w.instagram1, w.instagram2] }); } }
+  function drawStory() { const sc = $("#st-canvas"); if (sc && PHOTO.img) { const [a, b] = names(); WC.drawStory(sc, PHOTO.img, a, b, dateLabel(), PHOTO.view, { variant: PHOTO.variant, handles: [w.instagram1, w.instagram2], filter: PHOTO.filter }); } }
   const rerender = () => renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: names() });
   form.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 120); });
   refresh();
@@ -177,6 +178,7 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
     try { PHOTO.img = await WC.loadPhoto(f); PHOTO.name = f.name; PHOTO.view = { zoom: 1, x: 50, y: 40 }; rerender(); }
     catch (err) { $("#st-msg").innerHTML = `<p class="msg err">${esc(errText(err))}</p>`; }
   };
+  if ($("#st-filter")) $("#st-filter").onchange = (e) => { PHOTO.filter = e.target.checked ? "editorial" : "original"; drawStory(); };
   $$("[data-var]", el).forEach((b) => (b.onclick = () => { PHOTO.variant = b.dataset.var; rerender(); }));
   if ($("#st-clear")) $("#st-clear").onclick = () => { PHOTO.img = null; PHOTO.name = ""; rerender(); };
   for (const k of ["zoom", "x", "y"]) { const r = $("#st-" + k); if (r) r.oninput = () => { PHOTO.view[k] = +r.value; drawStory(); }; }
