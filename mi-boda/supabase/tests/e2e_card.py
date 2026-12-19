@@ -6,7 +6,7 @@ def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
 sh(f'{P} -qc "drop database if exists pwe" && {P} -qc "create database pwe"')
 sh(f"{P} -d pwe -q -f /home/claude/pwe/stub.sql")
 sh(f'{P} -d pwe -qc "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role"')
-for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces","010_payments_story"]:
+for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces","010_payments_story","011_instagram"]:
     r = sh(f"{P} -d pwe -q -v ON_ERROR_STOP=1 -f /home/claude/evdc-web/mi-boda/supabase/{f}.sql")
     assert r.returncode == 0, r.stderr
 U = {"ceci": ("00000000-0000-0000-0000-00000000000a", "elviolindececi@gmail.com"),
@@ -60,7 +60,7 @@ import os, shutil, io
 shutil.rmtree("/tmp/mockstore", ignore_errors=True)
 WID = "cab42f6b-57e3-4442-b54b-06a166080951"
 sh(f"""{P} -d pwe -qc "insert into pwe_admins values ('{U['ceci'][0]}') on conflict do nothing" """)
-r = sh(f"""{P} -d pwe -qc "insert into pwe_weddings(id,partner1,partner2,wedding_at,package,package_name,status,couple_phone,services) values ('{WID}','Sofía','Santiago',now() - interval '1 day','signature','Signature','confirmed','0981 123 456','{{ceremonia_religiosa}}')" """)
+r = sh(f"""{P} -d pwe -qc "insert into pwe_weddings(id,partner1,partner2,wedding_at,package,package_name,status,couple_phone,services,instagram1,instagram2,social_ok) values ('{WID}','Sofía','Santiago',now() - interval '1 day','signature','Signature','confirmed','0981 123 456','{{ceremonia_religiosa}}','@sofi.gomez','@santi.r',true)" """)
 assert r.returncode == 0, r.stderr
 res = []
 def ok(c, name): res.append(bool(c)); print("PASS" if c else "FAIL", "|", name)
@@ -114,6 +114,10 @@ with sync_playwright() as p:
         with pg.expect_download() as d: pg.click("#st-dl")
         shutil.copy(d.value.path(), "/home/claude/wc/historia.jpg"); im2 = Image.open("/home/claude/wc/historia.jpg")
         ok(im2.size == (1080, 1920) and d.value.suggested_filename.startswith("Historia-"), f"Historia 1080×1920 ({d.value.suggested_filename})")
+        pg.click("[data-var=ceci]"); pg.wait_for_selector("text=@sofi.gomez · @santi.r")
+        with pg.expect_download() as d: pg.click("#st-dl")
+        ok(d.value.suggested_filename.startswith("Historia-Ceci-"), "Versión para Ceci con los Instagram de la pareja")
+        shutil.copy(d.value.path(), "/home/claude/wc/historia_ceci.jpg")
         pg.screenshot(path="/home/claude/wc/e2e_story.png", full_page=True)
         with pg.expect_download() as d: pg.click("#wc-pdf")
         ok(d.value.suggested_filename.startswith("Ayer-se-casaron-"), "PDF 'Ayer se casaron'")

@@ -1,7 +1,7 @@
 // Panel de administración de Ceci
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
 import { renderSoundtrack } from "../soundtrack.js?v=8";
-import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=5";
+import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=6";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -98,6 +98,9 @@ function weddingFields(w = {}) {
     <div class="row2"><label class="f"><span>Lugar</span><input type="text" name="venue" maxlength="160" value="${esc(w.venue)}"></label>
     <label class="f"><span>Ciudad</span><input type="text" name="city" maxlength="80" value="${esc(w.city)}"></label></div>
     <label class="f"><span>WhatsApp de la pareja (para enviar la bienvenida)</span><input type="text" name="couple_phone" maxlength="40" inputmode="tel" placeholder="+595 981 123 456" value="${esc(w.couple_phone)}"></label>
+    <div class="row2"><label class="f"><span>Instagram de ${w.partner1 ? esc(w.partner1) : "integrante 1"}</span><input type="text" name="instagram1" maxlength="40" placeholder="@usuario" value="${esc(w.instagram1)}"></label>
+    <label class="f"><span>Instagram de ${w.partner2 ? esc(w.partner2) : "integrante 2"}</span><input type="text" name="instagram2" maxlength="40" placeholder="@usuario" value="${esc(w.instagram2)}"></label></div>
+    <label class="f check-line"><input type="checkbox" name="social_ok" ${w.social_ok ? "checked" : ""}> La pareja autoriza que Ceci comparta fotos de su boda en redes</label>
     <label class="f"><span>Paquete (lo ve la pareja)</span><input type="text" name="package_name" required maxlength="80" list="pkg-list" placeholder="Ej.: Signature · Ceremonia y cóctel" value="${esc(w.package_name)}">
       <datalist id="pkg-list">${[...new Set(st.weddings.map((x) => x.package_name).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join("")}</datalist></label>
     <fieldset class="f fees" style="border:0;padding:0;margin:0 0 6px"><legend class="muted" style="margin-bottom:6px">Honorarios (los ve la pareja)</legend>
@@ -120,7 +123,7 @@ function readWedding(form) {
   return {
     partner1: fd.get("partner1").trim(), partner2: fd.get("partner2").trim(),
     wedding_at: zonedToIso(fd.get("date"), fd.get("time"), tz), time_zone: tz, status: fd.get("status"),
-    venue: fd.get("venue").trim() || null, city: fd.get("city").trim() || null, couple_phone: fd.get("couple_phone").trim() || null,
+    venue: fd.get("venue").trim() || null, city: fd.get("city").trim() || null, couple_phone: fd.get("couple_phone").trim() || null, instagram1: ((v) => { v = String(v || "").trim().replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?].*$/, ""); return v ? "@" + v : null; })(fd.get("instagram1")), instagram2: ((v) => { v = String(v || "").trim().replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?].*$/, ""); return v ? "@" + v : null; })(fd.get("instagram2")), social_ok: fd.get("social_ok") === "on",
     planner_name: fd.get("planner_name").trim() || null, planner_phone: fd.get("planner_phone").trim() || null, planner_email: fd.get("planner_email").trim().toLowerCase() || null,
     services: fd.getAll("services"), benefits: fd.getAll("benefits"),
     package_name: fd.get("package_name").trim() || null, currency: fd.get("currency"),

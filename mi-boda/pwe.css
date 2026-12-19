@@ -347,3 +347,9 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 .wc-preview.story canvas{max-width:260px}
 .st-empty{width:220px;aspect-ratio:9/16;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:.85rem;border:1px dashed var(--gold-2);border-radius:6px;background:var(--paper)}
 @media (max-width:900px){.wc-story-grid{grid-template-columns:1fr}}
+.seg{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.seg button{flex:1;min-width:160px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;font:inherit;font-size:.88rem;color:var(--ink);display:flex;flex-direction:column;gap:2px}
+.seg button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.seg small{color:var(--muted);font-size:.76rem}
+.check-line{display:flex;gap:8px;align-items:center;flex-direction:row}
+.check-line input{width:auto}

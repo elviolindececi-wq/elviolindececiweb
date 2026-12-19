@@ -1,10 +1,10 @@
 // Panel de Ceci · Tarjeta de bienvenida (dentro de la ficha de cada pareja)
 import { sb, $, $$, esc, errText, fmtDate, signedUrl } from "../pwe-core.js?v=8";
-import * as WC from "../welcome-card.js?v=4";
+import * as WC from "../welcome-card.js?v=5";
 
 const STATE = { pending: ["Pendiente", "vigente"], generated: ["Generada", "done"], sent: ["Envío confirmado", "done"] };
 let KIND = "bienvenida";
-const PHOTO = { wid: null, img: null, name: "", view: { zoom: 1, x: 50, y: 35 } }; // foto local para la historia (no se sube el original)
+const PHOTO = { wid: null, img: null, name: "", view: { zoom: 1, x: 50, y: 35 }, variant: "pareja" }; // foto local para la historia (no se sube el original)
 // Fecha sugerida de envío (en la zona horaria de la boda).
 function sendDate(w, off) {
   if (off === null || off === undefined) return null;
@@ -108,7 +108,11 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
     </section></div>
     ${KIND === "ayer" ? `<section class="card wc-story" style="margin-top:20px"><h2>Historia para Instagram</h2>
       <div class="wc-story-grid"><div>
-        <p class="muted">Subí una foto de los novios y se arma una historia (1080 × 1920) para que la compartan en Instagram: “La bridal era terminó · Fuimos Novias VIP de El Violín de Ceci”. Ideal una foto vertical de los dos. Se envía junto con la carta. Usá fotos que la pareja te haya pasado o autorizado.</p>
+        <p class="muted">Subí una foto de los novios (ideal vertical) y se arma la historia a foto completa (1080 × 1920).</p>
+        <div class="seg" role="radiogroup" aria-label="Versión">
+          <button type="button" data-var="pareja" class="${PHOTO.variant === "pareja" ? "on" : ""}">Para la pareja<small>“La bridal era terminó”</small></button>
+          <button type="button" data-var="ceci" class="${PHOTO.variant === "ceci" ? "on" : ""}">Para Ceci<small>“Ayer sonó su para siempre”</small></button></div>
+        ${PHOTO.variant === "ceci" ? (w.social_ok ? `<p class="muted">Mencioná a la pareja con el sticker de Instagram${w.instagram1 || w.instagram2 ? `: ${esc([w.instagram1, w.instagram2].filter(Boolean).join(" · "))}` : ""}.${w.instagram1 || w.instagram2 ? "" : " Cargá sus usuarios en “Datos y portada” para que aparezcan en la imagen."}</p>` : `<p class="msg err">La pareja todavía no autorizó compartir fotos en redes. Marcalo en “Datos y portada” cuando te den el ok.</p>`) : `<p class="muted">Se envía con la carta. Pediles que agreguen la mención @elviolindececi al subirla.</p>`}
         <label class="btn ghost sm" style="cursor:pointer">${PHOTO.img ? "Cambiar foto" : "Elegir foto"}<input type="file" id="st-file" accept="image/jpeg,image/png,image/webp,image/heic" hidden></label>
         ${PHOTO.img ? `<span class="muted" style="margin-left:10px">${esc(PHOTO.name)}</span> <button class="link" type="button" id="st-clear">Quitar</button>
         <div class="wc-sliders"><label class="f"><span>Zoom</span><input type="range" id="st-zoom" min="1" max="2.5" step="0.01" value="${PHOTO.view.zoom}"></label>
@@ -132,7 +136,7 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
   let timer = 0;
   const refresh = () => {
     const bad = invalid(), [a, b] = names();
-    $("#wc-text").value = WC.welcomeMessage(a || "…", b || "…", KIND) + (KIND === "ayer" && PHOTO.img ? "\n\nPD: les preparé una imagen para que compartan en sus historias de Instagram. Si me etiquetan (@elviolindececi), ¡me encantaría verla! 🎻" : "");
+    $("#wc-text").value = WC.welcomeMessage(a || "…", b || "…", KIND) + (KIND === "ayer" && PHOTO.img ? "\n\nPD: les preparé una imagen para sus historias de Instagram. Si la suben, agreguen la mención @elviolindececi así la comparto 🎻" : "");
     const wa = WC.waLink(w.couple_phone, $("#wc-text").value);
     if (wa && !bad) { $("#wc-wa").href = wa; $("#wc-wa").removeAttribute("aria-disabled"); } else { $("#wc-wa").removeAttribute("href"); $("#wc-wa").setAttribute("aria-disabled", "true"); }
     if (bad) return msg(bad, "err");
@@ -141,7 +145,7 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
     drawStory();
   };
   const dateLabel = () => new Intl.DateTimeFormat("es-PY", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: w.time_zone }).format(new Date(w.wedding_at)).replace(/\//g, " · ");
-  function drawStory() { const sc = $("#st-canvas"); if (sc && PHOTO.img) { const [a, b] = names(); WC.drawStory(sc, PHOTO.img, a, b, dateLabel(), PHOTO.view); } }
+  function drawStory() { const sc = $("#st-canvas"); if (sc && PHOTO.img) { const [a, b] = names(); WC.drawStory(sc, PHOTO.img, a, b, dateLabel(), PHOTO.view, { variant: PHOTO.variant, handles: [w.instagram1, w.instagram2] }); } }
   const rerender = () => renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: names() });
   form.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 120); });
   refresh();
@@ -173,9 +177,11 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
     try { PHOTO.img = await WC.loadPhoto(f); PHOTO.name = f.name; PHOTO.view = { zoom: 1, x: 50, y: 40 }; rerender(); }
     catch (err) { $("#st-msg").innerHTML = `<p class="msg err">${esc(errText(err))}</p>`; }
   };
+  $$("[data-var]", el).forEach((b) => (b.onclick = () => { PHOTO.variant = b.dataset.var; rerender(); }));
   if ($("#st-clear")) $("#st-clear").onclick = () => { PHOTO.img = null; PHOTO.name = ""; rerender(); };
   for (const k of ["zoom", "x", "y"]) { const r = $("#st-" + k); if (r) r.oninput = () => { PHOTO.view[k] = +r.value; drawStory(); }; }
-  const storyFile = async () => { const n = guard(); if (!n) return null; drawStory(); return new File([await WC.storyBlob($("#st-canvas"))], WC.fileBase(...n, "ayer").replace("Ayer-se-casaron", "Historia") + ".jpg", { type: "image/jpeg" }); };
+  const storyFile = async () => { const n = guard(); if (!n) return null;
+    if (PHOTO.variant === "ceci" && !w.social_ok) { $("#st-msg").innerHTML = `<p class="msg err">Falta la autorización de la pareja para compartir en redes.</p>`; return null; } drawStory(); return new File([await WC.storyBlob($("#st-canvas"))], WC.fileBase(...n, "ayer").replace("Ayer-se-casaron", PHOTO.variant === "ceci" ? "Historia-Ceci" : "Historia") + ".jpg", { type: "image/jpeg" }); };
   if ($("#st-dl")) $("#st-dl").onclick = (e) => busy(e.currentTarget, "Preparando…", async () => { const f = await storyFile(); if (f) download(f, f.name); });
   if ($("#st-share")) $("#st-share").onclick = (e) => busy(e.currentTarget, "Abriendo…", async () => {
     const f = await storyFile(); if (!f) return;
@@ -187,7 +193,7 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
     e.preventDefault(); const n = guard(); if (!n) return;
     busy($("#wc-gen"), "Generando…", async () => {
       let sb2 = null;
-      if (KIND === "ayer" && PHOTO.img && $("#st-canvas")) { drawStory(); sb2 = await WC.storyBlob($("#st-canvas")); }
+      if (KIND === "ayer" && PHOTO.img && $("#st-canvas")) { const v = PHOTO.variant; PHOTO.variant = "pareja"; drawStory(); sb2 = await WC.storyBlob($("#st-canvas")); PHOTO.variant = v; drawStory(); }
       await saveCard(w, KIND, n, sb2);
       await renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: n });
       $("#wc-msg").innerHTML = `<p class="msg ok">${esc(P.label)}: generada y guardada en el historial. Ya podés descargarla o enviarla.</p>`;
