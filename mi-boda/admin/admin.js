@@ -1,6 +1,6 @@
 // Panel de administración de Ceci
-import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=5";
-import { renderSoundtrack } from "../soundtrack.js?v=5";
+import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=6";
+import { renderSoundtrack } from "../soundtrack.js?v=6";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -71,7 +71,7 @@ async function viewList() {
     <div class="card" style="padding:8px 16px;overflow-x:auto">
     ${rows.length ? `<table class="table"><thead><tr><th>Pareja</th><th>Paquete</th><th>Fecha</th><th>Estado</th><th>Avance</th><th>Próximo paso</th></tr></thead><tbody>
       ${rows.map((x) => `<tr class="click" data-id="${x.id}" tabindex="0"><td><b>${esc(x.partner1)} &amp; ${esc(x.partner2)}</b><br><span class="muted">${s.data.find((q) => q.wedding_id === x.id)?.submitted_at ? "Cuestionario enviado" : ""}</span></td>
-        <td>${esc(PACKAGES[x.package])}</td><td>${fmtShort(x.wedding_at, x.time_zone)}<br><span class="muted">${daysUntil(x.wedding_at, x.time_zone)} días</span></td>
+        <td>${esc(x.package_name || PACKAGES[x.package])}${x.total_fee != null ? `<br><span class="muted">Saldo ${fmtMoney(Math.max(x.total_fee - (x.deposit || 0), 0), x.currency)}</span>` : ""}</td><td>${fmtShort(x.wedding_at, x.time_zone)}<br><span class="muted">${daysUntil(x.wedding_at, x.time_zone)} días</span></td>
         <td><span class="st ${x.status}">${esc(STATUS[x.status])}</span></td><td>${prog(x.id)}</td><td>${esc(nextStep(x.id))}</td></tr>`).join("")}
     </tbody></table>` : `<p class="muted" style="padding:20px 4px">${w.data.length ? "Ninguna boda coincide con el filtro." : "Todavía no hay bodas. Creá la primera con “Nueva pareja”."}</p>`}</div>`;
   $("#new").onclick = () => openWeddingForm();
@@ -94,12 +94,18 @@ function weddingFields(w = {}) {
     <label class="f"><span>Estado de la reserva</span><select name="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${(w.status || "pending") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label></div>
     <div class="row2"><label class="f"><span>Lugar</span><input type="text" name="venue" maxlength="160" value="${esc(w.venue)}"></label>
     <label class="f"><span>Ciudad</span><input type="text" name="city" maxlength="80" value="${esc(w.city)}"></label></div>
-    <label class="f"><span>Paquete</span><select name="package">${Object.entries(PACKAGES).map(([k, v]) => `<option value="${k}" ${(w.package || "signature") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+    <div class="row2"><label class="f"><span>Tipo de paquete</span><select name="package">${Object.entries(PACKAGES).map(([k, v]) => `<option value="${k}" ${(w.package || "signature") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+    <label class="f"><span>Nombre del paquete (lo ve la pareja)</span><input type="text" name="package_name" maxlength="80" placeholder="Ej.: Signature · Ceremonia y cóctel" value="${esc(w.package_name)}"></label></div>
+    <fieldset class="f fees" style="border:0;padding:0;margin:0 0 6px"><legend class="muted" style="margin-bottom:6px">Honorarios (los ve la pareja)</legend>
+      <div class="row3"><label class="f"><span>Moneda</span><select name="currency">${["PYG", "USD", "BRL", "ARS", "EUR"].map((c) => `<option ${(w.currency || "PYG") === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+      <label class="f"><span>Total</span><input type="text" inputmode="decimal" name="total_fee" value="${w.total_fee ?? ""}" placeholder="0"></label>
+      <label class="f"><span>Seña pagada</span><input type="text" inputmode="decimal" name="deposit" value="${w.deposit ?? ""}" placeholder="0"></label></div>
+      <p class="muted saldo-line">Saldo pendiente: <b data-saldo>—</b></p></fieldset>
     <fieldset class="f" style="border:0;padding:0;margin:0 0 14px"><legend class="muted" style="margin-bottom:6px">Servicios contratados</legend><div class="checks">
       ${Object.entries(SERVICES).map(([k, v]) => `<label><input type="checkbox" name="services" value="${k}" ${(w.services || []).includes(k) ? "checked" : ""}> ${v}</label>`).join("")}</div></fieldset>
     <fieldset class="f" style="border:0;padding:0;margin:0 0 14px"><legend class="muted" style="margin-bottom:6px">Beneficios habilitados (solo si están en el contrato)</legend><div class="checks">
       ${Object.entries(BENEFITS).map(([k, v]) => `<label><input type="checkbox" name="benefits" value="${k}" ${(w.benefits || []).includes(k) ? "checked" : ""}> ${v}</label>`).join("")}</div></fieldset>
-    <label class="f"><span>Notas internas (no las ve la pareja)</span><textarea name="admin_notes" rows="3" maxlength="2000" style="min-height:80px">${esc(w.admin_notes)}</textarea></label>`;
+    <label class="f"><span>Notas internas (no las ve la pareja)</span><textarea name="admin_notes" rows="3" maxlength="4000" style="min-height:80px">${esc(w.admin_notes)}</textarea></label>`;
 }
 function readWedding(form) {
   const fd = new FormData(form), tz = fd.get("time_zone");
@@ -107,8 +113,33 @@ function readWedding(form) {
     partner1: fd.get("partner1").trim(), partner2: fd.get("partner2").trim(),
     wedding_at: zonedToIso(fd.get("date"), fd.get("time"), tz), time_zone: tz, status: fd.get("status"),
     venue: fd.get("venue").trim() || null, city: fd.get("city").trim() || null, package: fd.get("package"),
-    services: fd.getAll("services"), benefits: fd.getAll("benefits"), admin_notes: fd.get("admin_notes").trim() || null,
+    services: fd.getAll("services"), benefits: fd.getAll("benefits"),
+    package_name: fd.get("package_name").trim() || null, currency: fd.get("currency"),
+    total_fee: money(fd.get("total_fee")), deposit: money(fd.get("deposit")),
   };
+}
+// "5.000.000" o "1500,50" → número; vacío → null
+function money(v) {
+  v = String(v || "").trim(); if (!v) return null;
+  v = v.replace(/\s/g, "");
+  if (/,\d{1,2}$/.test(v)) v = v.replace(/\./g, "").replace(",", "."); else v = v.replace(/[.,](?=\d{3}(\D|$))/g, "");
+  const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : NaN;
+}
+export function fmtMoney(n, cur) {
+  if (n === null || n === undefined || n === "") return "—";
+  return new Intl.NumberFormat("es-PY", { style: "currency", currency: cur || "PYG", maximumFractionDigits: cur === "PYG" ? 0 : 2 }).format(n);
+}
+function bindFees(form) {
+  const upd = () => {
+    const t = money(form.total_fee.value), d = money(form.deposit.value) || 0, cur = form.currency.value;
+    form.querySelector("[data-saldo]").textContent = t === null || Number.isNaN(t) || Number.isNaN(d) ? "—" : fmtMoney(Math.max(t - d, 0), cur);
+  };
+  ["total_fee", "deposit", "currency"].forEach((k) => form[k].addEventListener("input", upd)); upd();
+}
+function feesInvalid(data) { return Number.isNaN(data.total_fee) || Number.isNaN(data.deposit) ? "Revisá los montos: usá solo números." : (data.total_fee !== null && data.deposit !== null && data.deposit > data.total_fee) ? "La seña no puede ser mayor que el total." : ""; }
+async function saveNotes(wid, form) {
+  const v = form.admin_notes.value.trim() || null;
+  return sb.from("pwe_wedding_private").upsert({ wedding_id: wid, admin_notes: v, updated_at: new Date().toISOString() });
 }
 
 function openWeddingForm() {
@@ -120,13 +151,15 @@ function openWeddingForm() {
   const close = () => { ov.remove(); if (location.hash === "#nueva") history.replaceState(null, "", "#"); };
   $("#cancel", ov).onclick = close;
   ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
-  $("input", ov).focus();
+  $("input", ov).focus(); bindFees($("#wf", ov));
   $("#wf", ov).onsubmit = async (e) => {
     e.preventDefault();
     const b = e.submitter; b.disabled = true;
     const data = { ...readWedding(e.target), created_by: st.user.id };
+    const bad = feesInvalid(data); if (bad) { $("#wm", ov).innerHTML = `<p class="msg err">${esc(bad)}</p>`; b.disabled = false; return; }
     const { data: w, error } = await sb.from("pwe_weddings").insert(data).select().single();
     if (error) { $("#wm", ov).innerHTML = `<p class="msg err">${esc(errText(error))}</p>`; b.disabled = false; return; }
+    await saveNotes(w.id, e.target);
     const g = await sb.rpc("pwe_generate_tasks", { wid: w.id });
     await sb.rpc("pwe_generate_moments", { wid: w.id });
     close();
@@ -143,7 +176,7 @@ async function viewWedding(id) {
   st.w = w;
   const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["carta", "Carta de bienvenida"]];
   $("#main").innerHTML = `<div class="topbar"></div><p><a href="#">← Todas las bodas</a></p>
-    <div class="head"><div><p class="eyebrow">${esc(PACKAGES[w.package])} · ${fmtDate(w.wedding_at, w.time_zone)}</p><h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1></div><span class="st ${w.status}">${esc(STATUS[w.status])}</span></div>
+    <div class="head"><div><p class="eyebrow">${esc(w.package_name || PACKAGES[w.package])} · ${fmtDate(w.wedding_at, w.time_zone)}</p><h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1></div><span class="st ${w.status}">${esc(STATUS[w.status])}</span></div>
     <div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}">${v}</button>`).join("")}</div>
     <div id="tab"></div>`;
   $$("[data-tab]").forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; $$("[data-tab]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); renderTab(); }));
@@ -159,7 +192,8 @@ async function tabSoundtrack() {
 
 async function tabData() {
   const w = st.w, el = $("#tab");
-  const cover = await signedUrl(w.cover_path, 600);
+  const [cover, priv] = await Promise.all([signedUrl(w.cover_path, 600), sb.from("pwe_wedding_private").select("admin_notes").eq("wedding_id", w.id).maybeSingle()]);
+  w.admin_notes = priv.data?.admin_notes || "";
   el.innerHTML = `<div class="grid g2">
     <section class="card"><h2>Datos de la boda</h2><form id="ef">${weddingFields(w)}<div id="em"></div><button class="btn" type="submit">Guardar cambios</button></form></section>
     <section class="card" style="align-self:start"><h2>Portada</h2>
@@ -167,13 +201,17 @@ async function tabData() {
       <p class="muted">JPG, PNG o WebP de hasta 8 MB. Es privada: solo la ven la pareja y el equipo.</p>
       <label class="btn ghost sm" style="cursor:pointer">Subir portada<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
       <div id="cm"></div></section></div>`;
+  bindFees($("#ef"));
   $("#ef").onsubmit = async (e) => {
     e.preventDefault(); const b = e.submitter; b.disabled = true;
     const data = readWedding(e.target);
+    const bad = feesInvalid(data); if (bad) { b.disabled = false; return ($("#em").innerHTML = `<p class="msg err">${esc(bad)}</p>`); }
     const dateChanged = data.wedding_at !== w.wedding_at;
     const { data: nw, error } = await sb.from("pwe_weddings").update(data).eq("id", w.id).select().single();
     b.disabled = false;
     if (error) return ($("#em").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`);
+    const nr = await saveNotes(w.id, e.target);
+    if (nr.error) return ($("#em").innerHTML = `<p class="msg err">Datos guardados, pero no la nota interna: ${esc(errText(nr.error))}</p>`);
     if (dateChanged) {
       // Reprograma las fechas límite de las tareas generadas desde plantillas.
       const { data: tps } = await sb.from("pwe_task_templates").select("id,offset_days");

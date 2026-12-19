@@ -282,3 +282,6 @@ body.wj.home-v3 .wj-progress-bar i{background:var(--brown)}
 body.wj.home-v3 .wj-memories{border-radius:var(--radius)}
 body.wj.home-v3 .wj-journey-link{color:var(--ink)}
 body.wj.home-v3 .wj-journey-link b{color:var(--brown)}
+/* Novias VIP */
+body.wj .nav-vip{display:inline-flex;align-items:center;gap:6px;letter-spacing:.12em;text-transform:uppercase;font-size:.76rem;color:var(--gold,#7a5a35)}
+body.wj .nav-vip::before{content:"";width:6px;height:6px;border:1px solid currentColor;transform:rotate(45deg)}

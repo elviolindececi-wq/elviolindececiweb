@@ -1,6 +1,6 @@
 // Portal de parejas: Mi boda
-import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=5";
-import { renderSoundtrack, loadSoundtrack, soundtrackProgress } from "./soundtrack.js?v=5";
+import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=6";
+import { renderSoundtrack, loadSoundtrack, soundtrackProgress } from "./soundtrack.js?v=6";
 
 const app = $("#app");
 const INVITE_KEY = "pwe_invite";
@@ -114,30 +114,13 @@ function taskItem(t) {
   const mine = t.assignee === "couple";
   const done = t.status === "done";
   return `<li>
-    ${mine ? `<button class="chk ${done ? "done" : ""}" data-task="${t.id}" data-done="${done ? 1 : 0}"
-      aria-label="${done ? "Marcar como pendiente" : "Marcar como hecha"}: ${esc(t.title)}">${done ? "✓" : ""}</button>`
-      : `<span class="chk ceci ${done ? "done" : ""}" title="La marca Ceci" aria-label="${done ? "Hecha por Ceci" : "La marca Ceci"}">${done ? "✓" : "C"}</span>`}
+    <span class="chk ${done ? "done" : ""} ${mine ? "" : "ceci"}" aria-hidden="true">${done ? "✓" : mine ? "" : "C"}</span>
     <div class="t"><b>${esc(t.title)}</b><small>${esc(t.milestone)}${t.due_at ? " · hasta el " + fmtDate(t.due_at, state.wedding.time_zone) : ""} · ${mine ? "Les toca a ustedes" : "La gestiona Ceci"}</small></div>
     <span class="tag ${done ? "done" : ""}">${done ? "Listo" : "Pendiente"}</span>
   </li>`;
 }
 
-function bindTasks() {
-  $$("button.chk[data-task]").forEach((b) => (b.onclick = async () => {
-    if (b.dataset.busy) return;
-    b.dataset.busy = 1;
-    const done = b.dataset.done !== "1";
-    b.classList.toggle("done", done); b.textContent = done ? "✓" : ""; b.dataset.done = done ? "1" : "0";
-    const { error } = await sb.rpc("pwe_set_task_done", { task: b.dataset.task, done });
-    delete b.dataset.busy;
-    if (error) {
-      b.classList.toggle("done", !done); b.textContent = !done ? "✓" : ""; b.dataset.done = !done ? "1" : "0";
-      b.closest("li").querySelector(".t").insertAdjacentHTML("beforeend", `<small class="task-err" role="alert" style="color:var(--err)">No se pudo guardar: ${esc(errText(error))}</small>`);
-      return;
-    }
-    await loadAll(); route();
-  }));
-}
+function bindTasks() {} // el journey lo marca Ceci desde su panel
 
 function alertMsg(t) {
   const m = $("#main"); if (!m) return;
@@ -161,7 +144,7 @@ function viewHome() {
         <h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1>
         <div class="meta">${fmtDate(w.wedding_at, w.time_zone)}${w.venue ? " · " + esc(w.venue) : ""}${w.city ? ", " + esc(w.city) : ""}</div>
         <div class="count" aria-live="polite">${count}</div>
-        <div class="pills"><span class="pill">${esc(PACKAGES[w.package] || w.package)}</span><span class="pill">${esc(STATUS[w.status] || w.status)}</span></div>
+        <div class="pills"><span class="pill">${esc(w.package_name || PACKAGES[w.package] || w.package)}</span><span class="pill">${esc(STATUS[w.status] || w.status)}</span></div>
       </div>
     </section>
     <div class="grid g2">
@@ -187,6 +170,12 @@ function viewHome() {
           ${(() => { const sp = soundtrackProgress(state.moments || []); return sp.total ? `<p class="muted" style="margin:0">${sp.ok} de ${sp.total} momentos aprobados</p><div class="bar"><i style="width:${sp.pct}%"></i></div>` : `<p class="muted">Propongan las canciones para cada momento de su boda.</p>`; })()}
           <a class="btn" href="#banda-sonora">Elegir canciones</a>
         </section>
+        ${w.total_fee != null ? `<section class="card">
+          <p class="eyebrow">Honorarios</p>
+          <h2>${esc(w.package_name || PACKAGES[w.package])}</h2>
+          <dl class="fees-dl"><dt>Total</dt><dd>${money(w.total_fee, w.currency)}</dd><dt>Seña</dt><dd>${money(w.deposit || 0, w.currency)}</dd>
+          <dt class="due">Saldo pendiente</dt><dd class="due">${money(Math.max(w.total_fee - (w.deposit || 0), 0), w.currency)}</dd></dl>
+        </section>` : ""}
         <section class="card">
           <h2>Carta de bienvenida</h2>
           <p class="muted">La carta de Ceci para ustedes, para leerla cuando quieran.</p>
@@ -213,7 +202,7 @@ function viewJourney() {
   shell("journey", `
     <div class="head"><div><p class="eyebrow">Our Wedding Journey</p><h1>De la reserva al gran día</h1></div></div>
     <section class="card" style="margin-bottom:22px">
-      <p style="margin:0"><b>${p.pct}% completado</b> · ${p.done} de ${p.total} pasos. El avance se calcula con los pasos que aplican a su boda, no con el tiempo que pasa.</p>
+      <p style="margin:0"><b>${p.pct}% completado</b> · ${p.done} de ${p.total} pasos. Ceci marca cada paso a medida que se completa; el avance se calcula con los pasos que aplican a su boda, no con el tiempo que pasa.</p>
       <div class="bar"><i style="width:${p.pct}%"></i></div>
     </section>
     <ol class="journey">
@@ -338,6 +327,7 @@ function noAccess(inviteError) {
     <p class="muted">¿Todavía no reservaste? <a href="../booking/">Consultá disponibilidad para tu fecha</a>.</p></div></div>`;
   $("#out").onclick = () => sb.auth.signOut();
 }
+function money(n, cur) { return new Intl.NumberFormat("es-PY", { style: "currency", currency: cur || "PYG", maximumFractionDigits: cur === "PYG" ? 0 : 2 }).format(n); }
 function fatal(t) { app.innerHTML = `<p class="loading" role="alert">${esc(t)}<br><br><button class="btn" onclick="location.reload()">Reintentar</button></p>`; }
 function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function safeDel(k) { try { localStorage.removeItem(k); } catch (e) {} }

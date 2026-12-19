@@ -334,6 +334,7 @@ def head(title, description, canonical, image, depth, og_type="article", extra="
       <a class="brand brand-v3" href="{depth}" aria-label="El Violín de Ceci, inicio">El Violín de Ceci</a>
       <div class="nav-right">
         <a class="nav-text" href="{depth}test/">Test para novios</a>
+        <a class="nav-text nav-vip" href="{depth}mi-boda/">Novias VIP</a>
         <a class="btn btn-small" href="{depth}booking/">Reservar fecha</a>
       </div>
       <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
@@ -344,6 +345,7 @@ def head(title, description, canonical, image, depth, og_type="article", extra="
         <a href="{depth}#sobre-ceci">Sobre Ceci</a>
         <a href="{depth}test/">Test para novios</a>
         <a href="{depth}reviews/">Reseñas</a>
+        <a href="{depth}mi-boda/">Novias VIP</a>
         <a class="btn btn-small" href="{depth}booking/">Reservar fecha</a>
       </nav>
     </div>
@@ -373,6 +375,8 @@ def foot(depth):
       <div>
         <h3>Contacto</h3>
         <a href="{depth}booking/">Reservar fecha</a>
+        <a href="{depth}mi-boda/">Novias VIP</a>
+        <a href="{depth}privacidad/">Privacidad</a>
         <a href="https://wa.me/595985689454" target="_blank" rel="noopener">WhatsApp +595 985 689 454</a>
         <a href="https://www.instagram.com/elviolindececi/" target="_blank" rel="noopener">Instagram @elviolindececi</a>
         <a href="https://www.tiktok.com/@cecilezcanoc" target="_blank" rel="noopener">TikTok @cecilezcanoc</a>
