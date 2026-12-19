@@ -1,6 +1,6 @@
 // El Violín de Ceci · Novias VIP · Tarjeta de bienvenida
 // Plantilla determinística: el mismo diseño, medido una sola vez, se dibuja en canvas (PNG) y en PDF.
-export const TEMPLATE_VERSION = "2026-12-v3";
+export const TEMPLATE_VERSION = "2026-12-v4";
 export const PORTAL = "https://elviolindececi.com/mi-boda/";
 export const W = 1080, H = 1528; // PNG para WhatsApp
 const C = { bg: "#F6F0E6", detail: "#EFE6D8", ink: "#2B211A", gold: "#7A5A35", gold2: "#D9BF98", paper: "#FBF8F2" };
@@ -307,30 +307,36 @@ export const SW = 1080, SH = 1920;
 export function drawStory(canvas, img, n1, n2, dateLabel, view = { zoom: 1, x: 50, y: 40 }) {
   canvas.width = SW; canvas.height = SH;
   const c = canvas.getContext("2d"); c.fontKerning = "none"; c.textBaseline = "alphabetic";
-  c.fillStyle = C.ink; c.fillRect(0, 0, SW, SH);
+  const text = (t, f, px, color, y, track = 0) => { c.font = font(f, px); c.fillStyle = color; drawTracked(c, { t, x: (SW - tw(t, f, px, track)) / 2, y, px, track }); };
+  // Papel y marco fino
+  c.fillStyle = C.bg; c.fillRect(0, 0, SW, SH);
+  c.strokeStyle = C.gold2; c.lineWidth = 2; c.strokeRect(40, 40, SW - 80, SH - 80);
+  // Encabezado (fuera de la zona que tapa Instagram arriba)
+  text(("Capítulo cerrado" + (dateLabel ? " · " + dateLabel : "")).toUpperCase(), "sansB", 22, C.gold, 262, 0.3);
+  text("La bridal era", "serif", 100, C.ink, 372);
+  text("terminó.", "serifI", 108, C.gold, 478);
+  // Foto en arco
+  const ax = 175, aw = SW - 350, ay = 530, ah = 806;
+  const arch = (x, y, w, h) => { c.beginPath(); c.moveTo(x, y + w / 2); c.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w, y + h); c.lineTo(x, y + h); c.closePath(); };
+  c.save(); arch(ax, ay, aw, ah); c.clip();
+  c.fillStyle = C.detail; c.fillRect(ax, ay, aw, ah);
   if (img) {
-    const iw = img.width, ih = img.height, s = Math.max(SW / iw, SH / ih) * (view.zoom || 1);
-    const dw = iw * s, dh = ih * s;
-    const dx = Math.min(0, Math.max(SW - dw, SW / 2 - dw * (view.x / 100))), dy = Math.min(0, Math.max(SH - dh, SH / 2 - dh * (view.y / 100)));
+    const iw = img.width, ih = img.height, sc = Math.max(aw / iw, ah / ih) * (view.zoom || 1), dw = iw * sc, dh = ih * sc;
+    const dx = Math.min(ax, Math.max(ax + aw - dw, ax + aw / 2 - dw * (view.x / 100))), dy = Math.min(ay, Math.max(ay + ah - dh, ay + ah / 2 - dh * (view.y / 100)));
     c.drawImage(img, dx, dy, dw, dh);
   }
-  const g = c.createLinearGradient(0, SH * 0.48, 0, SH);
-  g.addColorStop(0, "rgba(43,33,26,0)"); g.addColorStop(0.45, "rgba(43,33,26,.62)"); g.addColorStop(1, "rgba(43,33,26,.9)");
-  c.fillStyle = g; c.fillRect(0, SH * 0.48, SW, SH * 0.52);
-  c.strokeStyle = "rgba(246,240,230,.55)"; c.lineWidth = 2; c.strokeRect(44, 44, SW - 88, SH - 88);
-  const text = (t, f, px, color, y, track = 0) => {
-    c.font = font(f, px); c.fillStyle = color; const w = tw(t, f, px, track);
-    drawTracked(c, { t, x: (SW - w) / 2, y, px, track });
-  };
+  c.restore();
+  c.strokeStyle = C.gold2; c.lineWidth = 2; arch(ax - 16, ay - 16, aw + 32, ah + 32); c.stroke();
+  // Nombres y frase
   n1 = cleanName(n1); n2 = cleanName(n2);
-  const nm = `${n1} & ${n2}`; let px = 64; while (px > 34 && tw(nm, "serifI", px) > SW - 200) px--;
-  text("EL VIOLÍN DE CECI", "sansB", 22, C.gold2, 1230, 0.3);
-  text("Ayer nos casamos.", "serif", 108, C.bg, 1348);
-  text(nm, "serifI", px, C.gold2, 1430);
-  c.fillStyle = C.gold2; c.beginPath(); c.moveTo(SW / 2, 1468); c.lineTo(SW / 2 + 8, 1476); c.lineTo(SW / 2, 1484); c.lineTo(SW / 2 - 8, 1476); c.fill();
-  text("La banda sonora de nuestra historia", "serifI", 40, C.bg, 1544);
-  if (dateLabel) text(dateLabel, "sans", 24, C.bg, 1590, 0.12);
-  text("MÚSICA EN VIVO · @ELVIOLINDECECI", "sansB", 21, C.gold2, 1640, 0.22);
+  const nm = `${n1} & ${n2}`; let px = 72; while (px > 36 && tw(nm, "serifI", px) > SW - 200) px--;
+  text(nm, "serifI", px, C.ink, 1428);
+  text("y qué banda sonora tuvo.", "serifI", 38, C.gold, 1482);
+  // Sello Novias VIP
+  const mw = 64, mh = mw * MONO_H / MONO_W;
+  c.save(); c.translate((SW - mw) / 2, 1512); c.scale(mw / MONO_W, mh / MONO_H); c.fillStyle = C.gold; c.fill(new Path2D(MONO_D), "evenodd"); c.restore();
+  text("FUIMOS NOVIAS VIP", "sansB", 24, C.ink, 1612, 0.32);
+  text("de El Violín de Ceci · @elviolindececi", "sans", 22, C.gold, 1652);
   return canvas;
 }
 export function storyBlob(canvas) {
