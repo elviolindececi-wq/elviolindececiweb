@@ -642,6 +642,7 @@ def build_home():
 STATIC_PAGES = [  # (ruta, prioridad, changefreq). Las galerías de bodas/ quedan fuera hasta tener fotos propias.
     ("/", "1.0", "weekly"), ("/test/", "0.9", "monthly"), ("/booking/", "0.9", "monthly"),
     ("/reviews/", "0.7", "weekly"), ("/blog/", "0.9", "weekly"), ("/blog/lo-que-vi-detras-de-100-bodas/", "0.8", "monthly"),
+    ("/privacidad/", "0.2", "yearly"),
 ]
 
 def update_sitemap():

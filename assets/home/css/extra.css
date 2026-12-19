@@ -53,3 +53,13 @@
   .guide p{font-size:.95rem;margin-bottom:24px}
   #blog .sec-head{margin-bottom:34px}
 }
+/* Páginas legales */
+.legal{padding-top:120px}
+.legal-wrap{max-width:760px}
+.legal h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,5vw,3.2rem);margin:6px 0 8px;color:var(--ink)}
+.legal h2{font-family:var(--serif);font-weight:400;font-size:1.5rem;margin:36px 0 10px;color:var(--ink)}
+.legal p,.legal li{line-height:1.8}
+.legal ul{padding-left:20px}
+.legal li{margin-bottom:8px}
+.legal .muted{color:var(--muted,#6a5a4b);font-size:.9rem}
+@media (max-width:760px){.legal{padding-top:110px}}
