@@ -6,7 +6,7 @@ def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
 sh(f'{P} -qc "drop database if exists pwe" && {P} -qc "create database pwe"')
 sh(f"{P} -d pwe -q -f /home/claude/pwe/stub.sql")
 sh(f'{P} -d pwe -qc "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role"')
-for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks"]:
+for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments"]:
     r = sh(f"{P} -d pwe -q -v ON_ERROR_STOP=1 -f /home/claude/evdc-web/mi-boda/supabase/{f}.sql")
     assert r.returncode == 0, r.stderr
 U = {"ceci": ("00000000-0000-0000-0000-00000000000a", "elviolindececi@gmail.com"),
@@ -122,6 +122,13 @@ with sync_playwright() as p:
     s.goto("http://127.0.0.1:8097/mi-boda/#inicio"); s.goto("http://127.0.0.1:8097/mi-boda/#banda-sonora"); s.reload(); s.wait_for_selector(".ceci-note")
     out["pareja_ve"] = s.locator(".moment", has_text="Entrada de la novia").inner_text()[:300]
     out["sin_boton_agregar_aprobado"] = s.locator(".moment", has_text="Entrada de la novia").locator("[data-add]").count()
+    out["upsell"] = s.locator(".upsell input[name=extra]").count()
+    s.goto("http://127.0.0.1:8097/mi-boda/#ficha"); s.wait_for_selector("#pf")
+    s.fill("#pf [name=name]", "Lucía Benítez"); s.fill("#pf [name=phone]", "+595 981 000 000"); s.fill("#pf [name=email]", "lucia@planner.com"); s.click("#pf button[type=submit]")
+    s.wait_for_selector(".ficha-dl >> text=Lucía Benítez")
+    out["ficha_wa"] = s.get_attribute("#sh-wa", "href")[:60]
+    out["ficha_sin_honorarios"] = "5.000.000" not in s.inner_text(".ficha")
+    s.screenshot(path="s_couple_ficha.png", full_page=True)
     m2 = page_for(b, "sofia", mobile=True); m2.goto("http://127.0.0.1:8097/mi-boda/#banda-sonora"); m2.wait_for_selector(".ceci-note"); m2.screenshot(path="s_mobile_soundtrack.png", full_page=True)
     s.goto("http://127.0.0.1:8097/mi-boda/#journey"); s.wait_for_selector(".journey"); s.screenshot(path="s_couple_journey.png", full_page=True)
     # reuso del enlace por otra persona

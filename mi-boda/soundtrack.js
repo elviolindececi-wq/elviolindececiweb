@@ -1,5 +1,5 @@
 // Nuestra banda sonora: módulo compartido por el portal de parejas y el panel de Ceci.
-import { sb, $, $$, esc, errText, fmtShort } from "./pwe-core.js?v=6";
+import { sb, $, $$, esc, errText, fmtShort, SERVICES } from "./pwe-core.js?v=8";
 
 
 // Sugerencias de Ceci para el protocolo musical de cada momento.
@@ -121,6 +121,25 @@ export async function renderSoundtrack(el, ctx) {
         </footer>
       </article>`;
     }).join("") : `<section class="card"><p class="muted" style="margin:0">${ctx.isAdmin ? "Esta boda todavía no tiene momentos. Revisá los servicios contratados en “Datos” y tocá “Agregar momentos según servicios contratados”." : "Ceci está preparando los momentos musicales de su boda. Muy pronto van a poder proponer sus canciones acá."}</p></section>`}`;
+
+  // Agrandar el paquete: momentos no contratados → WhatsApp a Ceci
+  const missing = Object.entries(SERVICES).filter(([k]) => !(ctx.wedding.services || []).includes(k));
+  if (!ctx.isAdmin && missing.length) {
+    el.insertAdjacentHTML("beforeend", `<section class="card upsell">
+      <p class="eyebrow">¿Quieren más música?</p>
+      <h3>Agranden su paquete</h3>
+      <p class="muted">Su paquete incluye solo los momentos de arriba. Marquen qué más les gustaría sumar y Ceci les cuenta opciones y disponibilidad.</p>
+      <form id="upsell-form"><div class="checks">${missing.map(([k, v]) => `<label><input type="checkbox" name="extra" value="${esc(v)}"> ${esc(v)}</label>`).join("")}</div>
+      <p style="margin:16px 0 0"><button class="btn" type="submit">Escribir a Ceci por WhatsApp</button></p></form></section>`);
+    $("#upsell-form", el).onsubmit = (e) => {
+      e.preventDefault();
+      const extras = new FormData(e.target).getAll("extra");
+      const w = ctx.wedding;
+      const txt = `¡Hola Ceci! Somos ${w.partner1} y ${w.partner2} (Novias VIP). Nos gustaría agrandar nuestro paquete${extras.length ? " para sumar: " + extras.join(", ") : ""}. ¿Qué opciones tenemos?`;
+      try { window.gtag && window.gtag("event", "vip_upsell_whatsapp", { extras: extras.join("|") }); } catch (x) {}
+      window.open("https://wa.me/595985689454?text=" + encodeURIComponent(txt), "_blank", "noopener");
+    };
+  }
 
   const refresh = () => { renderSoundtrack(el, ctx); ctx.onChange?.(); };
   const momentOf = (node) => data.moments.find((m) => m.id === node.closest("[data-moment]").dataset.moment);

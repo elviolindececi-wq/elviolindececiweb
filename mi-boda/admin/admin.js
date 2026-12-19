@@ -1,6 +1,6 @@
 // Panel de administración de Ceci
-import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=6";
-import { renderSoundtrack } from "../soundtrack.js?v=6";
+import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
+import { renderSoundtrack } from "../soundtrack.js?v=8";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -56,7 +56,7 @@ async function viewList() {
   if (w.error || t.error || s.error) return flash(errText(w.error || t.error || s.error), "err");
   st.weddings = w.data;
   const f = st.filter;
-  const rows = w.data.filter((x) => (!f.status || x.status === f.status) && (!f.package || x.package === f.package));
+  const rows = w.data.filter((x) => (!f.status || x.status === f.status) && (!f.package || x.package_name === f.package));
   const nextStep = (id) => {
     const p = t.data.find((k) => k.wedding_id === id && k.applicable && k.status !== "done");
     return p ? p.title : "—";
@@ -66,7 +66,7 @@ async function viewList() {
     <div class="head"><div><p class="eyebrow">Panel de Ceci</p><h1>Bodas</h1></div><button class="btn" id="new">Nueva pareja</button></div>
     <div class="filters">
       <label class="sr" for="fs">Estado</label><select id="fs"><option value="">Todos los estados</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${v}</option>`).join("")}</select>
-      <label class="sr" for="fp">Paquete</label><select id="fp"><option value="">Todos los paquetes</option>${Object.entries(PACKAGES).map(([k, v]) => `<option value="${k}" ${f.package === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <label class="sr" for="fp">Paquete</label><select id="fp"><option value="">Todos los paquetes</option>${[...new Set(w.data.map((x) => x.package_name).filter(Boolean))].sort().map((n) => `<option value="${esc(n)}" ${f.package === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
     </div>
     <div class="card" style="padding:8px 16px;overflow-x:auto">
     ${rows.length ? `<table class="table"><thead><tr><th>Pareja</th><th>Paquete</th><th>Fecha</th><th>Estado</th><th>Avance</th><th>Próximo paso</th></tr></thead><tbody>
@@ -94,8 +94,8 @@ function weddingFields(w = {}) {
     <label class="f"><span>Estado de la reserva</span><select name="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${(w.status || "pending") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label></div>
     <div class="row2"><label class="f"><span>Lugar</span><input type="text" name="venue" maxlength="160" value="${esc(w.venue)}"></label>
     <label class="f"><span>Ciudad</span><input type="text" name="city" maxlength="80" value="${esc(w.city)}"></label></div>
-    <div class="row2"><label class="f"><span>Tipo de paquete</span><select name="package">${Object.entries(PACKAGES).map(([k, v]) => `<option value="${k}" ${(w.package || "signature") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
-    <label class="f"><span>Nombre del paquete (lo ve la pareja)</span><input type="text" name="package_name" maxlength="80" placeholder="Ej.: Signature · Ceremonia y cóctel" value="${esc(w.package_name)}"></label></div>
+    <label class="f"><span>Paquete (lo ve la pareja)</span><input type="text" name="package_name" required maxlength="80" list="pkg-list" placeholder="Ej.: Signature · Ceremonia y cóctel" value="${esc(w.package_name)}">
+      <datalist id="pkg-list">${[...new Set(st.weddings.map((x) => x.package_name).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join("")}</datalist></label>
     <fieldset class="f fees" style="border:0;padding:0;margin:0 0 6px"><legend class="muted" style="margin-bottom:6px">Honorarios (los ve la pareja)</legend>
       <div class="row3"><label class="f"><span>Moneda</span><select name="currency">${["PYG", "USD", "BRL", "ARS", "EUR"].map((c) => `<option ${(w.currency || "PYG") === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
       <label class="f"><span>Total</span><input type="text" inputmode="decimal" name="total_fee" value="${w.total_fee ?? ""}" placeholder="0"></label>
@@ -105,6 +105,10 @@ function weddingFields(w = {}) {
       ${Object.entries(SERVICES).map(([k, v]) => `<label><input type="checkbox" name="services" value="${k}" ${(w.services || []).includes(k) ? "checked" : ""}> ${v}</label>`).join("")}</div></fieldset>
     <fieldset class="f" style="border:0;padding:0;margin:0 0 14px"><legend class="muted" style="margin-bottom:6px">Beneficios habilitados (solo si están en el contrato)</legend><div class="checks">
       ${Object.entries(BENEFITS).map(([k, v]) => `<label><input type="checkbox" name="benefits" value="${k}" ${(w.benefits || []).includes(k) ? "checked" : ""}> ${v}</label>`).join("")}</div></fieldset>
+    <fieldset class="f" style="border:0;padding:0;margin:0 0 6px"><legend class="muted" style="margin-bottom:6px">Wedding planner</legend>
+      <div class="row3 planner"><label class="f"><span>Nombre</span><input type="text" name="planner_name" maxlength="120" value="${esc(w.planner_name)}"></label>
+      <label class="f"><span>WhatsApp</span><input type="text" name="planner_phone" maxlength="40" inputmode="tel" placeholder="+595…" value="${esc(w.planner_phone)}"></label>
+      <label class="f"><span>Correo</span><input type="email" name="planner_email" maxlength="160" value="${esc(w.planner_email)}"></label></div></fieldset>
     <label class="f"><span>Notas internas (no las ve la pareja)</span><textarea name="admin_notes" rows="3" maxlength="4000" style="min-height:80px">${esc(w.admin_notes)}</textarea></label>`;
 }
 function readWedding(form) {
@@ -112,7 +116,8 @@ function readWedding(form) {
   return {
     partner1: fd.get("partner1").trim(), partner2: fd.get("partner2").trim(),
     wedding_at: zonedToIso(fd.get("date"), fd.get("time"), tz), time_zone: tz, status: fd.get("status"),
-    venue: fd.get("venue").trim() || null, city: fd.get("city").trim() || null, package: fd.get("package"),
+    venue: fd.get("venue").trim() || null, city: fd.get("city").trim() || null,
+    planner_name: fd.get("planner_name").trim() || null, planner_phone: fd.get("planner_phone").trim() || null, planner_email: fd.get("planner_email").trim().toLowerCase() || null,
     services: fd.getAll("services"), benefits: fd.getAll("benefits"),
     package_name: fd.get("package_name").trim() || null, currency: fd.get("currency"),
     total_fee: money(fd.get("total_fee")), deposit: money(fd.get("deposit")),
@@ -136,7 +141,7 @@ function bindFees(form) {
   };
   ["total_fee", "deposit", "currency"].forEach((k) => form[k].addEventListener("input", upd)); upd();
 }
-function feesInvalid(data) { return Number.isNaN(data.total_fee) || Number.isNaN(data.deposit) ? "Revisá los montos: usá solo números." : (data.total_fee !== null && data.deposit !== null && data.deposit > data.total_fee) ? "La seña no puede ser mayor que el total." : ""; }
+function feesInvalid(data) { if (data.planner_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.planner_email)) return "Revisá el correo de la wedding planner."; return Number.isNaN(data.total_fee) || Number.isNaN(data.deposit) ? "Revisá los montos: usá solo números." : (data.total_fee !== null && data.deposit !== null && data.deposit > data.total_fee) ? "La seña no puede ser mayor que el total." : ""; }
 async function saveNotes(wid, form) {
   const v = form.admin_notes.value.trim() || null;
   return sb.from("pwe_wedding_private").upsert({ wedding_id: wid, admin_notes: v, updated_at: new Date().toISOString() });

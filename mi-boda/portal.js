@@ -1,6 +1,6 @@
 // Portal de parejas: Mi boda
-import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=6";
-import { renderSoundtrack, loadSoundtrack, soundtrackProgress } from "./soundtrack.js?v=6";
+import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=8";
+import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS } from "./soundtrack.js?v=8";
 
 const app = $("#app");
 const INVITE_KEY = "pwe_invite";
@@ -73,7 +73,7 @@ async function loadAll() {
 }
 
 const NAV = [
-  ["inicio", "Inicio"], ["historia", "Nuestra historia"], ["banda-sonora", "Nuestra banda sonora"], ["journey", "Nuestro journey"], ["bienvenida", "Carta de bienvenida"],
+  ["inicio", "Inicio"], ["historia", "Nuestra historia"], ["banda-sonora", "Nuestra banda sonora"], ["journey", "Nuestro journey"], ["ficha", "Ficha para la planner"], ["bienvenida", "Carta de bienvenida"],
 ];
 
 function shell(active, html) {
@@ -100,7 +100,7 @@ function shell(active, html) {
 
 function route() {
   const r = (location.hash || "#inicio").slice(1);
-  ({ historia: viewQuestionnaire, "banda-sonora": viewSoundtrack, journey: viewJourney, bienvenida: viewWelcome }[r] || viewHome)();
+  ({ historia: viewQuestionnaire, "banda-sonora": viewSoundtrack, journey: viewJourney, ficha: viewFicha, bienvenida: viewWelcome }[r] || viewHome)();
   window.scrollTo(0, 0);
 }
 
@@ -178,6 +178,12 @@ function viewHome() {
           <dt class="due">Saldo pendiente</dt><dd class="due">${money(Math.max(w.total_fee - (w.deposit || 0), 0), w.currency)}</dd></dl>
         </section>` : ""}
         <section class="card">
+          <p class="eyebrow">Wedding planner</p>
+          <h2>${w.planner_name ? esc(w.planner_name) : "¿Tienen wedding planner?"}</h2>
+          <p class="muted">${w.planner_name ? "Compartile la ficha musical de la boda para coordinar entradas y tiempos." : "Cargá sus datos y compartile la ficha musical de la boda con un toque."}</p>
+          <a class="btn ghost" href="#ficha">${w.planner_name ? "Enviar la ficha" : "Cargar wedding planner"}</a>
+        </section>
+        <section class="card">
           <h2>Carta de bienvenida</h2>
           <p class="muted">La carta de Ceci para ustedes, para leerla cuando quieran.</p>
           <a class="btn ghost" href="#bienvenida">Leer la carta</a>
@@ -221,6 +227,78 @@ function viewSoundtrack() {
   shell("banda-sonora", `<div class="head"><div><p class="eyebrow">Nuestra banda sonora</p><h1>La música de cada momento</h1></div></div><div id="st"><p class="loading">Cargando…</p></div>`);
   renderSoundtrack($("#st"), { wedding: state.wedding, isAdmin: false, userId: state.user.id, members: state.members, timeZone: state.wedding.time_zone,
     onChange: async () => { try { state.moments = (await loadSoundtrack(state.wedding.id)).moments; } catch (e) {} } });
+}
+
+
+// ---------- Ficha para la wedding planner (sin honorarios)
+async function viewFicha() {
+  const w = state.wedding;
+  shell("ficha", `<div class="head"><div><p class="eyebrow">Ficha musical de la boda</p><h1>Para su wedding planner</h1></div></div><div id="fi"><p class="loading">Cargando…</p></div>`);
+  let st = { moments: [], songs: [] };
+  try { st = await loadSoundtrack(w.id); } catch (e) {}
+  const when = fmtDate(w.wedding_at, w.time_zone, true);
+  const momentLines = st.moments.map((m) => {
+    const songs = st.songs.filter((x) => x.moment_id === m.id);
+    const chosen = songs.filter((x) => x.is_choice);
+    const list = (chosen.length ? chosen : songs).map((x) => x.title + (x.artist ? " · " + x.artist : ""));
+    return { m, list, chosen: chosen.length > 0 };
+  });
+  const text = [
+    `Ficha musical · ${w.partner1} & ${w.partner2}`,
+    `Fecha: ${when}`,
+    w.venue || w.city ? `Lugar: ${[w.venue, w.city].filter(Boolean).join(", ")}` : "",
+    `Música en vivo: El Violín de Ceci (Cecilia Lezcano) · ${w.package_name || ""} · WhatsApp +595 985 689454`,
+    "",
+    "Momentos musicales:",
+    ...momentLines.map(({ m, list, chosen }) => `• ${m.label} (${MOMENT_STATUS[m.status]}): ${list.length ? list.join(" / ") + (chosen ? "" : " (propuestas)") : "a definir"}${m.ceci_note ? " — Nota de Ceci: " + m.ceci_note : ""}`),
+    "",
+    "Importante para el protocolo: el celebrante o juez necesita micrófono, y cada entrada cambia de tema cuando la persona llega a su lugar. Coordinar las señales de entrada con Ceci.",
+  ].filter((l) => l !== null).join("\n");
+  const phone = (w.planner_phone || "").replace(/[^\d]/g, "");
+  $("#fi").innerHTML = `
+    <section class="card no-print" style="margin-bottom:20px">
+      <h2>Datos de la wedding planner</h2>
+      <form id="pf"><div class="row3 planner"><label class="f"><span>Nombre</span><input type="text" name="name" maxlength="120" value="${esc(w.planner_name)}"></label>
+        <label class="f"><span>WhatsApp</span><input type="text" name="phone" maxlength="40" inputmode="tel" placeholder="+595…" value="${esc(w.planner_phone)}"></label>
+        <label class="f"><span>Correo</span><input type="email" name="email" maxlength="160" value="${esc(w.planner_email)}"></label></div>
+        <button class="btn sm ghost" type="submit">Guardar</button> <span class="save-state" id="pfs"></span></form>
+      <div class="share">
+        <a class="btn" id="sh-wa" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(text)}">Enviar por WhatsApp</a>
+        <a class="btn ghost" id="sh-mail" href="mailto:${encodeURIComponent(w.planner_email || "")}?subject=${encodeURIComponent(`Ficha musical · ${w.partner1} & ${w.partner2}`)}&body=${encodeURIComponent(text)}">Enviar por correo</a>
+        <button class="btn ghost" id="sh-pdf" type="button">Descargar PDF</button>
+      </div>
+      <p class="muted" style="margin:10px 0 0">La ficha no incluye honorarios ni datos de pago.</p>
+    </section>
+    <article class="card ficha">
+      <p class="eyebrow">El Violín de Ceci · Ficha musical</p>
+      <h2>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h2>
+      <dl class="ficha-dl">
+        <dt>Fecha</dt><dd>${esc(when)}</dd>
+        ${w.venue || w.city ? `<dt>Lugar</dt><dd>${esc([w.venue, w.city].filter(Boolean).join(", "))}</dd>` : ""}
+        <dt>Música en vivo</dt><dd>Cecilia Lezcano · ${esc(w.package_name || "")} · +595 985 689454</dd>
+        ${w.planner_name ? `<dt>Wedding planner</dt><dd>${esc(w.planner_name)}${w.planner_phone ? " · " + esc(w.planner_phone) : ""}</dd>` : ""}
+      </dl>
+      <h3>Momentos musicales</h3>
+      ${momentLines.length ? `<table class="table ficha-table"><thead><tr><th>Momento</th><th>Música</th><th>Estado</th></tr></thead><tbody>
+        ${momentLines.map(({ m, list, chosen }) => `<tr><td><b>${esc(m.label)}</b>${m.ceci_note ? `<br><small class="muted">Nota de Ceci: ${esc(m.ceci_note)}</small>` : ""}</td>
+          <td>${list.length ? list.map(esc).join("<br>") + (chosen ? "" : `<br><small class="muted">Propuestas, a confirmar</small>`) : `<span class="muted">A definir</span>`}</td><td>${MOMENT_STATUS[m.status]}</td></tr>`).join("")}
+      </tbody></table>` : `<p class="muted">Todavía no hay momentos cargados.</p>`}
+      <h3>Para el protocolo</h3>
+      <ul class="ficha-tips"><li>El celebrante, juez o jueza necesita micrófono.</li><li>Cada entrada tiene su tema: Ceci cambia al siguiente cuando la persona llega a su lugar.</li><li>Coordinar con Ceci quién da la señal de cada entrada.</li></ul>
+    </article>`;
+  $("#pf").onsubmit = async (e) => {
+    e.preventDefault(); const f = e.target; const st2 = $("#pfs");
+    const em = f.email.value.trim();
+    if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { st2.className = "save-state err"; st2.textContent = "Revisá el correo."; return; }
+    st2.className = "save-state"; st2.textContent = "Guardando…";
+    const { error } = await sb.rpc("pwe_set_planner", { wid: w.id, p_name: f.name.value, p_phone: f.phone.value, p_email: em });
+    if (error) { st2.className = "save-state err"; st2.textContent = errText(error); return; }
+    const { data } = await sb.from("pwe_weddings").select("*").eq("id", w.id).single();
+    if (data) state.wedding = data;
+    viewFicha();
+  };
+  $("#sh-pdf").onclick = () => window.print();
+  ["sh-wa", "sh-mail", "sh-pdf"].forEach((id) => $("#" + id)?.addEventListener("click", () => { try { window.gtag && window.gtag("event", "vip_ficha_share", { via: id }); } catch (x) {} }));
 }
 
 function viewWelcome() {
