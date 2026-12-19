@@ -169,3 +169,5 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 .tasks .chk.ceci.done{border-style:solid;background:var(--gold-light);color:var(--ink)}
 .tasks .chk.done{font-size:.8rem}
 .task-err{margin-top:4px}
+.btn.google{background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:500;padding:12px 22px;gap:10px}
+.btn.google:hover{background:#f8f8f8;opacity:1}

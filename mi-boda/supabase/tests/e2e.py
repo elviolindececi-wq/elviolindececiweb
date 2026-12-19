@@ -5,8 +5,10 @@ P = "psql -h /tmp/pg -p 5544 -U postgres"
 def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
 sh(f'{P} -qc "drop database if exists pwe" && {P} -qc "create database pwe"')
 sh(f"{P} -d pwe -q -f /home/claude/pwe/stub.sql")
-r = sh(f"{P} -d pwe -q -v ON_ERROR_STOP=1 -f /home/claude/evdc-web/mi-boda/supabase/001_private_wedding_experience.sql")
-assert r.returncode == 0, r.stderr
+sh(f'{P} -d pwe -qc "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role"')
+for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access"]:
+    r = sh(f"{P} -d pwe -q -v ON_ERROR_STOP=1 -f /home/claude/evdc-web/mi-boda/supabase/{f}.sql")
+    assert r.returncode == 0, r.stderr
 U = {"ceci": ("00000000-0000-0000-0000-00000000000a", "elviolindececi@gmail.com"),
      "sofia": ("00000000-0000-0000-0000-0000000000a1", "sofia@ejemplo.com"),
      "otro": ("00000000-0000-0000-0000-0000000000c1", "otro@ejemplo.com")}
@@ -70,10 +72,10 @@ with sync_playwright() as p:
     a.click("#wf button[type=submit]"); a.wait_for_selector("text=tareas del journey")
     a.screenshot(path="s_admin_detail.png")
     a.click("[data-tab=acceso]"); a.wait_for_selector("#if")
-    a.fill("#if [name=email]", "Sofia@Ejemplo.com"); a.click("#if button[type=submit]"); a.wait_for_selector("#lnk")
+    a.fill("#if [name=email]", "Sofia@Ejemplo.com"); a.click("#if button[type=submit]"); a.wait_for_selector("text=ya puede entrar"); a.click("#im details summary"); a.wait_for_selector("#lnk")
     link = a.input_value("#lnk"); out["link"] = link
     a.screenshot(path="s_admin_invite.png", full_page=True)
-    a.click("[data-tab=tareas]"); a.wait_for_selector("#tf"); a.screenshot(path="s_admin_tasks.png", full_page=True)
+    a.click("[data-tab=tareas]"); a.wait_for_selector("#tf"); a.click("button.chk >> nth=0"); a.wait_for_selector("text=Journey · 10%"); out["admin_toggle"]="ok"; a.click("button.chk >> nth=0"); a.wait_for_selector("text=Journey · 0%"); a.screenshot(path="s_admin_tasks.png", full_page=True)
     # ---- Sofía: abre el enlace
     s = page_for(b, "sofia")
     s.goto(link.replace("http://127.0.0.1:8097", "http://127.0.0.1:8097")); s.wait_for_selector("text=Y así comienza nuestra historia.")
@@ -87,15 +89,21 @@ with sync_playwright() as p:
     s.screenshot(path="s_couple_review.png", full_page=True)
     s.click("#send"); s.wait_for_selector("text=Enviado a Ceci")
     s.goto("http://127.0.0.1:8097/mi-boda/#inicio"); s.wait_for_selector(".hero")
-    s.click(".tasks .chk:not([disabled])"); s.wait_for_timeout(800)
+    s.click(".tasks button.chk"); s.wait_for_timeout(800)
     s.screenshot(path="s_couple_home.png", full_page=True)
     out["home_text"] = s.inner_text(".hero")
     out["progress"] = s.inner_text(".card .muted")
     s.goto("http://127.0.0.1:8097/mi-boda/#journey"); s.wait_for_selector(".journey"); s.screenshot(path="s_couple_journey.png", full_page=True)
     # reuso del enlace por otra persona
     o = page_for(b, "otro")
-    o.goto(link); o.wait_for_selector("text=Todavía no hay una boda asociada")
+    o.goto(link); o.wait_for_selector("text=Tu acceso todavía no está habilitado")
     out["otro"] = o.inner_text(".auth-box")
+    # Acceso con Google: Ceci habilita el Gmail y la persona entra sin enlace
+    a.click("[data-tab=acceso]"); a.wait_for_selector("#if")
+    a.fill("#if [name=email]", "otro@ejemplo.com"); a.click("#if button[type=submit]"); a.wait_for_selector("text=ya puede entrar")
+    a.screenshot(path="s_admin_access.png", full_page=True)
+    o.goto("http://127.0.0.1:8097/mi-boda/"); o.wait_for_selector("text=Y así comienza nuestra historia.")
+    out["google_claim"] = "ok"
     # móvil
     m = page_for(b, "sofia", mobile=True)
     m.goto("http://127.0.0.1:8097/mi-boda/#inicio"); m.wait_for_selector(".hero"); m.screenshot(path="s_mobile_home.png", full_page=True)
@@ -106,7 +114,7 @@ with sync_playwright() as p:
     # sin sesión
     n = b.new_context().new_page(); n.route("https://cdn.jsdelivr.net/**", lambda r: r.fulfill(status=200, body=BUNDLE, headers={"content-type": "application/javascript"}))
     n.route("https://fonts.googleapis.com/**", lambda r: r.abort())
-    n.goto("http://127.0.0.1:8097/mi-boda/?invitacion=abc"); n.wait_for_selector("#f-email"); n.screenshot(path="s_login.png")
+    n.goto("http://127.0.0.1:8097/mi-boda/?invitacion=abc"); n.wait_for_selector("#g-login"); n.screenshot(path="s_login.png")
     b.close()
 api.terminate(); srv.shutdown()
 print(json.dumps(out, ensure_ascii=False, indent=1)); print("ERRORS:", errors)

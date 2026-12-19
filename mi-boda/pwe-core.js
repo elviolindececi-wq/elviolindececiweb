@@ -84,12 +84,17 @@ export function renderLogin(root, { title, lead, redirect }) {
     <div class="auth-art" role="img" aria-label="Violín en una ceremonia de boda"><p>From the first note to forever.</p></div>
     <div class="auth-box">
       <a class="brand" href="../">El Violín de Ceci</a>
-      <p class="eyebrow">Private Wedding Experience</p>
+      <p class="eyebrow">Novias VIP · Private Wedding Experience</p>
       <h1>${esc(title)}</h1>
       <p class="lead">${esc(lead)}</p>
-      <form id="f-email" novalidate>
+      <button class="btn google" type="button" id="g-login">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+        Ingresar con Google</button>
+      <p class="muted" style="margin:14px 0 0">Usá la misma cuenta de Gmail que le diste a Ceci.</p>
+      <p style="margin:22px 0 0"><button class="link" type="button" id="show-email">¿No usás Gmail? Ingresá con tu correo</button></p>
+      <form id="f-email" novalidate hidden style="margin-top:16px">
         <label class="f"><span>Tu correo</span><input type="email" id="email" autocomplete="email" required placeholder="nombre@correo.com"></label>
-        <button class="btn" type="submit">Recibir acceso por correo</button>
+        <button class="btn ghost" type="submit">Recibir acceso por correo</button>
       </form>
       <form id="f-code" hidden novalidate>
         <p class="msg ok" id="sent"></p>
@@ -102,6 +107,12 @@ export function renderLogin(root, { title, lead, redirect }) {
   </div>`;
   const msg = (t, cls = "err") => ($("#auth-msg").innerHTML = t ? `<p class="msg ${cls}">${esc(t)}</p>` : "");
   let email = "";
+  $("#g-login").onclick = async (ev) => {
+    ev.currentTarget.disabled = true; msg("");
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirect, queryParams: { prompt: "select_account" } } });
+    if (error) { ev.currentTarget.disabled = false; msg(/provider is not enabled|Unsupported provider/i.test(error.message) ? "El ingreso con Google todavía no está activado. Probá más tarde." : errText(error)); }
+  };
+  $("#show-email").onclick = () => { $("#f-email").hidden = false; $("#show-email").hidden = true; $("#email").focus(); };
   $("#f-email").onsubmit = async (ev) => {
     ev.preventDefault();
     email = $("#email").value.trim().toLowerCase();

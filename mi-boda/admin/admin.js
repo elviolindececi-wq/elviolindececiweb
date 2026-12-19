@@ -1,5 +1,5 @@
 // Panel de administración de Ceci
-import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js";
+import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=3";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -25,7 +25,7 @@ async function boot() {
 function shell(html) {
   app.innerHTML = `<div class="shell">
     <aside class="side"><a class="brand" href="#">El Violín de Ceci</a><div class="status">Panel · Private Wedding Experience</div>
-      <nav><a href="#" class="${location.hash.startsWith("#boda") ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver portal de parejas ↗</a></nav>
+      <nav><a href="#" class="${location.hash.startsWith("#boda") ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver Novias VIP ↗</a></nav>
       <div class="foot"><div>${esc(st.user.email)}</div><button class="link" id="out">Cerrar sesión</button></div></aside>
     <main class="main" id="main"><div class="topbar"><button class="link" id="out2">Cerrar sesión</button></div>${html}</main></div>`;
   for (const id of ["out", "out2"]) { const b = $("#" + id); if (b) b.onclick = () => sb.auth.signOut().then(() => location.reload()); }
@@ -201,22 +201,22 @@ async function tabAccess() {
     sb.from("pwe_members").select("*").eq("wedding_id", w.id),
   ]);
   if (inv.error || mem.error) return (el.innerHTML = `<p class="msg err">${esc(errText(inv.error || mem.error))}</p>`);
-  const state = (i) => i.accepted_at ? ["Aceptada", "done"] : i.revoked_at ? ["Revocada", "revocada"] : new Date(i.expires_at) < new Date() ? ["Vencida", "vencida"] : ["Vigente", "vigente"];
+  const state = (i) => i.accepted_at ? ["Ya entró", "done"] : i.revoked_at ? ["Revocado", "revocada"] : new Date(i.expires_at) < new Date() ? ["Venció sin entrar", "vencida"] : ["Habilitado", "vigente"];
   el.innerHTML = `<div class="grid g2">
-    <section class="card"><h2>Invitar a la pareja</h2>
-      ${w.status !== "confirmed" ? `<p class="msg">La reserva no está confirmada: pueden crear la invitación, pero no podrán entrar hasta que confirmes la reserva en “Datos”.</p>` : ""}
-      <p class="muted">Cada integrante recibe su propia invitación. Es de un solo uso, vence y solo funciona con ese correo.</p>
-      <form id="if"><label class="f"><span>Correo del integrante</span><input type="email" name="email" required></label>
-      <label class="f"><span>Vigencia</span><select name="days"><option value="7">7 días</option><option value="14" selected>14 días</option><option value="30">30 días</option></select></label>
-      <button class="btn" type="submit">Crear invitación</button></form><div id="im"></div></section>
+    <section class="card"><h2>Dar acceso a Novias VIP</h2>
+      ${w.status !== "confirmed" ? `<p class="msg">La reserva no está confirmada: podés habilitar los correos, pero no van a poder entrar hasta que confirmes la reserva en “Datos”.</p>` : ""}
+      <p class="muted">Cargá el Gmail de cada integrante. Cuando entre en elviolindececi.com → Novias VIP con “Ingresar con Google”, queda dentro de esta boda. Solo funciona con ese correo.</p>
+      <form id="if"><label class="f"><span>Gmail del integrante</span><input type="email" name="email" required placeholder="nombre@gmail.com"></label>
+      <label class="f"><span>Tiene que entrar dentro de</span><select name="days"><option value="14">14 días</option><option value="30">30 días</option><option value="60" selected>60 días</option></select></label>
+      <button class="btn" type="submit">Dar acceso</button></form><div id="im"></div></section>
     <section class="card" style="align-self:start"><h2>Integrantes con acceso</h2>
       ${mem.data.length ? `<ul class="tasks">${mem.data.map((m) => `<li><div class="t"><b>${esc(m.email)}</b><small>${m.active ? "Activo" : "Sin acceso"} · desde ${fmtShort(m.joined_at, w.time_zone)}${m.welcome_seen_at ? " · leyó la bienvenida" : ""}</small></div>
         <button class="btn sm ${m.active ? "danger" : "ghost"}" data-mem="${m.user_id}" data-act="${m.active ? 0 : 1}">${m.active ? "Quitar acceso" : "Reactivar"}</button></li>`).join("")}</ul>` : `<p class="muted">Todavía nadie aceptó una invitación.</p>`}
     </section></div>
-    <section class="card" style="margin-top:20px;overflow-x:auto"><h2>Invitaciones</h2>
-      ${inv.data.length ? `<table class="table"><thead><tr><th>Correo</th><th>Estado</th><th>Creada</th><th>Vence</th><th></th></tr></thead><tbody>
+    <section class="card" style="margin-top:20px;overflow-x:auto"><h2>Accesos habilitados</h2>
+      ${inv.data.length ? `<table class="table"><thead><tr><th>Correo</th><th>Estado</th><th>Habilitado</th><th>Entrar antes del</th><th></th></tr></thead><tbody>
       ${inv.data.map((i) => { const [t, c] = state(i); return `<tr><td>${esc(i.email)}</td><td><span class="st ${c}">${t}</span></td><td>${fmtShort(i.created_at, w.time_zone)}</td><td>${fmtShort(i.expires_at, w.time_zone)}</td>
-        <td>${c === "vigente" ? `<button class="btn sm danger" data-rev="${i.id}">Revocar</button>` : ""}</td></tr>`; }).join("")}</tbody></table>` : `<p class="muted">Sin invitaciones.</p>`}
+        <td>${c === "vigente" ? `<button class="btn sm danger" data-rev="${i.id}">Revocar</button>` : ""}</td></tr>`; }).join("")}</tbody></table>` : `<p class="muted">Todavía no habilitaste ningún correo.</p>`}
     </section>`;
   $("#if").onsubmit = async (e) => {
     e.preventDefault(); const b = e.submitter; b.disabled = true;
@@ -225,15 +225,17 @@ async function tabAccess() {
     b.disabled = false;
     if (error) return ($("#im").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`);
     const link = `${PORTAL_URL}?invitacion=${tok}`;
-    const text = `¡Hola! Les comparto el acceso a su espacio privado de El Violín de Ceci, donde vamos a diseñar juntos la música de su boda 🤍\n\nIngresá con este correo (${email}) desde este enlace personal:\n${link}`;
-    $("#im").innerHTML = `<div class="msg ok">Invitación creada para <b>${esc(email)}</b>. Este enlace se muestra una sola vez: copialo y envialo ahora.
-      <div class="copy-box"><input type="text" readonly value="${esc(link)}" id="lnk" aria-label="Enlace de invitación"><button class="btn sm" type="button" id="cp">Copiar</button></div>
-      <p style="margin:10px 0 0"><a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Enviar por WhatsApp</a>
-      <a class="btn sm ghost" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Su espacio privado · El Violín de Ceci")}&body=${encodeURIComponent(text)}">Enviar por correo</a></p></div>`;
-    $("#cp").onclick = async () => { try { await navigator.clipboard.writeText(link); $("#cp").textContent = "Copiado"; } catch { $("#lnk").select(); } };
+    const text = `¡Hola! Ya tienen habilitado su espacio Novias VIP de El Violín de Ceci, donde vamos a diseñar juntos la música de su boda 🤍\n\nEntrá a ${PORTAL_URL} y tocá “Ingresar con Google” con tu cuenta ${email}.`;
+    $("#im").innerHTML = `<div class="msg ok"><b>Listo.</b> ${esc(email)} ya puede entrar en elviolindececi.com → <b>Novias VIP</b> con “Ingresar con Google”.
+      <p style="margin:10px 0 0"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Avisarle por WhatsApp</a>
+      <a class="btn sm ghost" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Tu acceso a Novias VIP · El Violín de Ceci")}&body=${encodeURIComponent(text)}">Avisarle por correo</a></p>
+      <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Enlace directo (si no usa Gmail)</summary>
+      <p class="muted" style="margin:6px 0 0">Se muestra una sola vez. Con este enlace puede entrar con su correo en lugar de Google.</p>
+      <div class="copy-box"><input type="text" readonly value="${esc(link)}" id="lnk" aria-label="Enlace directo"><button class="btn sm" type="button" id="cp">Copiar</button></div></details></div>`;
+    const bindCopy = () => { const c = $("#cp"); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(link); c.textContent = "Copiado"; } catch { $("#lnk").select(); } }; };
+    bindCopy();
     e.target.reset();
-    const tb = await sb.from("pwe_invitations").select("id").eq("wedding_id", w.id); // refresca la tabla sin perder el enlace
-    if (!tb.error) { const keep = $("#im").innerHTML; await tabAccess(); $("#im").innerHTML = keep; $("#cp").onclick = async () => { try { await navigator.clipboard.writeText(link); $("#cp").textContent = "Copiado"; } catch { $("#lnk").select(); } }; }
+    const keep = $("#im").innerHTML; await tabAccess(); $("#im").innerHTML = keep; bindCopy(); // refresca la tabla sin perder el aviso
   };
   $$("[data-rev]").forEach((b) => (b.onclick = async () => {
     if (!confirmInline(b, "¿Revocar?")) return;
