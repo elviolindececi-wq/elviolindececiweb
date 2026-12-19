@@ -48,7 +48,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,400&family=Parisienne&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/home/css/styles.css?v=9">
   <link rel="stylesheet" href="assets/home/css/v2.css?v=16">
-  <link rel="stylesheet" href="assets/home/css/extra.css?v=7">
+  <link rel="stylesheet" href="assets/home/css/extra.css?v=8">
   <script type="application/ld+json">{
  "@context": "https://schema.org",
  "@graph": [
@@ -180,41 +180,6 @@
      "publisher": {
       "@type": "Organization",
       "name": "Revista Pausa"
-     }
-    }
-   ],
-   "review": [
-    {
-     "@type": "Review",
-     "author": {
-      "@type": "Person",
-      "name": "Laura & Andrés"
-     },
-     "reviewBody": "La música convirtió nuestra ceremonia en un momento mágico. No era solo música: era emoción pura.",
-     "itemReviewed": {
-      "@id": "https://elviolindececi.com/#organizacion"
-     }
-    },
-    {
-     "@type": "Review",
-     "author": {
-      "@type": "Person",
-      "name": "Sofía & Martín"
-     },
-     "reviewBody": "Desde la primera reunión entendimos que Ceci no solo tocaba el violín. Diseñó la experiencia completa.",
-     "itemReviewed": {
-      "@id": "https://elviolindececi.com/#organizacion"
-     }
-    },
-    {
-     "@type": "Review",
-     "author": {
-      "@type": "Person",
-      "name": "Mariana & Felipe"
-     },
-     "reviewBody": "El momento de la entrada fue simplemente inolvidable. Se sintió elegante, íntimo y profundamente nuestro.",
-     "itemReviewed": {
-      "@id": "https://elviolindececi.com/#organizacion"
      }
     }
    ],
@@ -673,7 +638,7 @@
     <section class="section dark testimonials" id="testimonios" aria-label="Testimonios">
       <div class="wrap">
         <p class="eyebrow eyebrow-script center reveal">Lo que dicen las parejas</p>
-        <div class="t-grid">
+        <div class="t-grid" id="t-grid">
           <figure class="t-card reveal">
             <blockquote>“La música convirtió nuestra ceremonia en un momento mágico. No era solo música: era emoción pura.”</blockquote>
             <figcaption>Laura &amp; Andrés</figcaption>
@@ -688,7 +653,7 @@
           </figure>
         </div>
         <div class="center">
-          <a class="link-u link-light" href="./reviews/">Ver todas las reseñas →</a>
+          <a class="link-u link-light" href="./reviews/" id="t-more">Ver todas las reseñas →</a>
         </div>
       </div>
     </section>
@@ -934,5 +899,6 @@
   </div>
 
   <script src="assets/home/js/main.js?v=11" defer></script>
+  <script src="assets/home/js/google-reviews.js?v=1" defer></script>
 </body>
 </html>
