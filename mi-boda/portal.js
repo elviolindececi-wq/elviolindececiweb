@@ -1,5 +1,5 @@
 // Portal de parejas: Mi boda
-import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js";
+import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=3";
 
 const app = $("#app");
 const INVITE_KEY = "pwe_invite";
@@ -21,10 +21,10 @@ async function boot() {
   if (!session) {
     const hasInvite = !!safeGet(INVITE_KEY);
     return renderLogin(app, {
-      title: hasInvite ? "Y así comienza nuestra historia." : "Mi boda",
+      title: hasInvite ? "Y así comienza nuestra historia." : "Novias VIP",
       lead: hasInvite
         ? "Ceci los invitó a su espacio privado. Ingresá con el mismo correo en el que recibiste la invitación."
-        : "El espacio privado de cada pareja de El Violín de Ceci. Se ingresa solo con invitación.",
+        : "El espacio privado de las parejas de El Violín de Ceci: su banda sonora, su journey y todo lo que vamos a crear juntos. El acceso lo habilita Ceci.",
       redirect: location.origin + location.pathname,
     });
   }
@@ -36,6 +36,9 @@ async function boot() {
     if (!error || /ya fue usada|otro correo/.test(error.message)) safeDel(INVITE_KEY);
     if (error) inviteError = errText(error);
   }
+  // Acceso con Google: si Ceci habilitó este correo, queda asociado a su boda.
+  const claim = await sb.rpc("pwe_claim_access");
+  if (claim.error && !inviteError) inviteError = errText(claim.error);
   const { data: weddings, error } = await sb.from("pwe_weddings").select("*").order("wedding_at");
   if (error) return fatal(errText(error));
   if (!weddings.length) return noAccess(inviteError);
@@ -309,11 +312,12 @@ function viewQReview() {
 // ---------- Estados especiales
 function noAccess(inviteError) {
   app.innerHTML = `<div class="auth"><div class="auth-art"><p>From the first note to forever.</p></div><div class="auth-box">
-    <a class="brand" href="../">El Violín de Ceci</a><h1>Todavía no hay una boda asociada</h1>
+    <a class="brand" href="../">El Violín de Ceci</a><p class="eyebrow">Novias VIP</p><h1>Tu acceso todavía no está habilitado</h1>
     ${inviteError ? `<p class="msg err" role="alert">${esc(inviteError)}</p>` : ""}
-    <p class="lead">Ingresaste como <b>${esc(state.user.email)}</b>. Para acceder, abrí el enlace de invitación que te envió Ceci con este mismo correo. Si no lo tenés o venció, escribile y te manda uno nuevo.</p>
-    <p><a class="btn" href="https://wa.me/595985689454?text=${encodeURIComponent("¡Hola Ceci! Necesito un nuevo enlace para entrar a Mi boda.")}" target="_blank" rel="noopener">Escribir a Ceci</a>
-    <button class="btn ghost" id="out">Usar otro correo</button></p></div></div>`;
+    <p class="lead">Ingresaste como <b>${esc(state.user.email)}</b>. Novias VIP es el espacio privado de las parejas que reservaron con Ceci: ella habilita el acceso con tu Gmail. Si ya reservaste, escribile para que lo active; si entraste con otra cuenta, cambiá de cuenta.</p>
+    <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="https://wa.me/595985689454?text=${encodeURIComponent(`¡Hola Ceci! Quiero entrar a Novias VIP. Mi Gmail es ${state.user.email}`)}" target="_blank" rel="noopener">Pedirle acceso a Ceci</a>
+    <button class="btn ghost" id="out">Usar otra cuenta</button></p>
+    <p class="muted">¿Todavía no reservaste? <a href="../booking/">Consultá disponibilidad para tu fecha</a>.</p></div></div>`;
   $("#out").onclick = () => sb.auth.signOut();
 }
 function fatal(t) { app.innerHTML = `<p class="loading" role="alert">${esc(t)}<br><br><button class="btn" onclick="location.reload()">Reintentar</button></p>`; }

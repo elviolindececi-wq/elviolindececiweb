@@ -1,0 +1,11 @@
+exec(open("/home/claude/pwe/cases.py").read().split("r=[]")[0])
+r=[]
+r.append(run(S2,"select pwe_claim_access()",expect=1,name="Santiago entra con Google: su correo habilitado le da acceso"))
+r.append(run(S2,"select count(*) from pwe_weddings",expect=1,name="Santiago ve solo su boda"))
+r.append(run(S2,"select pwe_claim_access()",expect=0,name="Volver a entrar no duplica nada"))
+r.append(run(C1,"select pwe_claim_access()",expect=0,name="Reserva no confirmada: sin acceso"))
+r.append(run(D1,"select pwe_claim_access()",expect=0,name="Correo no verificado: sin acceso"))
+r.append(run(A,"select pwe_revoke_invitation((select id from pwe_invitations where email='ana@x.com'))",name="(prep) Ceci revoca a Ana"))
+r.append(run(B1,"select pwe_claim_access()",expect=0,name="Acceso revocado: no entra"))
+r.append(run(B1,"select count(*) from pwe_weddings",expect=0,name="Ana no ve ninguna boda"))
+print(f"\n{sum(r)}/{len(r)} pruebas de acceso con Google OK")
