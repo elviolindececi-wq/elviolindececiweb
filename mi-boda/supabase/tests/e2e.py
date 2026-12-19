@@ -126,8 +126,8 @@ with sync_playwright() as p:
     s.goto("http://127.0.0.1:8097/mi-boda/#journey"); s.wait_for_selector(".journey"); s.screenshot(path="s_couple_journey.png", full_page=True)
     # reuso del enlace por otra persona
     o = page_for(b, "otro")
-    o.goto(link); o.wait_for_selector("text=Tu acceso todavía no está habilitado")
-    out["otro"] = o.inner_text(".auth-box")
+    o.goto(link); o.wait_for_selector("text=Este espacio se habilita al reservar")
+    out["otro"] = o.inner_text(".vip-hero-copy")[:200]
     # Acceso con Google: Ceci habilita el Gmail y la persona entra sin enlace
     a.click("[data-tab=acceso]"); a.wait_for_selector("#if")
     a.fill("#if [name=email]", "otro@ejemplo.com"); a.click("#if button[type=submit]"); a.wait_for_selector("text=ya puede entrar")

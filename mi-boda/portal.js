@@ -21,6 +21,7 @@ async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
     const hasInvite = !!safeGet(INVITE_KEY);
+    if (!hasInvite) return renderVipLanding();
     return renderLogin(app, {
       title: hasInvite ? "Y así comienza nuestra historia." : "Novias VIP",
       lead: hasInvite
@@ -315,17 +316,123 @@ function viewQReview() {
   };
 }
 
+
+// ---------- Landing Novias VIP: lo que vive una pareja de Ceci (y por qué conviene reservar)
+const BOOK_URL = "../booking/?utm_source=novias_vip&utm_medium=web&utm_campaign=fomo";
+const WA_URL = "https://wa.me/595985689454?text=" + encodeURIComponent("¡Hola Ceci! Vi Novias VIP y quiero consultar disponibilidad para mi boda.");
+function track(name, extra = {}) { try { window.gtag && window.gtag("event", name, extra); } catch (e) {} }
+
+function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
+  const lock = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+  app.innerHTML = `
+  <div class="vip">
+    <header class="vip-top"><a class="brand" href="../">El Violín de Ceci</a><a class="link-plain" href="../">← Volver a la web</a></header>
+    <section class="vip-hero">
+      <div class="vip-hero-art" role="img" aria-label="Novia en su gran día"></div>
+      <div class="vip-hero-copy">
+        <p class="eyebrow">Novias VIP · Private Wedding Experience</p>
+        <h1>Así se vive una boda con Ceci, desde el primer día.</h1>
+        <p class="lead">Un espacio privado solo para las parejas que reservaron su fecha: su banda sonora diseñada a medida, el protocolo de cada entrada, su journey paso a paso y una carta de Ceci esperándolas.</p>
+        ${notEnabledEmail ? `<p class="msg" role="status">Ingresaste como <b>${esc(notEnabledEmail)}</b>. Este espacio se habilita al reservar: si ya reservaste, pedile a Ceci que active tu acceso.</p>` : ""}
+        ${inviteError ? `<p class="msg err" role="alert">${esc(inviteError)}</p>` : ""}
+        <div class="vip-ctas">
+          <a class="btn" href="${BOOK_URL}" data-track="vip_cta_reservar">Quiero ser Novia VIP</a>
+          <a class="btn ghost" href="${WA_URL}" target="_blank" rel="noopener" data-track="vip_cta_whatsapp">Consultar por WhatsApp</a>
+        </div>
+        <p class="vip-scarcity">Ceci toca en una sola boda por día: cuando una fecha se reserva, deja de estar disponible.</p>
+        <div class="vip-login">
+          ${notEnabledEmail
+            ? `<button class="btn ghost sm" id="vip-out">Ingresar con otra cuenta</button>`
+            : `<p class="muted" style="margin:0 0 10px">¿Ya reservaste con Ceci?</p>
+               <button class="btn google" type="button" id="g-login">
+                 <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+                 Ingresar con Google</button>
+               <button class="link" type="button" id="email-login" style="margin-left:12px">Ingresar con otro correo</button>`}
+          <div id="auth-msg" role="alert"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vip-inside">
+      <p class="eyebrow">Adentro de Novias VIP</p>
+      <h2>Lo que las parejas de Ceci tienen y vos todavía no</h2>
+      <div class="vip-grid">
+        <article class="vip-card">
+          <span class="vip-lock">${lock} Exclusivo</span>
+          <h3>Su banda sonora, momento por momento</h3>
+          <div class="vip-mock blur-soft">
+            <div class="mock-row"><b>Entrada de la novia</b><span class="mock-pill ok">Aprobado</span></div>
+            <div class="mock-line">A Thousand Years · versión violín <span class="mock-pill">Elegida</span></div>
+            <div class="mock-line">Canon in D · Propuesta de Ceci</div>
+            <div class="mock-note">“Para la iglesia sugiero entrar con Canon y…”</div>
+          </div>
+          <p>Proponen sus canciones, Ceci sugiere alternativas según la ceremonia y aprueba la versión final.</p>
+        </article>
+        <article class="vip-card">
+          <span class="vip-lock">${lock} Exclusivo</span>
+          <h3>El protocolo de cada entrada</h3>
+          <div class="vip-mock blur-soft">
+            <div class="mock-line">✦ Caminá lento: es tu momento</div>
+            <div class="mock-line">✦ Al llegar al altar, cambia el tema</div>
+            <div class="mock-line">✦ Micrófono para el celebrante</div>
+            <div class="mock-line">✦ Distancias entre cada entrada…</div>
+          </div>
+          <p>La guía de Ceci para que padres, padrinos, damas y la novia entren en el tiempo justo, sin nervios.</p>
+        </article>
+        <article class="vip-card">
+          <span class="vip-lock">${lock} Exclusivo</span>
+          <h3>Su journey hasta el gran día</h3>
+          <div class="vip-mock blur-soft">
+            <div class="mock-row"><b>Our Wedding Journey</b><span>68%</span></div>
+            <div class="mock-bar"><i style="width:68%"></i></div>
+            <div class="mock-line">✓ Reserva confirmada</div><div class="mock-line">✓ Cuestionario enviado</div><div class="mock-line">○ Coordinación técnica</div>
+          </div>
+          <p>Cada paso, de la reserva a la boda, con Ceci marcando el avance y la cuenta regresiva.</p>
+        </article>
+        <article class="vip-card">
+          <span class="vip-lock">${lock} Exclusivo</span>
+          <h3>Una carta de Ceci para ustedes</h3>
+          <div class="vip-mock letter-mock blur-strong">
+            <p>Hay fechas que, incluso antes de llegar, ya tienen su propia magia. La de ustedes es una de ellas…</p>
+          </div>
+          <p>“Y así comienza nuestra historia”: la bienvenida personal que reciben al confirmar su fecha.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="vip-proof">
+      <div class="vip-stats"><div><b>+200</b><span>bodas</span></div><div><b>22</b><span>años de violín</span></div><div><b>1</b><span>boda por día</span></div></div>
+      <blockquote>“Desde la primera reunión entendimos que Ceci no solo tocaba el violín. Diseñó la experiencia completa.”<cite>Sofía &amp; Martín</cite></blockquote>
+      <blockquote>“El momento de la entrada fue simplemente inolvidable. Se sintió elegante, íntimo y profundamente nuestro.”<cite>Mariana &amp; Felipe</cite></blockquote>
+    </section>
+
+    <section class="vip-final">
+      <h2>Tu lugar en Novias VIP empieza con tu fecha.</h2>
+      <p>Consultá si tu día está libre y recibí una propuesta a medida.</p>
+      <div class="vip-ctas center"><a class="btn" href="${BOOK_URL}" data-track="vip_cta_reservar_final">Consultar disponibilidad</a>
+        <a class="btn ghost" href="${WA_URL}" target="_blank" rel="noopener" data-track="vip_cta_whatsapp_final">Escribir a Ceci</a></div>
+      <p class="team-link"><a href="./admin/">Acceso para Ceci y su equipo →</a></p>
+    </section>
+  </div>`;
+  track("vip_landing_view", { logged_in: !!notEnabledEmail });
+  $$("[data-track]").forEach((a) => a.addEventListener("click", () => track("vip_cta_click", { cta: a.dataset.track })));
+  const msg = (t) => ($("#auth-msg").innerHTML = t ? `<p class="msg err">${esc(t)}</p>` : "");
+  const g = $("#g-login");
+  if (g) g.onclick = async () => {
+    g.disabled = true; msg(""); track("vip_login_google");
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } });
+    if (error) { g.disabled = false; msg(errText(error)); }
+  };
+  const em = $("#email-login");
+  if (em) em.onclick = () => renderLogin(app, { title: "Novias VIP", lead: "Ingresá con el correo que le diste a Ceci.", redirect: location.origin + location.pathname, adminLink: "./admin/" });
+  const out = $("#vip-out");
+  if (out) out.onclick = () => sb.auth.signOut();
+}
+
 // ---------- Estados especiales
 function noAccess(inviteError) {
   if (state.isAdmin) { location.replace("./admin/"); return; }
-  app.innerHTML = `<div class="auth"><div class="auth-art"><p>From the first note to forever.</p></div><div class="auth-box">
-    <a class="brand" href="../">El Violín de Ceci</a><p class="eyebrow">Novias VIP</p><h1>Tu acceso todavía no está habilitado</h1>
-    ${inviteError ? `<p class="msg err" role="alert">${esc(inviteError)}</p>` : ""}
-    <p class="lead">Ingresaste como <b>${esc(state.user.email)}</b>. Novias VIP es el espacio privado de las parejas que reservaron con Ceci: ella habilita el acceso con tu Gmail. Si ya reservaste, escribile para que lo active; si entraste con otra cuenta, cambiá de cuenta.</p>
-    <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="https://wa.me/595985689454?text=${encodeURIComponent(`¡Hola Ceci! Quiero entrar a Novias VIP. Mi Gmail es ${state.user.email}`)}" target="_blank" rel="noopener">Pedirle acceso a Ceci</a>
-    <button class="btn ghost" id="out">Usar otra cuenta</button></p>
-    <p class="muted">¿Todavía no reservaste? <a href="../booking/">Consultá disponibilidad para tu fecha</a>.</p></div></div>`;
-  $("#out").onclick = () => sb.auth.signOut();
+  renderVipLanding({ notEnabledEmail: state.user.email, inviteError });
 }
 function money(n, cur) { return new Intl.NumberFormat("es-PY", { style: "currency", currency: cur || "PYG", maximumFractionDigits: cur === "PYG" ? 0 : 2 }).format(n); }
 function fatal(t) { app.innerHTML = `<p class="loading" role="alert">${esc(t)}<br><br><button class="btn" onclick="location.reload()">Reintentar</button></p>`; }
