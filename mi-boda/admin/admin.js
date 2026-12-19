@@ -1,7 +1,7 @@
 // Panel de administración de Ceci
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
 import { renderSoundtrack } from "../soundtrack.js?v=8";
-import { renderWelcomeTab } from "./welcome-admin.js?v=3";
+import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=4";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -174,7 +174,8 @@ function openWeddingForm() {
     await sb.rpc("pwe_generate_moments", { wid: w.id });
     close();
     location.hash = "#boda/" + w.id;
-    setTimeout(() => flash(g.error ? "Boda creada, pero no se pudieron crear las tareas: " + errText(g.error) : `Boda creada con ${g.data} tareas del journey.`, g.error ? "err" : "ok"), 300);
+    setTimeout(() => flash(g.error ? "Boda creada, pero no se pudieron crear las tareas: " + errText(g.error) : `Boda creada con ${g.data} tareas del journey. Preparando la tarjeta de bienvenida y las otras piezas…`, g.error ? "err" : "ok"), 300);
+    autoPrepare(w, []).then((d) => d.length && flash(`Listas para enviar: ${d.join(", ")} (pestaña “Tarjetas y cartas”).`)).catch((err) => flash("No se pudieron preparar las tarjetas: " + errText(err) + ". Podés generarlas en “Tarjetas y cartas”.", "err"));
   };
 }
 

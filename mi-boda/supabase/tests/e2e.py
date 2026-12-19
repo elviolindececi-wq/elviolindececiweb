@@ -70,6 +70,7 @@ with sync_playwright() as p:
     a.check("input[value=ceremonia_religiosa]"); a.check("input[value=primer_baile]"); a.check("input[value=dedicatoria]"); a.fill("[name=package_name]", "Signature · Ceremonia y primer baile"); a.fill("[name=total_fee]", "5.000.000"); out["saldo_form"] = a.inner_text("[data-saldo]")
     a.screenshot(path="s_admin_form.png")
     a.click("#wf button[type=submit]"); a.wait_for_selector("text=tareas del journey")
+    a.wait_for_selector("text=Listas para enviar", timeout=30000); out["auto_piezas"] = a.locator("text=Listas para enviar").first.inner_text()
     a.screenshot(path="s_admin_detail.png")
     a.click("[data-tab=pagos]"); a.wait_for_selector("#pf"); a.fill("#pf [name=amount]", "1.500.000"); a.click("#pf button[type=submit]"); a.wait_for_selector("text=Pago registrado")
     out["pagos_admin"] = a.inner_text(".fees-dl")

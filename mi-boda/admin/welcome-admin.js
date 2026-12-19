@@ -12,6 +12,40 @@ function sendDate(w, off) {
   return { label: fmtDate(d.toISOString(), w.time_zone), today: new Intl.DateTimeFormat("en-CA", { timeZone: w.time_zone }).format(d) === new Intl.DateTimeFormat("en-CA", { timeZone: w.time_zone }).format(new Date()) };
 }
 
+// Genera, sube y registra una pieza (sin pisar el historial).
+export async function saveCard(w, kind, n, storyBlob = null) {
+  const ops = WC.layout(...n, kind), stamp = new Date().toISOString().replace(/[-:.]/g, "").replace("Z", "") + "-" + Math.random().toString(36).slice(2, 6);
+  const base = `${w.id}/${kind}/${stamp}-${WC.TEMPLATE_VERSION}`;
+  const png = await WC.pngBlob(ops), pdf = WC.pdfBlob(ops, { title: `${WC.PIECES[kind].label} · ${n[0]} & ${n[1]}` });
+  const up1 = await sb.storage.from("pwe-private").upload(base + ".png", png, { contentType: "image/png", upsert: false });
+  if (up1.error) throw up1.error;
+  const up2 = await sb.storage.from("pwe-private").upload(base + ".pdf", pdf, { contentType: "application/pdf", upsert: false });
+  if (up2.error) throw up2.error;
+  let story = null;
+  if (storyBlob) {
+    const up3 = await sb.storage.from("pwe-private").upload(base + "-historia.jpg", storyBlob, { contentType: "image/jpeg", upsert: false });
+    if (up3.error) throw up3.error; story = base + "-historia.jpg";
+  }
+  const { error } = await sb.rpc("pwe_record_card", { wid: w.id, p_kind: kind, p_name1: n[0], p_name2: n[1], p_version: WC.TEMPLATE_VERSION, p_png: base + ".png", p_pdf: base + ".pdf", p_story: story });
+  if (error) throw error;
+}
+// Deja listas las piezas que todavía no existen para esa boda (con los nombres de la ficha).
+const tried = new Set();
+export async function autoPrepare(w, existingKinds = null) {
+  if (tried.has(w.id)) return [];
+  tried.add(w.id);
+  const n = [WC.cleanName(w.partner1), WC.cleanName(w.partner2)];
+  if (WC.nameError(n[0], "x") || WC.nameError(n[1], "x")) return [];
+  if (!existingKinds) {
+    const { data, error } = await sb.from("pwe_welcome_cards").select("kind").eq("wedding_id", w.id);
+    if (error) throw error; existingKinds = data.map((x) => x.kind);
+  }
+  await WC.loadDeps();
+  const done = [];
+  for (const k of Object.keys(WC.PIECES)) if (!existingKinds.includes(k)) { await saveCard(w, k, n); done.push(WC.PIECES[k].label); }
+  return done;
+}
+
 export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: keep, kind }) {
   if (kind) KIND = kind;
   if (PHOTO.wid !== w.id) Object.assign(PHOTO, { wid: w.id, img: null, name: "", view: { zoom: 1, x: 50, y: 40 } });
@@ -26,6 +60,16 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
   const statuses = Object.fromEntries((priv.value?.data || []).map((x) => [x.kind, x.status]));
   const status = statuses[KIND] || "pending";
   const allHistory = hist.value?.data || [], history = allHistory.filter((h) => (h.kind || "bienvenida") === KIND);
+  // Primera vez que se abre: deja preparadas las piezas que falten.
+  if (!tried.has(w.id) && hist.status === "fulfilled" && !hist.value.error && Object.keys(WC.PIECES).some((k) => !allHistory.some((h) => (h.kind || "bienvenida") === k))) {
+    el.innerHTML = `<p class="loading">Preparando las piezas de ${esc(w.partner1)} y ${esc(w.partner2)}…</p>`;
+    let done = [], err = null;
+    try { done = await autoPrepare(w, allHistory.map((h) => h.kind || "bienvenida")); } catch (e) { err = e; }
+    await renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: keep, kind });
+    if (err) $("#wc-msg").innerHTML = `<p class="msg err">No se pudieron preparar todas las piezas: ${esc(errText(err))}. Podés generarlas con “Generar y guardar”.</p>`;
+    else if (done.length) $("#wc-msg").innerHTML = `<p class="msg ok">Dejé listas: ${esc(done.join(", "))}. Solo falta enviarlas en su momento.</p>`;
+    return;
+  }
   const sd = sendDate(w, P.dayOffset);
   const phoneOk = !!WC.waNumber(w.couple_phone);
   const canShareFiles = !!(navigator.canShare && navigator.share);
@@ -142,20 +186,9 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
   form.onsubmit = (e) => {
     e.preventDefault(); const n = guard(); if (!n) return;
     busy($("#wc-gen"), "Generando…", async () => {
-      const ops = WC.layout(...n, KIND), stamp = new Date().toISOString().replace(/[-:.]/g, "").replace("Z", "") + "-" + Math.random().toString(36).slice(2, 6);
-      const base = `${w.id}/${KIND}/${stamp}-${WC.TEMPLATE_VERSION}`;
-      const png = await WC.pngBlob(ops), pdf = WC.pdfBlob(ops, { title: `${P.label} · ${n[0]} & ${n[1]}` });
-      const up1 = await sb.storage.from("pwe-private").upload(base + ".png", png, { contentType: "image/png", upsert: false });
-      if (up1.error) throw up1.error;
-      const up2 = await sb.storage.from("pwe-private").upload(base + ".pdf", pdf, { contentType: "application/pdf", upsert: false });
-      if (up2.error) throw up2.error;
-      let story = null;
-      if (KIND === "ayer" && PHOTO.img && $("#st-canvas")) {
-        drawStory(); const up3 = await sb.storage.from("pwe-private").upload(base + "-historia.jpg", await WC.storyBlob($("#st-canvas")), { contentType: "image/jpeg", upsert: false });
-        if (up3.error) throw up3.error; story = base + "-historia.jpg";
-      }
-      const { error } = await sb.rpc("pwe_record_card", { wid: w.id, p_kind: KIND, p_name1: n[0], p_name2: n[1], p_version: WC.TEMPLATE_VERSION, p_png: base + ".png", p_pdf: base + ".pdf", p_story: story });
-      if (error) throw error;
+      let sb2 = null;
+      if (KIND === "ayer" && PHOTO.img && $("#st-canvas")) { drawStory(); sb2 = await WC.storyBlob($("#st-canvas")); }
+      await saveCard(w, KIND, n, sb2);
       await renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: n });
       $("#wc-msg").innerHTML = `<p class="msg ok">${esc(P.label)}: generada y guardada en el historial. Ya podés descargarla o enviarla.</p>`;
     });
