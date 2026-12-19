@@ -69,6 +69,7 @@ async function loadAll() {
   state.answers = Object.fromEntries(q.data.map((a) => [a.question_id, a]));
   state.letter = state.wedding.welcome_letter || l.data?.value || "";
   try { state.moments = (await loadSoundtrack(w)).moments; } catch (e) { state.moments = []; }
+  try { const p = await sb.from("pwe_payments").select("amount,paid_on,concept").eq("wedding_id", w).order("paid_on"); state.payments = p.error ? [] : p.data; } catch (e) { state.payments = []; }
   if (state.cover === null) state.cover = (await signedUrl(state.wedding.cover_path)) || "";
 }
 
@@ -177,12 +178,19 @@ function viewHome() {
           ${(() => { const sp = soundtrackProgress(state.moments || []); return sp.total ? `<p class="muted" style="margin:0">${sp.ok} de ${sp.total} momentos aprobados</p><div class="bar"><i style="width:${sp.pct}%"></i></div>` : `<p class="muted">Propongan las canciones para cada momento de su boda.</p>`; })()}
           <a class="btn" href="#banda-sonora">Elegir canciones</a>
         </section>
-        ${w.total_fee != null ? `<section class="card">
+        ${w.total_fee != null ? (() => {
+          const pays = state.payments || [], paid = pays.reduce((a, x) => a + Number(x.amount), 0), total = Number(w.total_fee), due = Math.max(total - paid, 0);
+          const pct = total ? Math.min(100, Math.round(paid / total * 100)) : 0;
+          const d = (x) => new Intl.DateTimeFormat("es-PY", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(x + "T12:00:00Z"));
+          return `<section class="card fees-card">
           <p class="eyebrow">Honorarios</p>
           <h2>${esc(w.package_name || PACKAGES[w.package])}</h2>
-          <dl class="fees-dl"><dt>Total</dt><dd>${money(w.total_fee, w.currency)}</dd><dt>Seña</dt><dd>${money(w.deposit || 0, w.currency)}</dd>
-          <dt class="due">Saldo pendiente</dt><dd class="due">${money(Math.max(w.total_fee - (w.deposit || 0), 0), w.currency)}</dd></dl>
-        </section>` : ""}
+          <dl class="fees-dl"><dt>Total</dt><dd>${money(total, w.currency)}</dd><dt>Ya pagaron</dt><dd>${money(paid, w.currency)}</dd>
+          <dt class="due">${due ? "Saldo pendiente" : "Saldo"}</dt><dd class="due">${due ? money(due, w.currency) : "Pagado en su totalidad ✓"}</dd></dl>
+          <div class="bar" style="margin-top:14px"><i style="width:${pct}%"></i></div>
+          <p class="muted" style="margin:8px 0 0">${pct}% pagado${due && w.balance_due_on ? ` · saldo hasta el ${d(w.balance_due_on)}` : ""}</p>
+          ${pays.length ? `<details class="pay-list"><summary>Ver pagos (${pays.length})</summary><ul>${pays.map((x) => `<li><span>${d(x.paid_on)} · ${esc(x.concept)}</span><b>${money(x.amount, w.currency)}</b></li>`).join("")}</ul></details>` : ""}
+        </section>`; })() : ""}
         <section class="card">
           <p class="eyebrow">Wedding planner</p>
           <h2>${w.planner_name ? esc(w.planner_name) : "¿Tienen wedding planner?"}</h2>

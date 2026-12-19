@@ -337,3 +337,13 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 .wc-pieces .st{align-self:flex-start;margin-top:4px}
 .wc-pieces em{font-style:normal;font-size:.74rem;color:#8a3b1e;font-weight:600}
 @media (max-width:700px){.wc-pieces{grid-template-columns:1fr}}
+.pay-list{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.pay-list summary{cursor:pointer;color:var(--gold);font-size:.88rem}
+.pay-list ul{list-style:none;margin:10px 0 0;padding:0}
+.pay-list li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:.88rem;border-bottom:1px dashed var(--line)}
+.pay-list li:last-child{border-bottom:0}
+.wc-story-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:start}
+.wc-sliders{margin-top:14px}.wc-sliders input[type=range]{width:100%;accent-color:var(--gold)}
+.wc-preview.story canvas{max-width:260px}
+.st-empty{width:220px;aspect-ratio:9/16;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:.85rem;border:1px dashed var(--gold-2);border-radius:6px;background:var(--paper)}
+@media (max-width:900px){.wc-story-grid{grid-template-columns:1fr}}

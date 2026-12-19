@@ -6,7 +6,7 @@ def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
 sh(f'{P} -qc "drop database if exists pwe" && {P} -qc "create database pwe"')
 sh(f"{P} -d pwe -q -f /home/claude/pwe/stub.sql")
 sh(f'{P} -d pwe -qc "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role"')
-for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces"]:
+for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces","010_payments_story"]:
     r = sh(f"{P} -d pwe -q -v ON_ERROR_STOP=1 -f /home/claude/evdc-web/mi-boda/supabase/{f}.sql")
     assert r.returncode == 0, r.stderr
 U = {"ceci": ("00000000-0000-0000-0000-00000000000a", "elviolindececi@gmail.com"),
@@ -107,6 +107,13 @@ with sync_playwright() as p:
         ok(pg.input_value("[name=n1]") == "María de los Ángeles", "Los nombres se mantienen al cambiar de pieza")
         t2 = pg.input_value("#wc-text"); ok(t2.startswith("Buen día, María de los Ángeles y Juan Bautista Fernández 🤍") and "https://g.page/r/Cfdemfq4x3GZEBM/review" in t2, "Mensaje del día siguiente con link de reseñas")
         ok((pg.get_attribute("#wc-wa", "href") or "").startswith("https://wa.me/595981123456?text=Buen%20d%C3%ADa"), "WhatsApp del día siguiente")
+        pg.set_input_files("#st-file", "/home/claude/wc/foto_prueba.jpg"); pg.wait_for_selector("#st-canvas"); pg.wait_for_timeout(300)
+        pg.fill("#st-zoom", "1.4"); pg.fill("#st-y", "30"); pg.wait_for_timeout(200)
+        ok("PD: les preparé una imagen" in pg.input_value("#wc-text"), "Mensaje suma la historia de Instagram")
+        with pg.expect_download() as d: pg.click("#st-dl")
+        shutil.copy(d.value.path(), "/home/claude/wc/historia.jpg"); im2 = Image.open("/home/claude/wc/historia.jpg")
+        ok(im2.size == (1080, 1920) and d.value.suggested_filename.startswith("Historia-"), f"Historia 1080×1920 ({d.value.suggested_filename})")
+        pg.screenshot(path="/home/claude/wc/e2e_story.png", full_page=True)
         with pg.expect_download() as d: pg.click("#wc-pdf")
         ok(d.value.suggested_filename.startswith("Ayer-se-casaron-"), "PDF 'Ayer se casaron'")
         pg.click("#wc-gen"); pg.wait_for_selector("text=Ayer se casaron: generada", timeout=15000)
@@ -120,6 +127,6 @@ with sync_playwright() as p:
     b.close()
 api.terminate(); api.wait(); srv.shutdown()
 files = sorted(os.listdir("/tmp/mockstore")) if os.path.isdir("/tmp/mockstore") else []
-ok(len(files) == 6 and sum(f.startswith(f"pwe-private__{WID}__bienvenida__") for f in files) == 4 and sum(f.startswith(f"pwe-private__{WID}__ayer__") for f in files) == 2, f"PNG y PDF subidos a la carpeta privada de la boda ({len(files)})")
+ok(len(files) == 7 and sum(f.startswith(f"pwe-private__{WID}__bienvenida__") for f in files) == 4 and sum(f.startswith(f"pwe-private__{WID}__ayer__") for f in files) == 3 and any(f.endswith("-historia.jpg") for f in files), f"PNG y PDF subidos a la carpeta privada de la boda ({len(files)})")
 print("errores:", errors)
 print(f"{sum(res)}/{len(res)} pruebas E2E de tarjeta OK")

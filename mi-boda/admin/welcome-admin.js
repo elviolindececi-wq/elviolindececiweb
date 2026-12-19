@@ -1,9 +1,10 @@
 // Panel de Ceci · Tarjeta de bienvenida (dentro de la ficha de cada pareja)
 import { sb, $, $$, esc, errText, fmtDate, signedUrl } from "../pwe-core.js?v=8";
-import * as WC from "../welcome-card.js?v=2";
+import * as WC from "../welcome-card.js?v=3";
 
 const STATE = { pending: ["Pendiente", "vigente"], generated: ["Generada", "done"], sent: ["Envío confirmado", "done"] };
 let KIND = "bienvenida";
+const PHOTO = { wid: null, img: null, name: "", view: { zoom: 1, x: 50, y: 40 } }; // foto local para la historia (no se sube el original)
 // Fecha sugerida de envío (en la zona horaria de la boda).
 function sendDate(w, off) {
   if (off === null || off === undefined) return null;
@@ -13,6 +14,7 @@ function sendDate(w, off) {
 
 export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: keep, kind }) {
   if (kind) KIND = kind;
+  if (PHOTO.wid !== w.id) Object.assign(PHOTO, { wid: w.id, img: null, name: "", view: { zoom: 1, x: 50, y: 40 } });
   const P = WC.PIECES[KIND];
   el.innerHTML = `<p class="loading">Cargando la plantilla…</p>`;
   const [deps, priv, hist] = await Promise.allSettled([
@@ -60,10 +62,22 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
       <div class="wc-preview"><canvas id="wc-canvas" width="1080" height="1528" aria-label="Vista previa de ${esc(P.label)}"></canvas></div>
       <p class="muted">PNG 1080 × 1528 para WhatsApp · PDF A5 vertical con 3 mm de sangrado. ${KIND === "bienvenida" ? "El QR lleva a elviolindececi.com/mi-boda." : KIND === "ayer" ? "El QR lleva a dejar una reseña en Google." : ""}</p>
     </section></div>
+    ${KIND === "ayer" ? `<section class="card wc-story" style="margin-top:20px"><h2>Historia para Instagram</h2>
+      <div class="wc-story-grid"><div>
+        <p class="muted">Subí una foto de los novios y se arma una historia (1080 × 1920) para que la compartan en Instagram etiquetando a @elviolindececi. Se envía junto con la carta. Usá fotos que la pareja te haya pasado o autorizado.</p>
+        <label class="btn ghost sm" style="cursor:pointer">${PHOTO.img ? "Cambiar foto" : "Elegir foto"}<input type="file" id="st-file" accept="image/jpeg,image/png,image/webp,image/heic" hidden></label>
+        ${PHOTO.img ? `<span class="muted" style="margin-left:10px">${esc(PHOTO.name)}</span> <button class="link" type="button" id="st-clear">Quitar</button>
+        <div class="wc-sliders"><label class="f"><span>Zoom</span><input type="range" id="st-zoom" min="1" max="2.5" step="0.01" value="${PHOTO.view.zoom}"></label>
+          <label class="f"><span>Mover a los lados</span><input type="range" id="st-x" min="0" max="100" step="1" value="${PHOTO.view.x}"></label>
+          <label class="f"><span>Mover arriba / abajo</span><input type="range" id="st-y" min="0" max="100" step="1" value="${PHOTO.view.y}"></label></div>
+        <div class="wc-actions"><button class="btn ghost" type="button" id="st-dl">Descargar historia</button>${canShareFiles ? `<button class="btn ghost" type="button" id="st-share">Compartir historia</button>` : ""}</div>` : ""}
+        <div id="st-msg"></div></div>
+        <div class="wc-preview story">${PHOTO.img ? `<canvas id="st-canvas" width="1080" height="1920" aria-label="Vista previa de la historia"></canvas>` : `<div class="st-empty">La vista previa aparece al elegir la foto</div>`}</div>
+      </div></section>` : ""}
     <section class="card" style="margin-top:20px;overflow-x:auto"><h2>Historial · ${esc(P.label)}</h2>
       ${history.length ? `<table class="table"><thead><tr><th>Fecha</th><th>Nombres</th><th>Generada por</th><th>Plantilla</th><th>Archivos</th></tr></thead><tbody>
       ${history.map((h) => `<tr><td>${fmtDate(h.created_at, w.time_zone, true)}</td><td>${esc(h.name1)} &amp; ${esc(h.name2)}</td><td>${esc(h.created_by_email || "—")}</td><td>${esc(h.template_version)}</td>
-        <td>${h.png_path ? `<button class="link" data-file="${esc(h.png_path)}">PNG</button>` : ""} ${h.pdf_path ? ` · <button class="link" data-file="${esc(h.pdf_path)}">PDF</button>` : ""}</td></tr>`).join("")}</tbody></table>`
+        <td>${h.png_path ? `<button class="link" data-file="${esc(h.png_path)}">PNG</button>` : ""} ${h.pdf_path ? ` · <button class="link" data-file="${esc(h.pdf_path)}">PDF</button>` : ""}${h.story_path ? ` · <button class="link" data-file="${esc(h.story_path)}">Historia</button>` : ""}</td></tr>`).join("")}</tbody></table>`
         : `<p class="muted">Todavía no se generó esta pieza para esta pareja.</p>`}
     </section>`;
 
@@ -74,13 +88,17 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
   let timer = 0;
   const refresh = () => {
     const bad = invalid(), [a, b] = names();
-    $("#wc-text").value = WC.welcomeMessage(a || "…", b || "…", KIND);
+    $("#wc-text").value = WC.welcomeMessage(a || "…", b || "…", KIND) + (KIND === "ayer" && PHOTO.img ? "\n\nPD: les preparé una imagen para que compartan en sus historias de Instagram. Si me etiquetan (@elviolindececi), ¡me encantaría verla! 🎻" : "");
     const wa = WC.waLink(w.couple_phone, $("#wc-text").value);
     if (wa && !bad) { $("#wc-wa").href = wa; $("#wc-wa").removeAttribute("aria-disabled"); } else { $("#wc-wa").removeAttribute("href"); $("#wc-wa").setAttribute("aria-disabled", "true"); }
     if (bad) return msg(bad, "err");
     msg("");
     WC.drawCanvas(canvas, WC.layout(a, b, KIND), 1);
+    drawStory();
   };
+  const dateLabel = () => new Intl.DateTimeFormat("es-PY", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: w.time_zone }).format(new Date(w.wedding_at)).replace(/\//g, " · ");
+  function drawStory() { const sc = $("#st-canvas"); if (sc && PHOTO.img) { const [a, b] = names(); WC.drawStory(sc, PHOTO.img, a, b, dateLabel(), PHOTO.view); } }
+  const rerender = () => renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: names() });
   form.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 120); });
   refresh();
 
@@ -106,6 +124,21 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
   $("#wc-wa").onclick = (e) => { if (e.currentTarget.getAttribute("aria-disabled") === "true") { e.preventDefault(); msg(phoneOk ? invalid() : "Falta el WhatsApp de la pareja en “Datos y portada”.", "err"); } };
   if ($("#wc-phone")) $("#wc-phone").onclick = () => onPhoneMissing?.();
 
+  if ($("#st-file")) $("#st-file").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { PHOTO.img = await WC.loadPhoto(f); PHOTO.name = f.name; PHOTO.view = { zoom: 1, x: 50, y: 40 }; rerender(); }
+    catch (err) { $("#st-msg").innerHTML = `<p class="msg err">${esc(errText(err))}</p>`; }
+  };
+  if ($("#st-clear")) $("#st-clear").onclick = () => { PHOTO.img = null; PHOTO.name = ""; rerender(); };
+  for (const k of ["zoom", "x", "y"]) { const r = $("#st-" + k); if (r) r.oninput = () => { PHOTO.view[k] = +r.value; drawStory(); }; }
+  const storyFile = async () => { const n = guard(); if (!n) return null; drawStory(); return new File([await WC.storyBlob($("#st-canvas"))], WC.fileBase(...n, "ayer").replace("Ayer-se-casaron", "Historia") + ".jpg", { type: "image/jpeg" }); };
+  if ($("#st-dl")) $("#st-dl").onclick = (e) => busy(e.currentTarget, "Preparando…", async () => { const f = await storyFile(); if (f) download(f, f.name); });
+  if ($("#st-share")) $("#st-share").onclick = (e) => busy(e.currentTarget, "Abriendo…", async () => {
+    const f = await storyFile(); if (!f) return;
+    if (!navigator.canShare({ files: [f] })) return download(f, f.name);
+    try { await navigator.share({ files: [f] }); } catch (err) { if (err?.name !== "AbortError") throw err; }
+  });
+
   form.onsubmit = (e) => {
     e.preventDefault(); const n = guard(); if (!n) return;
     busy($("#wc-gen"), "Generando…", async () => {
@@ -116,7 +149,12 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
       if (up1.error) throw up1.error;
       const up2 = await sb.storage.from("pwe-private").upload(base + ".pdf", pdf, { contentType: "application/pdf", upsert: false });
       if (up2.error) throw up2.error;
-      const { error } = await sb.rpc("pwe_record_card", { wid: w.id, p_kind: KIND, p_name1: n[0], p_name2: n[1], p_version: WC.TEMPLATE_VERSION, p_png: base + ".png", p_pdf: base + ".pdf" });
+      let story = null;
+      if (KIND === "ayer" && PHOTO.img && $("#st-canvas")) {
+        drawStory(); const up3 = await sb.storage.from("pwe-private").upload(base + "-historia.jpg", await WC.storyBlob($("#st-canvas")), { contentType: "image/jpeg", upsert: false });
+        if (up3.error) throw up3.error; story = base + "-historia.jpg";
+      }
+      const { error } = await sb.rpc("pwe_record_card", { wid: w.id, p_kind: KIND, p_name1: n[0], p_name2: n[1], p_version: WC.TEMPLATE_VERSION, p_png: base + ".png", p_pdf: base + ".pdf", p_story: story });
       if (error) throw error;
       await renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: n });
       $("#wc-msg").innerHTML = `<p class="msg ok">${esc(P.label)}: generada y guardada en el historial. Ya podés descargarla o enviarla.</p>`;

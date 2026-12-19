@@ -6,7 +6,7 @@ def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
 sh(f'{P} -qc "drop database if exists pwe" && {P} -qc "create database pwe"')
 sh(f"{P} -d pwe -q -f /home/claude/pwe/stub.sql")
 sh(f'{P} -d pwe -qc "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role"')
-for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces"]:
+for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces","010_payments_story"]:
     r = sh(f"{P} -d pwe -q -v ON_ERROR_STOP=1 -f /home/claude/evdc-web/mi-boda/supabase/{f}.sql")
     assert r.returncode == 0, r.stderr
 U = {"ceci": ("00000000-0000-0000-0000-00000000000a", "elviolindececi@gmail.com"),
@@ -67,10 +67,13 @@ with sync_playwright() as p:
     a.fill("[name=partner1]", "Sofía"); a.fill("[name=partner2]", "Santiago")
     a.fill("[name=date]", "2027-10-23"); a.fill("[name=time]", "18:30")
     a.select_option("[name=status]", "confirmed"); a.fill("[name=venue]", "Iglesia de la Encarnación"); a.fill("[name=city]", "Asunción")
-    a.check("input[value=ceremonia_religiosa]"); a.check("input[value=primer_baile]"); a.check("input[value=dedicatoria]"); a.fill("[name=package_name]", "Signature · Ceremonia y primer baile"); a.fill("[name=total_fee]", "5.000.000"); a.fill("[name=deposit]", "1.500.000"); out["saldo_form"] = a.inner_text("[data-saldo]")
+    a.check("input[value=ceremonia_religiosa]"); a.check("input[value=primer_baile]"); a.check("input[value=dedicatoria]"); a.fill("[name=package_name]", "Signature · Ceremonia y primer baile"); a.fill("[name=total_fee]", "5.000.000"); out["saldo_form"] = a.inner_text("[data-saldo]")
     a.screenshot(path="s_admin_form.png")
     a.click("#wf button[type=submit]"); a.wait_for_selector("text=tareas del journey")
     a.screenshot(path="s_admin_detail.png")
+    a.click("[data-tab=pagos]"); a.wait_for_selector("#pf"); a.fill("#pf [name=amount]", "1.500.000"); a.click("#pf button[type=submit]"); a.wait_for_selector("text=Pago registrado")
+    out["pagos_admin"] = a.inner_text(".fees-dl")
+    a.screenshot(path="s_admin_pagos.png", full_page=True)
     a.click("[data-tab=acceso]"); a.wait_for_selector("#if")
     a.fill("#if [name=email]", "Sofia@Ejemplo.com"); a.click("#if button[type=submit]"); a.wait_for_selector("text=ya puede entrar"); a.click("#im details summary"); a.wait_for_selector("#lnk")
     link = a.input_value("#lnk"); out["link"] = link

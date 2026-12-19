@@ -1,7 +1,7 @@
 // Panel de administración de Ceci
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
 import { renderSoundtrack } from "../soundtrack.js?v=8";
-import { renderWelcomeTab } from "./welcome-admin.js?v=2";
+import { renderWelcomeTab } from "./welcome-admin.js?v=3";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -55,6 +55,8 @@ async function viewList() {
     sb.from("pwe_questionnaire_status").select("*"),
   ]);
   if (w.error || t.error || s.error) return flash(errText(w.error || t.error || s.error), "err");
+  const pays = await sb.from("pwe_payments").select("wedding_id,amount");
+  const paid = (id) => (pays.data || []).filter((x) => x.wedding_id === id).reduce((a, x) => a + Number(x.amount), 0);
   st.weddings = w.data;
   const f = st.filter;
   const rows = w.data.filter((x) => (!f.status || x.status === f.status) && (!f.package || x.package_name === f.package));
@@ -72,7 +74,7 @@ async function viewList() {
     <div class="card" style="padding:8px 16px;overflow-x:auto">
     ${rows.length ? `<table class="table"><thead><tr><th>Pareja</th><th>Paquete</th><th>Fecha</th><th>Estado</th><th>Avance</th><th>Próximo paso</th></tr></thead><tbody>
       ${rows.map((x) => `<tr class="click" data-id="${x.id}" tabindex="0"><td><b>${esc(x.partner1)} &amp; ${esc(x.partner2)}</b><br><span class="muted">${s.data.find((q) => q.wedding_id === x.id)?.submitted_at ? "Cuestionario enviado" : ""}</span></td>
-        <td>${esc(x.package_name || PACKAGES[x.package])}${x.total_fee != null ? `<br><span class="muted">Saldo ${fmtMoney(Math.max(x.total_fee - (x.deposit || 0), 0), x.currency)}</span>` : ""}</td><td>${fmtShort(x.wedding_at, x.time_zone)}<br><span class="muted">${daysUntil(x.wedding_at, x.time_zone)} días</span></td>
+        <td>${esc(x.package_name || PACKAGES[x.package])}${x.total_fee != null ? `<br><span class="muted">Saldo ${fmtMoney(Math.max(x.total_fee - paid(x.id), 0), x.currency)}</span>` : ""}</td><td>${fmtShort(x.wedding_at, x.time_zone)}<br><span class="muted">${daysUntil(x.wedding_at, x.time_zone)} días</span></td>
         <td><span class="st ${x.status}">${esc(STATUS[x.status])}</span></td><td>${prog(x.id)}</td><td>${esc(nextStep(x.id))}</td></tr>`).join("")}
     </tbody></table>` : `<p class="muted" style="padding:20px 4px">${w.data.length ? "Ninguna boda coincide con el filtro." : "Todavía no hay bodas. Creá la primera con “Nueva pareja”."}</p>`}</div>`;
   $("#new").onclick = () => openWeddingForm();
@@ -101,8 +103,8 @@ function weddingFields(w = {}) {
     <fieldset class="f fees" style="border:0;padding:0;margin:0 0 6px"><legend class="muted" style="margin-bottom:6px">Honorarios (los ve la pareja)</legend>
       <div class="row3"><label class="f"><span>Moneda</span><select name="currency">${["PYG", "USD", "BRL", "ARS", "EUR"].map((c) => `<option ${(w.currency || "PYG") === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
       <label class="f"><span>Total</span><input type="text" inputmode="decimal" name="total_fee" value="${w.total_fee ?? ""}" placeholder="0"></label>
-      <label class="f"><span>Seña pagada</span><input type="text" inputmode="decimal" name="deposit" value="${w.deposit ?? ""}" placeholder="0"></label></div>
-      <p class="muted saldo-line">Saldo pendiente: <b data-saldo>—</b></p></fieldset>
+      <label class="f"><span>Fecha límite del saldo</span><input type="date" name="balance_due_on" value="${w.balance_due_on || ""}"></label></div>
+      <p class="muted saldo-line">${w.id ? `Pagado: <b data-paid>${fmtMoney(w.paid || 0, w.currency || "PYG")}</b> · Saldo pendiente: <b data-saldo>—</b> · <button type="button" class="link" data-go-pagos>Cargar pagos</button>` : `Los pagos (seña, cuotas) se cargan después en la pestaña “Pagos”. Saldo: <b data-saldo>—</b>`}</p></fieldset>
     <fieldset class="f" style="border:0;padding:0;margin:0 0 14px"><legend class="muted" style="margin-bottom:6px">Servicios contratados</legend><div class="checks">
       ${Object.entries(SERVICES).map(([k, v]) => `<label><input type="checkbox" name="services" value="${k}" ${(w.services || []).includes(k) ? "checked" : ""}> ${v}</label>`).join("")}</div></fieldset>
     <fieldset class="f" style="border:0;padding:0;margin:0 0 14px"><legend class="muted" style="margin-bottom:6px">Beneficios habilitados (solo si están en el contrato)</legend><div class="checks">
@@ -122,7 +124,7 @@ function readWedding(form) {
     planner_name: fd.get("planner_name").trim() || null, planner_phone: fd.get("planner_phone").trim() || null, planner_email: fd.get("planner_email").trim().toLowerCase() || null,
     services: fd.getAll("services"), benefits: fd.getAll("benefits"),
     package_name: fd.get("package_name").trim() || null, currency: fd.get("currency"),
-    total_fee: money(fd.get("total_fee")), deposit: money(fd.get("deposit")),
+    total_fee: money(fd.get("total_fee")), balance_due_on: fd.get("balance_due_on") || null,
   };
 }
 // "5.000.000" o "1500,50" → número; vacío → null
@@ -138,12 +140,13 @@ export function fmtMoney(n, cur) {
 }
 function bindFees(form) {
   const upd = () => {
-    const t = money(form.total_fee.value), d = money(form.deposit.value) || 0, cur = form.currency.value;
+    const t = money(form.total_fee.value), d = Number(form.dataset.paid || 0), cur = form.currency.value;
     form.querySelector("[data-saldo]").textContent = t === null || Number.isNaN(t) || Number.isNaN(d) ? "—" : fmtMoney(Math.max(t - d, 0), cur);
   };
-  ["total_fee", "deposit", "currency"].forEach((k) => form[k].addEventListener("input", upd)); upd();
+  ["total_fee", "currency"].forEach((k) => form[k].addEventListener("input", upd)); upd();
+  const go = form.querySelector("[data-go-pagos]"); if (go) go.onclick = () => { st.tab = "pagos"; viewWedding(st.w.id); };
 }
-function feesInvalid(data) { if (data.planner_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.planner_email)) return "Revisá el correo de la wedding planner."; return Number.isNaN(data.total_fee) || Number.isNaN(data.deposit) ? "Revisá los montos: usá solo números." : (data.total_fee !== null && data.deposit !== null && data.deposit > data.total_fee) ? "La seña no puede ser mayor que el total." : ""; }
+function feesInvalid(data) { if (data.planner_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.planner_email)) return "Revisá el correo de la wedding planner."; return Number.isNaN(data.total_fee) ? "Revisá el total: usá solo números." : ""; }
 async function saveNotes(wid, form) {
   const v = form.admin_notes.value.trim() || null;
   return sb.from("pwe_wedding_private").upsert({ wedding_id: wid, admin_notes: v, updated_at: new Date().toISOString() });
@@ -181,7 +184,7 @@ async function viewWedding(id) {
   const { data: w, error } = await sb.from("pwe_weddings").select("*").eq("id", id).maybeSingle();
   if (error || !w) return flash(error ? errText(error) : "No se encontró la boda.", "err");
   st.w = w;
-  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["carta", "Carta de bienvenida"], ["tarjeta", "Tarjetas y cartas"]];
+  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["pagos", "Pagos"], ["carta", "Carta de bienvenida"], ["tarjeta", "Tarjetas y cartas"]];
   $("#main").innerHTML = `<div class="topbar"></div><p><a href="#">← Todas las bodas</a></p>
     <div class="head"><div><p class="eyebrow">${esc(w.package_name || PACKAGES[w.package])} · ${fmtDate(w.wedding_at, w.time_zone)}</p><h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1></div><span class="st ${w.status}">${esc(STATUS[w.status])}</span></div>
     <div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}">${v}</button>`).join("")}</div>
@@ -189,7 +192,47 @@ async function viewWedding(id) {
   $$("[data-tab]").forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; $$("[data-tab]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); renderTab(); }));
   renderTab();
 }
-function renderTab() { ({ datos: tabData, acceso: tabAccess, banda: tabSoundtrack, tareas: tabTasks, historia: tabQuestionnaire, carta: tabLetter, tarjeta: tabCard }[st.tab])(); }
+function renderTab() { ({ datos: tabData, acceso: tabAccess, banda: tabSoundtrack, tareas: tabTasks, historia: tabQuestionnaire, carta: tabLetter, tarjeta: tabCard, pagos: tabPayments }[st.tab])(); }
+async function tabPayments() {
+  const w = st.w, el = $("#tab");
+  const { data: ps, error } = await sb.from("pwe_payments").select("*").eq("wedding_id", w.id).order("paid_on");
+  if (error) return (el.innerHTML = `<p class="msg err">${esc(errText(error))}</p>`);
+  const cur = w.currency || "PYG", paid = ps.reduce((a, x) => a + Number(x.amount), 0), total = w.total_fee == null ? null : Number(w.total_fee);
+  const pct = total ? Math.min(100, Math.round(paid / total * 100)) : 0;
+  el.innerHTML = `<div class="grid g2">
+    <section class="card"><h2>Pagos de la pareja</h2>
+      <p class="muted">La pareja ve esta información en su espacio Novias VIP: lo que ya pagó y el saldo pendiente.</p>
+      <dl class="fees-dl"><dt>Total</dt><dd>${total == null ? "Sin cargar" : fmtMoney(total, cur)}</dd><dt>Pagado</dt><dd>${fmtMoney(paid, cur)}</dd>
+        <dt class="due">Saldo pendiente</dt><dd class="due">${total == null ? "—" : fmtMoney(Math.max(total - paid, 0), cur)}</dd></dl>
+      ${total ? `<div class="bar" style="margin-top:14px"><i style="width:${pct}%"></i></div><p class="muted">${pct}% pagado${w.balance_due_on ? ` · saldo hasta el ${fmtDate(w.balance_due_on + "T12:00:00Z", "UTC")}` : ""}</p>` : `<p class="msg">Cargá el total en “Datos y portada” para calcular el saldo.</p>`}
+      ${ps.length ? `<table class="table" style="margin-top:12px"><thead><tr><th>Fecha</th><th>Concepto</th><th>Medio</th><th style="text-align:right">Monto</th><th></th></tr></thead><tbody>
+        ${ps.map((x) => `<tr><td>${fmtDate(x.paid_on + "T12:00:00Z", "UTC")}</td><td>${esc(x.concept)}</td><td>${esc(x.method || "—")}</td><td style="text-align:right">${fmtMoney(x.amount, cur)}</td>
+          <td><button class="btn sm danger" data-delpay="${x.id}">Borrar</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Todavía no hay pagos cargados.</p>`}
+    </section>
+    <section class="card" style="align-self:start"><h2>Registrar un pago</h2><form id="pf">
+      <div class="row2"><label class="f"><span>Monto (${esc(cur)})</span><input type="text" inputmode="decimal" name="amount" required placeholder="0"></label>
+      <label class="f"><span>Fecha</span><input type="date" name="paid_on" required value="${new Intl.DateTimeFormat("en-CA", { timeZone: w.time_zone }).format(new Date())}"></label></div>
+      <label class="f"><span>Concepto</span><input type="text" name="concept" maxlength="80" list="concepts" value="${ps.length ? "Cuota" : "Seña"}" required></label>
+      <datalist id="concepts"><option value="Seña"><option value="Cuota"><option value="Saldo final"></datalist>
+      <label class="f"><span>Medio de pago (opcional)</span><input type="text" name="method" maxlength="40" list="methods" placeholder="Transferencia"></label>
+      <datalist id="methods"><option value="Transferencia"><option value="Efectivo"><option value="Tarjeta"><option value="Giro"></datalist>
+      <button class="btn" type="submit">Registrar pago</button></form><div id="pm"></div></section></div>`;
+  $("#pf").onsubmit = async (e) => {
+    e.preventDefault(); const fd = new FormData(e.target), amount = money(fd.get("amount"));
+    if (!amount || Number.isNaN(amount)) return ($("#pm").innerHTML = `<p class="msg err">Escribí un monto mayor a cero, solo con números.</p>`);
+    if (total != null && paid + amount > total && !e.submitter.dataset.ok) { e.submitter.dataset.ok = 1; e.submitter.textContent = "Supera el total · registrar igual"; return; }
+    e.submitter.disabled = true;
+    const { error } = await sb.from("pwe_payments").insert({ wedding_id: w.id, amount, paid_on: fd.get("paid_on"), concept: fd.get("concept").trim() || "Pago", method: fd.get("method").trim() || null });
+    if (error) { e.submitter.disabled = false; return ($("#pm").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`); }
+    await tabPayments(); flash("Pago registrado. La pareja ya lo ve en su espacio.");
+  };
+  $$("[data-delpay]").forEach((b) => (b.onclick = async () => {
+    if (!confirmInline(b, "¿Borrar?")) return;
+    const { error } = await sb.from("pwe_payments").delete().eq("id", b.dataset.delpay);
+    if (error) return flash(errText(error), "err");
+    tabPayments();
+  }));
+}
 function tabCard() {
   renderWelcomeTab($("#tab"), { wedding: st.w, user: st.user, onPhoneMissing: () => { st.tab = "datos"; viewWedding(st.w.id).then(() => $("[name=couple_phone]")?.focus()); } });
 }
@@ -202,7 +245,8 @@ async function tabSoundtrack() {
 
 async function tabData() {
   const w = st.w, el = $("#tab");
-  const [cover, priv] = await Promise.all([signedUrl(w.cover_path, 600), sb.from("pwe_wedding_private").select("admin_notes").eq("wedding_id", w.id).maybeSingle()]);
+  const [cover, priv, pays] = await Promise.all([signedUrl(w.cover_path, 600), sb.from("pwe_wedding_private").select("admin_notes").eq("wedding_id", w.id).maybeSingle(), sb.from("pwe_payments").select("amount").eq("wedding_id", w.id)]);
+  w.paid = (pays.data || []).reduce((a, x) => a + Number(x.amount), 0);
   w.admin_notes = priv.data?.admin_notes || "";
   el.innerHTML = `<div class="grid g2">
     <section class="card"><h2>Datos de la boda</h2><form id="ef">${weddingFields(w)}<div id="em"></div><button class="btn" type="submit">Guardar cambios</button></form></section>
@@ -211,7 +255,7 @@ async function tabData() {
       <p class="muted">JPG, PNG o WebP de hasta 8 MB. Es privada: solo la ven la pareja y el equipo.</p>
       <label class="btn ghost sm" style="cursor:pointer">Subir portada<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
       <div id="cm"></div></section></div>`;
-  bindFees($("#ef"));
+  $("#ef").dataset.paid = w.paid; bindFees($("#ef"));
   $("#ef").onsubmit = async (e) => {
     e.preventDefault(); const b = e.submitter; b.disabled = true;
     const data = readWedding(e.target);

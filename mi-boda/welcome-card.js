@@ -1,6 +1,6 @@
 // El Violín de Ceci · Novias VIP · Tarjeta de bienvenida
 // Plantilla determinística: el mismo diseño, medido una sola vez, se dibuja en canvas (PNG) y en PDF.
-export const TEMPLATE_VERSION = "2026-12-v2";
+export const TEMPLATE_VERSION = "2026-12-v3";
 export const PORTAL = "https://elviolindececi.com/mi-boda/";
 export const W = 1080, H = 1528; // PNG para WhatsApp
 const C = { bg: "#F6F0E6", detail: "#EFE6D8", ink: "#2B211A", gold: "#7A5A35", gold2: "#D9BF98", paper: "#FBF8F2" };
@@ -299,4 +299,47 @@ export function waLink(phone, text) { const n = waNumber(phone); return n ? `htt
 export function fileBase(n1, n2, kind = "bienvenida") {
   const s = (v) => cleanName(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return `${PIECES[kind].file}-${s(n1)}-y-${s(n2)}`.slice(0, 90);
+}
+
+// ---------- Historia de Instagram (1080 × 1920) con la foto de los novios
+export const SW = 1080, SH = 1920;
+// view: { zoom: 1–2.5, x: 0–100, y: 0–100 } (punto de la foto que queda centrado)
+export function drawStory(canvas, img, n1, n2, dateLabel, view = { zoom: 1, x: 50, y: 40 }) {
+  canvas.width = SW; canvas.height = SH;
+  const c = canvas.getContext("2d"); c.fontKerning = "none"; c.textBaseline = "alphabetic";
+  c.fillStyle = C.ink; c.fillRect(0, 0, SW, SH);
+  if (img) {
+    const iw = img.width, ih = img.height, s = Math.max(SW / iw, SH / ih) * (view.zoom || 1);
+    const dw = iw * s, dh = ih * s;
+    const dx = Math.min(0, Math.max(SW - dw, SW / 2 - dw * (view.x / 100))), dy = Math.min(0, Math.max(SH - dh, SH / 2 - dh * (view.y / 100)));
+    c.drawImage(img, dx, dy, dw, dh);
+  }
+  const g = c.createLinearGradient(0, SH * 0.48, 0, SH);
+  g.addColorStop(0, "rgba(43,33,26,0)"); g.addColorStop(0.45, "rgba(43,33,26,.62)"); g.addColorStop(1, "rgba(43,33,26,.9)");
+  c.fillStyle = g; c.fillRect(0, SH * 0.48, SW, SH * 0.52);
+  c.strokeStyle = "rgba(246,240,230,.55)"; c.lineWidth = 2; c.strokeRect(44, 44, SW - 88, SH - 88);
+  const text = (t, f, px, color, y, track = 0) => {
+    c.font = font(f, px); c.fillStyle = color; const w = tw(t, f, px, track);
+    drawTracked(c, { t, x: (SW - w) / 2, y, px, track });
+  };
+  n1 = cleanName(n1); n2 = cleanName(n2);
+  const nm = `${n1} & ${n2}`; let px = 64; while (px > 34 && tw(nm, "serifI", px) > SW - 200) px--;
+  text("EL VIOLÍN DE CECI", "sansB", 22, C.gold2, 1230, 0.3);
+  text("Ayer nos casamos.", "serif", 108, C.bg, 1348);
+  text(nm, "serifI", px, C.gold2, 1430);
+  c.fillStyle = C.gold2; c.beginPath(); c.moveTo(SW / 2, 1468); c.lineTo(SW / 2 + 8, 1476); c.lineTo(SW / 2, 1484); c.lineTo(SW / 2 - 8, 1476); c.fill();
+  text("La banda sonora de nuestra historia", "serifI", 40, C.bg, 1544);
+  if (dateLabel) text(dateLabel, "sans", 24, C.bg, 1590, 0.12);
+  text("MÚSICA EN VIVO · @ELVIOLINDECECI", "sansB", 21, C.gold2, 1640, 0.22);
+  return canvas;
+}
+export function storyBlob(canvas) {
+  return new Promise((ok, ko) => canvas.toBlob((b) => (b ? ok(b) : ko(new Error("No se pudo crear la historia."))), "image/jpeg", 0.9));
+}
+// Foto local → imagen lista para dibujar (respeta la orientación de la cámara).
+export async function loadPhoto(file) {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || "")) throw new Error("Usá una foto JPG, PNG o WebP.");
+  if (file.size > 25 * 1024 * 1024) throw new Error("La foto supera 25 MB.");
+  try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch { throw new Error("No se pudo abrir la foto. Probá con un JPG."); }
 }
