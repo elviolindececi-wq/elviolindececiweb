@@ -1,5 +1,5 @@
 // Portal de parejas: Mi boda
-import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=3";
+import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=4";
 
 const app = $("#app");
 const INVITE_KEY = "pwe_invite";
@@ -26,9 +26,11 @@ async function boot() {
         ? "Ceci los invitó a su espacio privado. Ingresá con el mismo correo en el que recibiste la invitación."
         : "El espacio privado de las parejas de El Violín de Ceci: su banda sonora, su journey y todo lo que vamos a crear juntos. El acceso lo habilita Ceci.",
       redirect: location.origin + location.pathname,
+      adminLink: "./admin/",
     });
   }
   state.user = session.user;
+  state.isAdmin = !!(await sb.rpc("pwe_is_admin")).data;
   const tok = safeGet(INVITE_KEY);
   let inviteError = "";
   if (tok) {
@@ -81,6 +83,7 @@ function shell(active, html) {
       <nav aria-label="Secciones">
         ${NAV.map(([k, t]) => `<a href="#${k}" class="${k === active ? "on" : ""}" ${k === active ? 'aria-current="page"' : ""}>${t}</a>`).join("")}
         <a href="../blog/" target="_blank" rel="noopener">Wedding Journal ↗</a>
+        ${state.isAdmin ? `<a href="./admin/" class="admin-link">Panel de Ceci →</a>` : ""}
       </nav>
       <div class="foot"><div>${esc(state.user.email)}</div><button class="link" id="out">Cerrar sesión</button></div>
     </aside>
@@ -311,6 +314,7 @@ function viewQReview() {
 
 // ---------- Estados especiales
 function noAccess(inviteError) {
+  if (state.isAdmin) { location.replace("./admin/"); return; }
   app.innerHTML = `<div class="auth"><div class="auth-art"><p>From the first note to forever.</p></div><div class="auth-box">
     <a class="brand" href="../">El Violín de Ceci</a><p class="eyebrow">Novias VIP</p><h1>Tu acceso todavía no está habilitado</h1>
     ${inviteError ? `<p class="msg err" role="alert">${esc(inviteError)}</p>` : ""}

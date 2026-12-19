@@ -78,7 +78,7 @@ export async function signedUrl(path, secs = 3600) {
 }
 
 // Pantalla de acceso por correo (enlace mágico + código de 6 dígitos).
-export function renderLogin(root, { title, lead, redirect }) {
+export function renderLogin(root, { title, lead, redirect, adminLink }) {
   root.innerHTML = `
   <div class="auth">
     <div class="auth-art" role="img" aria-label="Violín en una ceremonia de boda"><p>From the first note to forever.</p></div>
@@ -103,6 +103,7 @@ export function renderLogin(root, { title, lead, redirect }) {
         <button class="link" type="button" id="again" style="margin-left:12px">Usar otro correo</button>
       </form>
       <div id="auth-msg" role="alert"></div>
+      ${adminLink ? `<p class="team-link"><a href="${adminLink}">Acceso para Ceci y su equipo →</a></p>` : ""}
     </div>
   </div>`;
   const msg = (t, cls = "err") => ($("#auth-msg").innerHTML = t ? `<p class="msg ${cls}">${esc(t)}</p>` : "");

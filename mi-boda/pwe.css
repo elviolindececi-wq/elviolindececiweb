@@ -171,3 +171,6 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 .task-err{margin-top:4px}
 .btn.google{background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:500;padding:12px 22px;gap:10px}
 .btn.google:hover{background:#f8f8f8;opacity:1}
+.side nav a.admin-link{margin-top:14px;border:1px solid rgba(217,191,152,.35);color:var(--gold-light)}
+.team-link{margin-top:auto;padding-top:36px;font-size:.82rem}
+.team-link a{color:var(--muted)}
