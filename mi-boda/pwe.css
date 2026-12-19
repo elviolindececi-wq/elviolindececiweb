@@ -307,3 +307,9 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
   .card{box-shadow:none;border:0;padding:0}
 }
 .row3.planner{grid-template-columns:1fr 1fr 1fr}@media (max-width:640px){.row3.planner{grid-template-columns:1fr}}
+
+.letter-teaser{display:flex;justify-content:space-between;align-items:center;gap:24px;text-decoration:none;color:inherit;margin-bottom:20px;background:linear-gradient(135deg,var(--ivory),#f3e8d6);border-color:var(--gold-light)}
+.letter-teaser h2{font-size:1.6rem;margin:0 0 8px}
+.letter-teaser p.muted{margin:0;max-width:640px;font-family:var(--serif);font-size:1.02rem;font-style:italic}
+.letter-teaser:hover .btn{background:var(--ink);color:var(--ivory)}
+@media (max-width:760px){.letter-teaser{flex-direction:column;align-items:flex-start}}

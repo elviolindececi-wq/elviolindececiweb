@@ -73,7 +73,7 @@ async function loadAll() {
 }
 
 const NAV = [
-  ["inicio", "Inicio"], ["historia", "Nuestra historia"], ["banda-sonora", "Nuestra banda sonora"], ["journey", "Nuestro journey"], ["ficha", "Ficha para la planner"], ["bienvenida", "Carta de bienvenida"],
+  ["bienvenida", "Carta de bienvenida"], ["inicio", "Inicio"], ["historia", "Nuestra historia"], ["banda-sonora", "Nuestra banda sonora"], ["journey", "Nuestro journey"], ["ficha", "Ficha para la planner"],
 ];
 
 function shell(active, html) {
@@ -148,6 +148,12 @@ function viewHome() {
         <div class="pills"><span class="pill">${esc(w.package_name || PACKAGES[w.package] || w.package)}</span><span class="pill">${esc(STATUS[w.status] || w.status)}</span></div>
       </div>
     </section>
+    <a class="card letter-teaser" href="#bienvenida">
+      <div><p class="eyebrow">Carta de bienvenida</p>
+      <h2>Y así comienza nuestra historia.</h2>
+      <p class="muted">${esc((state.letter || "").split(/\n\s*\n/)[0].slice(0, 170))}${(state.letter || "").length > 170 ? "…" : ""}</p></div>
+      <span class="btn ghost">Leer la carta de Ceci</span>
+    </a>
     <div class="grid g2">
       <section class="card">
         <h2>Our Wedding Journey</h2>
@@ -182,11 +188,6 @@ function viewHome() {
           <h2>${w.planner_name ? esc(w.planner_name) : "¿Tienen wedding planner?"}</h2>
           <p class="muted">${w.planner_name ? "Compartile la ficha musical de la boda para coordinar entradas y tiempos." : "Cargá sus datos y compartile la ficha musical de la boda con un toque."}</p>
           <a class="btn ghost" href="#ficha">${w.planner_name ? "Enviar la ficha" : "Cargar wedding planner"}</a>
-        </section>
-        <section class="card">
-          <h2>Carta de bienvenida</h2>
-          <p class="muted">La carta de Ceci para ustedes, para leerla cuando quieran.</p>
-          <a class="btn ghost" href="#bienvenida">Leer la carta</a>
         </section>
         <section class="card">
           <h2>Wedding Journal</h2>
