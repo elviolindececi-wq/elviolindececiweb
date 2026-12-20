@@ -6,7 +6,7 @@ def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
 sh(f'{P} -qc "drop database if exists pwe" && {P} -qc "create database pwe"')
 sh(f"{P} -d pwe -q -f /home/claude/pwe/stub.sql")
 sh(f'{P} -d pwe -qc "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role"')
-for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces","010_payments_story","011_instagram"]:
+for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces","010_payments_story","011_instagram","012_violinist"]:
     r = sh(f"{P} -d pwe -q -v ON_ERROR_STOP=1 -f /home/claude/evdc-web/mi-boda/supabase/{f}.sql")
     assert r.returncode == 0, r.stderr
 U = {"ceci": ("00000000-0000-0000-0000-00000000000a", "elviolindececi@gmail.com"),

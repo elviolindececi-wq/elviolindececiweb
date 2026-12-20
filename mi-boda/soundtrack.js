@@ -6,8 +6,8 @@ import { sb, $, $$, esc, errText, fmtShort, SERVICES } from "./pwe-core.js?v=8";
 export const PROTOCOL_GENERAL = [
   "Caminen lento, a un ritmo pausado: la música acompaña, no apura. Si sienten que van rápido, respiren y bajen la velocidad.",
   "Dense permiso de sentir la emoción y de mirar a su gente. Esos segundos son los que después quedan en las fotos y en el recuerdo.",
-  "Cada entrada tiene su tema. Cuando la persona o el grupo llega a su lugar, Ceci pasa al siguiente con una transición suave.",
-  "Que el celebrante, el juez o la jueza tengan micrófono: así todos escuchan, y Ceci sabe exactamente cuándo entrar con la música.",
+  "Cada entrada tiene su tema. Cuando la persona o el grupo llega a su lugar, {V} pasa al siguiente con una transición suave.",
+  "Que el celebrante, el juez o la jueza tengan micrófono: así todos escuchan, y {V} sabe exactamente cuándo entrar con la música.",
   "Elijan a alguien de confianza (planner, madrina o coordinador del lugar) que dé la señal de cada entrada.",
   "Si pueden, hagan un ensayo corto con los que entran: orden, distancias y dónde se ubica cada uno.",
 ];
@@ -18,13 +18,13 @@ export const PROTOCOL_TIPS = {
   entrada_novio: ["El novio entra a paso tranquilo, en general con su madre o madrina.", "Al llegar al altar, se ubica mirando hacia la entrada: el próximo tema ya es para la novia."],
   entrada_damas: ["Una a una o de a dos, con 4 o 5 metros de distancia entre cada una.", "Ramo a la altura de la cintura y paso lento."],
   entrada_ninos: ["A los niños conviene ensayarles el recorrido y tener a alguien que los espere adelante.", "Si se detienen o se distraen, la música sigue: es parte del encanto."],
-  entrada_novia: ["Caminá lento, sin apuro: es tu momento y todos quieren verte.", "Respirá, mirá a tu pareja y dejate emocionar.", "Cuando llegás al altar y el novio te recibe, Ceci cambia al siguiente tema.", "Acordá antes con quien te acompaña el ritmo del paso y de qué lado vas."],
+  entrada_novia: ["Caminá lento, sin apuro: es tu momento y todos quieren verte.", "Respirá, mirá a tu pareja y dejate emocionar.", "Cuando llegás al altar y el novio te recibe, {V} cambia al siguiente tema.", "Acordá antes con quien te acompaña el ritmo del paso y de qué lado vas."],
   ceremonia_religiosa: ["Coordinamos con el sacerdote o pastor los momentos con música: lecturas, comunión, firmas y salida.", "Que el celebrante tenga micrófono, para que la música entre en el momento justo."],
   ceremonia_civil: ["Que el juez o la jueza tenga micrófono: así todos escuchan y la música entra en el momento justo.", "Los momentos con música suelen ser la entrada, las firmas de los testigos y la salida."],
   salida_novios: ["Apenas los declaran casados, arranca la canción de salida.", "Salgan sonrientes y sin apuro: frénense unos segundos para las fotos."],
   cocktail: ["Música de ambiente para conversar: temas conocidos en versiones instrumentales.", "Si quieren un momento especial durante el cóctel, avísenle a Ceci."],
   cena: ["Volumen bajo y repertorio tranquilo para acompañar la comida y los brindis."],
-  primer_baile: ["Si no quieren bailar la canción completa, Ceci puede tocar una versión de 2 a 3 minutos.", "Avisen si van a hacer una coreografía, para respetar los tiempos."],
+  primer_baile: ["Si no quieren bailar la canción completa, {V} puede tocar una versión de 2 a 3 minutos.", "Avisen si van a hacer una coreografía, para respetar los tiempos."],
   momento_wow: ["Cuéntenle a Ceci la sorpresa con tiempo, para coordinar luces, sonido y el momento exacto."],
 };
 
@@ -50,7 +50,10 @@ export function soundtrackProgress(moments) {
 const safeLink = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
 
 // el: contenedor · ctx: { wedding, isAdmin, userId, members, timeZone }
+// Quién toca: Ceci (Novios VIP) o la violinista del equipo asignada.
+export const playerOf = (w) => (w?.violinist === "equipo" ? (w.violinist_name || "la violinista") : "Ceci");
 export async function renderSoundtrack(el, ctx) {
+  const V = (t) => t.replaceAll("{V}", playerOf(ctx.wedding));
   let data;
   try { data = await loadSoundtrack(ctx.wedding.id); } catch (e) { el.innerHTML = `<p class="msg err">${esc(errText(e))}</p>`; return; }
   const who = (uid, byAdmin) => byAdmin ? "Ceci" : (uid === ctx.userId ? "Vos" : (ctx.members?.find((m) => m.user_id === uid)?.email?.split("@")[0] || "La pareja"));
@@ -88,7 +91,7 @@ export async function renderSoundtrack(el, ctx) {
       <p class="muted" style="margin:0">${ctx.isAdmin
         ? "Podés proponer alternativas, editar cualquier canción, marcar la elegida, dejar observaciones y aprobar cada momento."
         : "Propongan las canciones que sueñan para cada momento, con un link de referencia si lo tienen. Ceci las revisa, sugiere alternativas según la ceremonia y aprueba la versión final."}</p>
-      <details class="protocol"><summary>Sugerencias de Ceci para el protocolo de entrada</summary><ul>${PROTOCOL_GENERAL.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>
+      <details class="protocol"><summary>Sugerencias de Ceci para el protocolo de entrada</summary><ul>${PROTOCOL_GENERAL.map((t) => `<li>${esc(V(t))}</li>`).join("")}</ul></details>
       ${ctx.isAdmin ? `<div class="st-admin"><button class="btn sm ghost" id="gen-moments">Agregar momentos según servicios contratados</button>
         <form id="opt-form" class="inline-form"><input type="text" name="label" maxlength="80" placeholder="Momento opcional (ej.: Cocktail)" required aria-label="Nombre del momento opcional"><button class="btn sm" type="submit">Agregar opcional</button></form></div>` : ""}
     </section>
@@ -102,7 +105,7 @@ export async function renderSoundtrack(el, ctx) {
         ${ctx.isAdmin
           ? `<details class="note-box" ${m.ceci_note ? "open" : ""}><summary>${m.ceci_note ? "Observación para la pareja" : "+ Agregar observación para la pareja"}</summary><form class="note-form"><label class="sr" for="n-${m.id}">Observación de Ceci</label><textarea id="n-${m.id}" name="ceci_note" rows="2" maxlength="2000" style="min-height:60px">${esc(m.ceci_note || "")}</textarea><button class="btn sm ghost" type="submit">Guardar observación</button> <span class="save-state"></span></form></details>`
           : m.ceci_note ? `<div class="ceci-note"><span class="eyebrow">Observación de Ceci</span><p>${esc(m.ceci_note)}</p></div>` : ""}
-        ${PROTOCOL_TIPS[m.key] ? `<details class="tips"><summary>Sugerencias para este momento</summary><ul>${PROTOCOL_TIPS[m.key].map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}
+        ${PROTOCOL_TIPS[m.key] ? `<details class="tips"><summary>Sugerencias para este momento</summary><ul>${PROTOCOL_TIPS[m.key].map((t) => `<li>${esc(V(t))}</li>`).join("")}</ul></details>` : ""}
         ${songs.length ? `<ul class="songs">${songs.map((s) => songHtml(s, m)).join("")}</ul>` : `<p class="muted">${locked ? "" : "Todavía no hay canciones para este momento."}</p>`}
         ${locked ? "" : `<div class="add-wrap"><button class="link" data-add>+ Sumar canción</button></div>`}
         <details class="comments" ${comments.length ? "open" : ""}><summary>Comentarios${comments.length ? ` (${comments.length})` : ""}</summary>
@@ -135,7 +138,7 @@ export async function renderSoundtrack(el, ctx) {
       e.preventDefault();
       const extras = new FormData(e.target).getAll("extra");
       const w = ctx.wedding;
-      const txt = `¡Hola Ceci! Somos ${w.partner1} y ${w.partner2} (Novias VIP). Nos gustaría agrandar nuestro paquete${extras.length ? " para sumar: " + extras.join(", ") : ""}. ¿Qué opciones tenemos?`;
+      const txt = `¡Hola Ceci! Somos ${w.partner1} y ${w.partner2} (${w.violinist === "equipo" ? "boda con " + playerOf(w) : "Novios VIP"}). Nos gustaría agrandar nuestro paquete${extras.length ? " para sumar: " + extras.join(", ") : ""}. ¿Qué opciones tenemos?`;
       try { window.gtag && window.gtag("event", "vip_upsell_whatsapp", { extras: extras.join("|") }); } catch (x) {}
       window.open("https://wa.me/595985689454?text=" + encodeURIComponent(txt), "_blank", "noopener");
     };

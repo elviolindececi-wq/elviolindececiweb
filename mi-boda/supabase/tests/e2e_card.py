@@ -6,7 +6,7 @@ def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
 sh(f'{P} -qc "drop database if exists pwe" && {P} -qc "create database pwe"')
 sh(f"{P} -d pwe -q -f /home/claude/pwe/stub.sql")
 sh(f'{P} -d pwe -qc "alter default privileges in schema public revoke all on tables from anon, authenticated, service_role"')
-for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces","010_payments_story","011_instagram"]:
+for f in ["001_private_wedding_experience","002_grants","003_keepalive","004_google_access","005_soundtrack","006_fees_and_tasks","007_package_planner_moments","008_welcome_cards","009_card_pieces","010_payments_story","011_instagram","012_violinist"]:
     r = sh(f"{P} -d pwe -q -v ON_ERROR_STOP=1 -f /home/claude/evdc-web/mi-boda/supabase/{f}.sql")
     assert r.returncode == 0, r.stderr
 U = {"ceci": ("00000000-0000-0000-0000-00000000000a", "elviolindececi@gmail.com"),
@@ -130,6 +130,13 @@ with sync_playwright() as p:
         pg.click("[data-kind=hoy]"); pg.wait_for_selector("text=Historial · Hoy es el día")
         ok(pg.input_value("#wc-text").startswith("¡Hoy es el día, María de los Ángeles"), "Mensaje 'Hoy es el día'")
         pg.screenshot(path="/home/claude/wc/e2e_hoy.png", full_page=True)
+        # Boda del equipo
+        sh(f"""{P} -d pwe -qc "update pwe_weddings set violinist='equipo', violinist_name='Ana' where id='{WID}'" """)
+        pg.reload(); pg.get_by_role("tab", name="Tarjetas y cartas").click(); pg.wait_for_selector("#wc-canvas", timeout=30000)
+        pg.click("[data-kind=bienvenida]"); pg.wait_for_selector("text=Historial · Bienvenida"); pg.wait_for_timeout(300)
+        t3 = pg.input_value("#wc-text")
+        ok("Les presento a Ana" in t3 and t3.endswith("Ceci y Ana.") and "Boda del equipo · toca Ana" in pg.text_content(".wc-controls"), "Boda del equipo: mensaje y firma de Ceci y Ana")
+        pg.screenshot(path="/home/claude/wc/e2e_team.png", full_page=True)
         row = sh(f"""{P} -d pwe -Atc "select partner1||'|'||partner2 from pwe_weddings where id='{WID}'" """).stdout.strip()
         ok(row == "Sofía|Santiago", "La ficha de la pareja no cambió")
         pg.close()

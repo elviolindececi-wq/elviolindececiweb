@@ -1,6 +1,6 @@
 // Panel de Ceci · Tarjeta de bienvenida (dentro de la ficha de cada pareja)
 import { sb, $, $$, esc, errText, fmtDate, signedUrl } from "../pwe-core.js?v=8";
-import * as WC from "../welcome-card.js?v=7";
+import * as WC from "../welcome-card.js?v=8";
 
 const STATE = { pending: ["Pendiente", "vigente"], generated: ["Generada", "done"], sent: ["Envío confirmado", "done"] };
 let KIND = "bienvenida";
@@ -14,7 +14,7 @@ function sendDate(w, off) {
 
 // Genera, sube y registra una pieza (sin pisar el historial).
 export async function saveCard(w, kind, n, storyBlob = null) {
-  const ops = WC.layout(...n, kind), stamp = new Date().toISOString().replace(/[-:.]/g, "").replace("Z", "") + "-" + Math.random().toString(36).slice(2, 6);
+  const ops = WC.layout(...n, kind, WC.tierOf(w)), stamp = new Date().toISOString().replace(/[-:.]/g, "").replace("Z", "") + "-" + Math.random().toString(36).slice(2, 6);
   const base = `${w.id}/${kind}/${stamp}-${WC.TEMPLATE_VERSION}`;
   const png = await WC.pngBlob(ops), pdf = WC.pdfBlob(ops, { title: `${WC.PIECES[kind].label} · ${n[0]} & ${n[1]}` });
   const up1 = await sb.storage.from("pwe-private").upload(base + ".png", png, { contentType: "image/png", upsert: false });
@@ -78,6 +78,7 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
       return `<button type="button" role="tab" data-kind="${k}" aria-selected="${k === KIND}" class="${k === KIND ? "on" : ""}"><b>${esc(p.label)}</b><small>${d ? esc(d.label) : esc(p.when)}</small><span class="st ${STATE[stt][1]}">${STATE[stt][0]}</span>${d?.today && stt !== "sent" ? `<em>Hoy toca enviarla</em>` : ""}</button>`; }).join("")}</div>
     <div class="grid g2 wc-grid">
     <section class="card wc-controls"><h2>${esc(P.label)}</h2>
+      <p>${WC.tierOf(w).team ? `<span class="st vigente">Boda del equipo · toca ${esc(WC.tierOf(w).player)}</span> <span class="muted">Las piezas van firmadas por Ceci y ${esc(WC.tierOf(w).player)}, sin el sello Novios VIP.</span>` : `<span class="st done">✦ Novios VIP · toca Ceci</span>`}</p>
       <p class="muted">${esc(P.when)}${sd ? ` · <b>${esc(sd.label)}</b>` : ""}. WhatsApp no permite programar envíos desde la web: ese día abrí esta pestaña y tocá “Enviar por WhatsApp”.</p>
       <p class="muted">Los nombres salen de la ficha. Podés cambiarlos solo para esta pieza: los datos de la pareja no se modifican.</p>
       <p>Estado: <span class="st ${STATE[status][1]}" id="wc-status">${STATE[status][0]}</span></p>
@@ -136,16 +137,16 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
   let timer = 0;
   const refresh = () => {
     const bad = invalid(), [a, b] = names();
-    $("#wc-text").value = WC.welcomeMessage(a || "…", b || "…", KIND) + (KIND === "ayer" && PHOTO.img ? "\n\nPD: les preparé una imagen para sus historias de Instagram. Si la suben, agreguen la mención @elviolindececi así la comparto 🎻" : "");
+    $("#wc-text").value = WC.welcomeMessage(a || "…", b || "…", KIND, WC.tierOf(w)) + (KIND === "ayer" && PHOTO.img ? `\n\nPD: ${WC.tierOf(w).team ? "les preparamos" : "les preparé"} una imagen para sus historias de Instagram. Si la suben, agreguen la mención @elviolindececi así la ${WC.tierOf(w).team ? "compartimos" : "comparto"} 🎻` : "");
     const wa = WC.waLink(w.couple_phone, $("#wc-text").value);
     if (wa && !bad) { $("#wc-wa").href = wa; $("#wc-wa").removeAttribute("aria-disabled"); } else { $("#wc-wa").removeAttribute("href"); $("#wc-wa").setAttribute("aria-disabled", "true"); }
     if (bad) return msg(bad, "err");
     msg("");
-    WC.drawCanvas(canvas, WC.layout(a, b, KIND), 1);
+    WC.drawCanvas(canvas, WC.layout(a, b, KIND, WC.tierOf(w)), 1);
     drawStory();
   };
   const dateLabel = () => new Intl.DateTimeFormat("es-PY", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: w.time_zone }).format(new Date(w.wedding_at)).replace(/\//g, " · ");
-  function drawStory() { const sc = $("#st-canvas"); if (sc && PHOTO.img) { const [a, b] = names(); WC.drawStory(sc, PHOTO.img, a, b, dateLabel(), PHOTO.view, { variant: PHOTO.variant, handles: [w.instagram1, w.instagram2], intensity: PHOTO.intensity }); } }
+  function drawStory() { const sc = $("#st-canvas"); if (sc && PHOTO.img) { const [a, b] = names(); WC.drawStory(sc, PHOTO.img, a, b, dateLabel(), PHOTO.view, { variant: PHOTO.variant, handles: [w.instagram1, w.instagram2], intensity: PHOTO.intensity, team: WC.tierOf(w).team }); } }
   const rerender = () => renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, names: names() });
   form.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 120); });
   refresh();
@@ -154,12 +155,12 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
   const guard = () => { const bad = invalid(); if (bad) { msg(bad, "err"); return null; } return names(); };
   const busy = async (btn, label, fn) => { const old = btn.textContent; btn.disabled = true; btn.textContent = label; try { await fn(); } catch (e) { msg(errText(e), "err"); } finally { btn.disabled = false; btn.textContent = old; } };
 
-  $("#wc-png").onclick = (e) => { const n = guard(); if (n) busy(e.currentTarget, "Preparando…", async () => download(await WC.pngBlob(WC.layout(...n, KIND)), WC.fileBase(...n, KIND) + ".png")); };
-  $("#wc-pdf").onclick = (e) => { const n = guard(); if (n) busy(e.currentTarget, "Preparando…", async () => download(WC.pdfBlob(WC.layout(...n, KIND), { title: `${P.label} · ${n[0]} & ${n[1]}` }), WC.fileBase(...n, KIND) + ".pdf")); };
+  $("#wc-png").onclick = (e) => { const n = guard(); if (n) busy(e.currentTarget, "Preparando…", async () => download(await WC.pngBlob(WC.layout(...n, KIND, WC.tierOf(w))), WC.fileBase(...n, KIND) + ".png")); };
+  $("#wc-pdf").onclick = (e) => { const n = guard(); if (n) busy(e.currentTarget, "Preparando…", async () => download(WC.pdfBlob(WC.layout(...n, KIND, WC.tierOf(w)), { title: `${P.label} · ${n[0]} & ${n[1]}` }), WC.fileBase(...n, KIND) + ".pdf")); };
   if ($("#wc-share")) $("#wc-share").onclick = (e) => {
     const n = guard(); if (!n) return;
     busy(e.currentTarget, "Abriendo…", async () => {
-      const file = new File([await WC.pngBlob(WC.layout(...n, KIND))], WC.fileBase(...n, KIND) + ".png", { type: "image/png" });
+      const file = new File([await WC.pngBlob(WC.layout(...n, KIND, WC.tierOf(w)))], WC.fileBase(...n, KIND) + ".png", { type: "image/png" });
       if (!navigator.canShare({ files: [file] })) { download(file, file.name); return msg("Este dispositivo no comparte archivos: la imagen se descargó para que la adjuntes en WhatsApp."); }
       try { await navigator.share({ files: [file], text: $("#wc-text").value }); } catch (err) { if (err?.name !== "AbortError") throw err; }
     });

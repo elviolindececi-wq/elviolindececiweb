@@ -1,6 +1,7 @@
 // Portal de parejas: Mi boda
 import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=8";
-import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS } from "./soundtrack.js?v=8";
+import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS, playerOf } from "./soundtrack.js?v=9";
+const isTeam = (w) => w?.violinist === "equipo";
 
 const app = $("#app");
 const INVITE_KEY = "pwe_invite";
@@ -142,19 +143,22 @@ function viewHome() {
   shell("inicio", `
     <section class="hero" style="${state.cover ? `background-image:url('${esc(state.cover)}')` : ""}">
       <div class="hero-in">
-        <p class="eyebrow" style="color:var(--gold-light)">Mi boda</p>
+        <p class="eyebrow" style="color:var(--gold-light)">${isTeam(w) ? "Mi boda · El Violín de Ceci" : "Novios VIP · Mi boda"}</p>
         <h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1>
         <div class="meta">${fmtDate(w.wedding_at, w.time_zone)}${w.venue ? " · " + esc(w.venue) : ""}${w.city ? ", " + esc(w.city) : ""}</div>
         <div class="count" aria-live="polite">${count}</div>
-        <div class="pills"><span class="pill">${esc(w.package_name || PACKAGES[w.package] || w.package)}</span><span class="pill">${esc(STATUS[w.status] || w.status)}</span></div>
+        <div class="pills">${isTeam(w) ? `<span class="pill">Música en vivo: ${esc(playerOf(w))}</span>` : `<span class="pill">✦ Novios VIP · con Ceci</span>`}<span class="pill">${esc(w.package_name || PACKAGES[w.package] || w.package)}</span><span class="pill">${esc(STATUS[w.status] || w.status)}</span></div>
       </div>
     </section>
     <a class="card letter-teaser" href="#bienvenida">
       <div><p class="eyebrow">Carta de bienvenida</p>
       <h2>Y así comienza nuestra historia.</h2>
       <p class="muted">${esc((state.letter || "").split(/\n\s*\n/)[0].slice(0, 170))}${(state.letter || "").length > 170 ? "…" : ""}</p></div>
-      <span class="btn ghost">Leer la carta de Ceci</span>
+      <span class="btn ghost">${isTeam(w) ? "Leer la carta de bienvenida" : "Leer la carta de Ceci"}</span>
     </a>
+    ${isTeam(w) ? `<section class="card who-plays"><p class="eyebrow">Quién toca en su boda</p>
+      <h2>${esc(playerOf(w))}</h2>
+      <p class="muted" style="margin:0">Es parte del equipo de El Violín de Ceci. Ceci dirige el repertorio, revisa cada momento con ustedes y prepara la música junto a ${esc(playerOf(w))}, con el mismo estándar con el que toca en sus propias bodas.</p></section>` : ""}
     <div class="grid g2">
       <section class="card">
         <h2>Our Wedding Journey</h2>
@@ -256,12 +260,12 @@ async function viewFicha() {
     `Ficha musical · ${w.partner1} & ${w.partner2}`,
     `Fecha: ${when}`,
     w.venue || w.city ? `Lugar: ${[w.venue, w.city].filter(Boolean).join(", ")}` : "",
-    `Música en vivo: El Violín de Ceci (Cecilia Lezcano) · ${w.package_name || ""} · WhatsApp +595 985 689454`,
+    `Música en vivo: ${isTeam(w) ? "El Violín de Ceci · " + playerOf(w) : "El Violín de Ceci (Cecilia Lezcano)"} · ${w.package_name || ""} · WhatsApp +595 985 689454`,
     "",
     "Momentos musicales:",
     ...momentLines.map(({ m, list, chosen }) => `• ${m.label} (${MOMENT_STATUS[m.status]}): ${list.length ? list.join(" / ") + (chosen ? "" : " (propuestas)") : "a definir"}${m.ceci_note ? " — Nota de Ceci: " + m.ceci_note : ""}`),
     "",
-    "Importante para el protocolo: el celebrante o juez necesita micrófono, y cada entrada cambia de tema cuando la persona llega a su lugar. Coordinar las señales de entrada con Ceci.",
+    `Importante para el protocolo: el celebrante o juez necesita micrófono, y cada entrada cambia de tema cuando la persona llega a su lugar. Coordinar las señales de entrada con ${playerOf(w)}.`,
   ].filter((l) => l !== null).join("\n");
   const phone = (w.planner_phone || "").replace(/[^\d]/g, "");
   $("#fi").innerHTML = `
@@ -284,7 +288,7 @@ async function viewFicha() {
       <dl class="ficha-dl">
         <dt>Fecha</dt><dd>${esc(when)}</dd>
         ${w.venue || w.city ? `<dt>Lugar</dt><dd>${esc([w.venue, w.city].filter(Boolean).join(", "))}</dd>` : ""}
-        <dt>Música en vivo</dt><dd>Cecilia Lezcano · ${esc(w.package_name || "")} · +595 985 689454</dd>
+        <dt>Música en vivo</dt><dd>${isTeam(w) ? esc(playerOf(w)) + " (equipo El Violín de Ceci)" : "Cecilia Lezcano"} · ${esc(w.package_name || "")} · +595 985 689454</dd>
         ${w.planner_name ? `<dt>Wedding planner</dt><dd>${esc(w.planner_name)}${w.planner_phone ? " · " + esc(w.planner_phone) : ""}</dd>` : ""}
       </dl>
       <h3>Momentos musicales</h3>
@@ -293,7 +297,7 @@ async function viewFicha() {
           <td>${list.length ? list.map(esc).join("<br>") + (chosen ? "" : `<br><small class="muted">Propuestas, a confirmar</small>`) : `<span class="muted">A definir</span>`}</td><td>${MOMENT_STATUS[m.status]}</td></tr>`).join("")}
       </tbody></table>` : `<p class="muted">Todavía no hay momentos cargados.</p>`}
       <h3>Para el protocolo</h3>
-      <ul class="ficha-tips"><li>El celebrante, juez o jueza necesita micrófono.</li><li>Cada entrada tiene su tema: Ceci cambia al siguiente cuando la persona llega a su lugar.</li><li>Coordinar con Ceci quién da la señal de cada entrada.</li></ul>
+      <ul class="ficha-tips"><li>El celebrante, juez o jueza necesita micrófono.</li><li>Cada entrada tiene su tema: ${esc(playerOf(w))} cambia al siguiente cuando la persona llega a su lugar.</li><li>Coordinar con ${esc(playerOf(w))} quién da la señal de cada entrada.</li></ul>
     </article>`;
   $("#pf").onsubmit = async (e) => {
     e.preventDefault(); const f = e.target; const st2 = $("#pfs");
@@ -318,7 +322,7 @@ function viewWelcome() {
       <h1>Y así comienza nuestra historia.</h1>
       <p><b>${esc(w.partner1)} y ${esc(w.partner2)}:</b></p>
       ${paras(state.letter)}
-      <p class="sign">Con cariño, Ceci.</p>
+      <p class="sign">${isTeam(w) ? `Con cariño, Ceci y ${esc(playerOf(w))}.` : "Con cariño, Ceci."}</p>
       <div class="actions"><button class="btn" id="go">Comenzar nuestro journey</button></div>
     </article>`);
   $("#go").onclick = async () => {
@@ -426,7 +430,7 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
           <a class="btn" href="${BOOK_URL}" data-track="vip_cta_reservar">Quiero ser Novia VIP</a>
           <a class="btn ghost" href="${WA_URL}" target="_blank" rel="noopener" data-track="vip_cta_whatsapp">Consultar por WhatsApp</a>
         </div>
-        <p class="vip-scarcity">Ceci toca en una sola boda por día: cuando una fecha se reserva, deja de estar disponible.</p>
+        <p class="vip-scarcity">Ceci toca en una sola boda por día y Novios VIP es exclusivo de las bodas con ella: cuando su fecha se reserva, deja de estar disponible.</p>
         <div class="vip-login">
           ${notEnabledEmail
             ? `<button class="btn ghost sm" id="vip-out">Ingresar con otra cuenta</button>`

@@ -353,3 +353,4 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 .seg small{color:var(--muted);font-size:.76rem}
 .check-line{display:flex;gap:8px;align-items:center;flex-direction:row}
 .check-line input{width:auto}
+.who-plays h2{margin:.2em 0 .3em}
