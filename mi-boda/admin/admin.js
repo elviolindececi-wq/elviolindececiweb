@@ -1,7 +1,7 @@
 // Panel de administración de Ceci
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
-import { renderSoundtrack } from "../soundtrack.js?v=9";
-import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=9";
+import { renderSoundtrack } from "../soundtrack.js?v=10";
+import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=10";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -74,7 +74,7 @@ async function viewList() {
     <div class="card" style="padding:8px 16px;overflow-x:auto">
     ${rows.length ? `<table class="table"><thead><tr><th>Pareja</th><th>Paquete</th><th>Fecha</th><th>Estado</th><th>Avance</th><th>Próximo paso</th></tr></thead><tbody>
       ${rows.map((x) => `<tr class="click" data-id="${x.id}" tabindex="0"><td><b>${esc(x.partner1)} &amp; ${esc(x.partner2)}</b><br><span class="muted">${s.data.find((q) => q.wedding_id === x.id)?.submitted_at ? "Cuestionario enviado" : ""}</span></td>
-        <td>${x.violinist === "equipo" ? `<span class="chip">Equipo · ${esc(x.violinist_name || "a asignar")}</span>` : `<span class="chip ok">✦ VIP · Ceci</span>`}<br>${esc(x.package_name || PACKAGES[x.package])}${x.total_fee != null ? `<br><span class="muted">Saldo ${fmtMoney(Math.max(x.total_fee - paid(x.id), 0), x.currency)}</span>` : ""}</td><td>${fmtShort(x.wedding_at, x.time_zone)}<br><span class="muted">${daysUntil(x.wedding_at, x.time_zone)} días</span></td>
+        <td>${x.violinist === "equipo" ? `<span class="chip">Orpheo · ${esc(x.violinist_name || "a asignar")}</span>` : `<span class="chip ok">✦ VIP · Ceci</span>`}<br>${esc(x.package_name || PACKAGES[x.package])}${x.total_fee != null ? `<br><span class="muted">Saldo ${fmtMoney(Math.max(x.total_fee - paid(x.id), 0), x.currency)}</span>` : ""}</td><td>${fmtShort(x.wedding_at, x.time_zone)}<br><span class="muted">${daysUntil(x.wedding_at, x.time_zone)} días</span></td>
         <td><span class="st ${x.status}">${esc(STATUS[x.status])}</span></td><td>${prog(x.id)}</td><td>${esc(nextStep(x.id))}</td></tr>`).join("")}
     </tbody></table>` : `<p class="muted" style="padding:20px 4px">${w.data.length ? "Ninguna boda coincide con el filtro." : "Todavía no hay bodas. Creá la primera con “Nueva pareja”."}</p>`}</div>`;
   $("#new").onclick = () => openWeddingForm();
@@ -103,9 +103,9 @@ function weddingFields(w = {}) {
     <label class="f check-line"><input type="checkbox" name="social_ok" ${w.social_ok ? "checked" : ""}> La pareja autoriza que Ceci comparta fotos de su boda en redes</label>
     <div class="row2"><label class="f"><span>¿Quién toca?</span><select name="violinist">
       <option value="ceci" ${w.violinist !== "equipo" ? "selected" : ""}>Ceci · experiencia Novios VIP</option>
-      <option value="equipo" ${w.violinist === "equipo" ? "selected" : ""}>Violinista del equipo</option></select></label>
-    <label class="f"><span>Nombre de la violinista del equipo</span><input type="text" name="violinist_name" maxlength="60" placeholder="Ej.: Ana" value="${esc(w.violinist_name)}"></label></div>
-    <p class="muted" style="margin:-4px 0 14px">Novios VIP es exclusivo de las bodas con Ceci. Si toca otra violinista, la pareja tiene el mismo espacio para armar su repertorio, pero las piezas van firmadas por Ceci y la violinista, sin el sello VIP.</p>
+      <option value="equipo" ${w.violinist === "equipo" ? "selected" : ""}>Violinista de Orpheo</option></select></label>
+    <label class="f"><span>Nombre de la violinista de Orpheo</span><input type="text" name="violinist_name" maxlength="60" placeholder="Ej.: Ana" value="${esc(w.violinist_name)}"></label></div>
+    <p class="muted" style="margin:-4px 0 14px">Novios VIP es exclusivo de las bodas con Ceci. Si toca una violinista de Orpheo, la pareja tiene el mismo espacio para armar su repertorio, y las piezas y mensajes van firmados por ella como Orpheo (una marca de El Violín de Ceci), sin el sello VIP.</p>
     <label class="f"><span>Paquete (lo ve la pareja)</span><input type="text" name="package_name" required maxlength="80" list="pkg-list" placeholder="Ej.: Signature · Ceremonia y cóctel" value="${esc(w.package_name)}">
       <datalist id="pkg-list">${[...new Set(st.weddings.map((x) => x.package_name).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join("")}</datalist></label>
     <fieldset class="f fees" style="border:0;padding:0;margin:0 0 6px"><legend class="muted" style="margin-bottom:6px">Honorarios (los ve la pareja)</legend>

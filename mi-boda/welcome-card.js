@@ -1,6 +1,6 @@
 // El Violín de Ceci · Novias VIP · Tarjeta de bienvenida
 // Plantilla determinística: el mismo diseño, medido una sola vez, se dibuja en canvas (PNG) y en PDF.
-export const TEMPLATE_VERSION = "2026-12-v8";
+export const TEMPLATE_VERSION = "2026-12-v9";
 export const PORTAL = "https://elviolindececi.com/mi-boda/";
 export const W = 1080, H = 1528; // PNG para WhatsApp
 const C = { bg: "#F6F0E6", detail: "#EFE6D8", ink: "#2B211A", gold: "#7A5A35", gold2: "#D9BF98", paper: "#FBF8F2" };
@@ -92,8 +92,8 @@ function namesLine(ops, n1, n2, y, { f = "serifI", max = 820, big = 66, min = 40
 // 1 · Bienvenida: se envía al confirmar la reserva.
 // Nivel de la boda: Novios VIP (toca Ceci) o equipo (toca otra violinista).
 let CUR = { team: false, player: "Ceci" };
-const EYEBROW = () => (CUR.team ? "EL VIOLÍN DE CECI" : "NOVIOS VIP · EL VIOLÍN DE CECI");
-const SIGN = () => (CUR.team ? `Ceci y ${CUR.player}.` : "Ceci.");
+const EYEBROW = () => (CUR.team ? "ORPHEO · MÚSICA EN VIVO" : "NOVIOS VIP · EL VIOLÍN DE CECI");
+const SIGN = () => (CUR.team ? `${CUR.player} · Orpheo` : "Ceci.");
 const T = (vip, team) => (CUR.team ? team : vip);
 function layoutBienvenida(n1, n2) {
   const ops = []; frame(ops);
@@ -102,7 +102,7 @@ function layoutBienvenida(n1, n2) {
   center(ops, T("nuestra historia.", "su banda sonora."), "serif", 80, C.ink, 318);
   let y = namesLine(ops, n1, n2, 412);
   ops.push({ k: "diamond", x: W / 2, y: y + 30, r: 8, fill: C.gold2 });
-  y = para(ops, T("Hay fechas que, incluso antes de llegar, ya tienen su propia magia. La de ustedes es una de ellas. Gracias por elegirme para acompañar musicalmente uno de los días más importantes de sus vidas…", `Hay fechas que, incluso antes de llegar, ya tienen su propia magia. La de ustedes es una de ellas. ${CUR.player}, del equipo de El Violín de Ceci, va a tocar en su boda, y juntas vamos a diseñar cada momento…`), "serifI", 36, C.ink, y + 92, { max: 780, lh: 42 });
+  y = para(ops, T("Hay fechas que, incluso antes de llegar, ya tienen su propia magia. La de ustedes es una de ellas. Gracias por elegirme para acompañar musicalmente uno de los días más importantes de sus vidas…", `Hay fechas que, incluso antes de llegar, ya tienen su propia magia. La de ustedes es una de ellas. Gracias por elegir a Orpheo: soy ${CUR.player} y voy a tocar en su boda. Juntos vamos a diseñar cada momento…`), "serifI", 36, C.ink, y + 92, { max: 780, lh: 42 });
   center(ops, T("La carta completa los espera en su espacio Novios VIP.", "La carta completa los espera en su espacio privado."), "sans", 20, C.gold, y + 16);
   // Parte inferior anclada al pie; el QR toma el espacio que queda (máx. 300).
   const bh = 214, by = H - 120 - 118 - bh;
@@ -115,8 +115,9 @@ function layoutBienvenida(n1, n2) {
   step("2", "Toquen “Ingresar con Google” con el Gmail", by + 100);
   center(ops, T("que le dieron a Ceci.", "que nos dieron."), "sans", 21, C.ink, by + 130);
   step("3", "Lean su carta y cuéntennos su historia.", by + 178);
-  { const sg = "Con cariño, " + SIGN().replace(/\.$/, ""); let sp = 50; while (sp > 30 && tw(sg, "serifI", sp) > 860) sp--; center(ops, sg, "serifI", sp, C.ink, H - 160); }
-  runs(ops, [{ t: "WhatsApp +595 985 689454", f: "sans", px: 18, color: C.gold, link: CECI_WA }, { t: " · ", f: "sans", px: 18, color: C.gold }, { t: "elviolindececi.com", f: "sans", px: 18, color: C.gold, link: SITE }], W / 2, H - 104);
+  { const sg = CUR.team ? `Con cariño, ${CUR.player}` : "Con cariño, " + SIGN().replace(/\.$/, ""); let sp = 50; while (sp > 30 && tw(sg, "serifI", sp) > 860) sp--; center(ops, sg, "serifI", sp, C.ink, H - 160); }
+  if (CUR.team) runs(ops, [{ t: "Orpheo · una marca de El Violín de Ceci · ", f: "sans", px: 17, color: C.gold }, { t: "WhatsApp +595 985 689454", f: "sans", px: 17, color: C.gold, link: CECI_WA }], W / 2, H - 104);
+  else runs(ops, [{ t: "WhatsApp +595 985 689454", f: "sans", px: 18, color: C.gold, link: CECI_WA }, { t: " · ", f: "sans", px: 18, color: C.gold }, { t: "elviolindececi.com", f: "sans", px: 18, color: C.gold, link: SITE }], W / 2, H - 104);
   return ops;
 }
 
@@ -132,12 +133,12 @@ function layoutHoy() {
     "Después de tantos meses de ilusiones, decisiones y canciones por elegir, por fin llegó ese día que tantas veces imaginaron.",
     "Hoy no necesitan que todo sea perfecto. Solo necesitan mirarse, respirar y permitirse sentir cada instante. Abracen a su gente, disfruten de las pequeñas cosas y no se olviden de buscarse entre tantas miradas.",
     "Cuando suene esa primera nota y se encuentren en el altar, recuerden que todo lo que los trajo hasta acá valió la pena.",
-    T("Gracias por confiarme", "Gracias por confiarnos") + " la banda sonora de su historia. Es un privilegio acompañarlos en este capítulo que hoy deja de ser un sueño para convertirse en un recuerdo.",
+    "Gracias por confiarme la banda sonora de su historia. Es un privilegio acompañarlos en este capítulo que hoy deja de ser un sueño para convertirse en un recuerdo.",
   ]) y = para(ops, p, "serif", 37, C.ink, y, { max: 820, lh: 46 }) + 22;
   center(ops, "Hoy es su día. Vivan cada segundo con el corazón.", "serifI", 39, C.gold, y + 18);
-  center(ops, T("Con todo mi cariño,", "Con todo nuestro cariño,"), "serifI", 33, C.ink, y + 128);
+  center(ops, "Con todo mi cariño,", "serifI", 33, C.ink, y + 128);
   { let sp = 72; while (sp > 40 && tw(SIGN(), "serifI", sp) > 860) sp--; center(ops, SIGN(), "serifI", sp, C.gold, y + 210); }
-  center(ops, "elviolindececi.com", "sans", 19, C.gold, Math.min(y + 282, H - 96), { link: SITE });
+  center(ops, T("elviolindececi.com", "Orpheo · una marca de El Violín de Ceci"), "sans", 19, C.gold, Math.min(y + 282, H - 96), { link: SITE });
   return ops;
 }
 
@@ -145,13 +146,13 @@ function layoutHoy() {
 const AYER_TXT = () => [
   ["Después de tantos meses imaginando cómo sería su boda, hoy despiertan con la certeza de que aquello que tanto esperaban ya es parte de su historia."],
   ["Ayer, todas esas conversaciones, decisiones, canciones y pequeños sueños encontraron su lugar. Estuvieron rodeados de su gente favorita, de abrazos sinceros y de emociones que, seguramente, todavía están intentando dimensionar."],
-  [T("Y qué privilegio el mío haber estado ahí.", "Y qué privilegio el nuestro haber estado ahí."), "i"],
-  [T("Gracias por confiarme", "Gracias por confiarnos") + " la banda sonora de un día que nunca se va a repetir. " + T("Por permitirme", "Por permitirnos") + " acompañar sus miradas, sus nervios, sus sonrisas y esos instantes en los que las palabras no eran suficientes."],
+  ["Y qué privilegio el mío haber estado ahí.", "i"],
+  ["Gracias por confiarme la banda sonora de un día que nunca se va a repetir. Por permitirme acompañar sus miradas, sus nervios, sus sonrisas y esos instantes en los que las palabras no eran suficientes."],
   ["Hoy, permítanse revivirlo todo. Miren los videos, escuchen sus canciones, cuéntense cómo vivieron cada momento y descubran aquellos detalles que quizás pasaron desapercibidos en medio de tanta emoción."],
   ["Deseo que, dentro de muchos años, cuando vuelvan a escuchar alguna de las melodías de ayer, se miren con la misma complicidad y recuerden por qué se eligieron."],
   ["Que nunca les falten motivos para celebrar, canciones para bailar juntos y ganas de seguir descubriendo la vida de a dos."],
   ["Y que, por más hermosa que haya sido su boda, lo mejor de su historia todavía esté por escribirse."],
-  [T("Gracias por hacerme parte de un pedacito de sus vidas.", "Gracias por hacernos parte de un pedacito de sus vidas.")],
+  ["Gracias por hacerme parte de un pedacito de sus vidas."],
 ];
 function layoutAyer(n1, n2) {
   // Ajusta el tamaño del texto para que todo entre en la página.
@@ -162,7 +163,7 @@ function layoutAyer(n1, n2) {
     center(ops, "Hoy comienza el primer día de todos sus para siempre.", "serifI", 35, C.gold, 284);
     let y = namesLine(ops, n1, n2, 336, { f: "serifI", big: 34, min: 24, max: 800, color: C.ink }) + 52;
     for (const [t, st] of AYER_TXT()) y = para(ops, t, st ? "serifI" : "serif", px, st ? C.gold : C.ink, y, { max: 880, lh: px * 1.3, align: "left", x: 100 }) + px * 0.45;
-    runs(ops, [{ t: T("Con todo mi cariño,", "Con todo nuestro cariño,"), f: "serifI", px: 30, color: C.ink }], 100, y + 14, "left");
+    runs(ops, [{ t: "Con todo mi cariño,", f: "serifI", px: 30, color: C.ink }], 100, y + 14, "left");
     runs(ops, [{ t: SIGN(), f: "serifI", px: 58, color: C.gold }], 100, y + 76, "left");
     const by = y + 112, bh = 226;
     if (by + bh > H - 92 && px > 22) continue;
@@ -172,7 +173,7 @@ function layoutAyer(n1, n2) {
     ops.push({ k: "qr", x: qx, y: qy, size: q, data: REVIEW, color: C.ink, link: REVIEW });
     const tx = qx + q + 40;
     runs(ops, [{ t: "Una última nota", f: "serifI", px: 38, color: C.ink }], tx, by + 62, "left");
-    let iy = para(ops, T("Cada boda deja una huella en mí.", "Cada boda nos deja una huella.") + " Si quieren compartir cómo vivieron la experiencia de El Violín de Ceci, sus palabras significarían muchísimo y podrían inspirar a otras parejas.", "sans", 17, C.ink, by + 96, { max: W - 100 - 30 - tx, lh: 25, align: "left", x: tx });
+    let iy = para(ops, "Cada boda deja una huella en mí. Si quieren compartir cómo vivieron la experiencia de " + T("El Violín de Ceci", "Orpheo") + ", sus palabras significarían muchísimo y podrían inspirar a otras parejas.", "sans", 17, C.ink, by + 96, { max: W - 100 - 30 - tx, lh: 25, align: "left", x: tx });
     runs(ops, [{ t: "Dejar una reseña en Google", f: "sansB", px: 18, color: C.gold, link: REVIEW }], tx, iy + 12, "left");
     runs(ops, [{ t: "Escaneen el QR o toquen el enlace.", f: "sans", px: 15, color: C.gold }], tx, iy + 38, "left");
     return ops;
@@ -260,15 +261,15 @@ export function pdfBlob(ops, meta = {}) {
 // ---------- Mensaje y WhatsApp
 export function welcomeMessage(n1, n2, kind = "bienvenida", tier = null) {
   const a = cleanName(n1), b = cleanName(n2), team = !!tier?.team, V = tier?.player || "Ceci";
-  const firma = team ? `Ceci y ${V}` : "Ceci";
+  const firma = team ? `${V} · Orpheo` : "Ceci";
   if (kind === "hoy") return team ? `¡Hoy es el día, ${a} y ${b}! 🤍
 
-Después de tantos meses de ilusiones, decisiones y canciones por elegir, por fin llegó. Les dejamos unas palabras para que lean antes de empezar.
+Después de tantos meses de ilusiones, decisiones y canciones por elegir, por fin llegó. Les dejo unas palabras para que lean antes de empezar.
 
-Respiren, mírense y disfruten cada instante. ${V} ya está lista para acompañarlos 🎻
+Respiren, mírense y disfruten cada instante. Nos vemos en el altar 🎻
 
-Con todo nuestro cariño,
-${firma}.` : `¡Hoy es el día, ${a} y ${b}! 🤍
+Con todo mi cariño,
+${firma}` : `¡Hoy es el día, ${a} y ${b}! 🤍
 
 Después de tantos meses de ilusiones, decisiones y canciones por elegir, por fin llegó. Les dejo unas palabras para que lean antes de empezar.
 
@@ -278,30 +279,29 @@ Con todo mi cariño,
 Ceci.`;
   if (kind === "ayer") return `Buen día, ${a} y ${b} 🤍
 
-Ayer se casaron y ${team ? "todavía nos emociona" : "todavía me emociona"} haber sido parte. ${team ? "Les escribimos" : "Les escribí"} unas palabras para este primer día de todos sus para siempre.
+Ayer se casaron y todavía me emociona haber sido parte. Les escribí unas palabras para este primer día de todos sus para siempre.
 
 Si quieren contar cómo vivieron la experiencia, sus palabras significarían muchísimo y podrían inspirar a otras parejas:
 
 ${REVIEW}
 
-${team ? "Gracias por confiarnos" : "Gracias por confiarme"} la banda sonora de su historia.
+Gracias por confiarme la banda sonora de su historia.
 
-Con todo ${team ? "nuestro" : "mi"} cariño,
-${firma}.`;
+Con todo mi cariño,
+${firma}${team ? "" : "."}`;
   return team ? `Hola, ${a} y ${b} 🤍
 
-¡Qué alegría que sean parte de El Violín de Ceci!
+¡Qué alegría que hayan elegido a Orpheo para la música de su boda! Soy ${V} y voy a tocar en su gran día.
 
-Les presento a ${V}, violinista de nuestro equipo: ella va a tocar en su boda, y juntas vamos a diseñar cada momento de su banda sonora.
-
-Preparamos un espacio privado para ustedes, donde vamos a elegir las canciones, el protocolo de cada entrada y todo lo que nos acompañará camino al gran día:
+Preparamos un espacio privado para ustedes, donde vamos a elegir juntos las canciones, el protocolo de cada entrada y todo lo que nos acompañará camino al gran día:
 
 ${PORTAL}
 
 Ingresen con el Gmail que nos compartieron: los espera una carta de bienvenida.
 
 Con cariño,
-${firma}.` : `Hola, ${a} y ${b} 🤍
+${firma}
+Orpheo, una marca de El Violín de Ceci` : `Hola, ${a} y ${b} 🤍
 
 ¡Qué ilusión comenzar esta historia juntos!
 
@@ -395,7 +395,7 @@ export function drawStory(canvas, img, n1, n2, dateLabel, view = { zoom: 1, x: 5
   const fit = (t, f, px, max, min) => { while (px > min && tw(t, f, px) > max) px--; return px; };
   const date = (dateLabel || "").replace(/\s·\s/g, ".");
   const team = !!opts.team;
-  const eb = (ceci ? (team ? "BODA EL VIOLÍN DE CECI" : "BODA NOVIOS VIP") : "RECIÉN CASADOS") + (date ? " · " + date : "");
+  const eb = (ceci ? (team ? "BODA ORPHEO" : "BODA NOVIOS VIP") : "RECIÉN CASADOS") + (date ? " · " + date : "");
   text(eb, "sansB", fit(eb, "sansB", 30, 860, 20), CREAM, 792, 0.06);
   const t1 = ceci ? "Ayer sonó" : "La bridal era", t2 = ceci ? "su para siempre." : "terminó.";
   text(t1, "serifB", 116, CREAM, 916); text(t2, "serifI", fit(t2, "serifI", 124, 900, 80), C.gold2, 1040);
@@ -406,7 +406,7 @@ export function drawStory(canvas, img, n1, n2, dateLabel, view = { zoom: 1, x: 5
     const h = (opts.handles || []).map((x) => String(x || "").trim().replace(/^@+/, "")).filter(Boolean).map((x) => "@" + x).join(" · ");
     if (h) text(h, "sansB", fit(h, "sansB", 27, 860, 18), CREAM, 1512, 0.02);
   } else text("y qué banda sonora tuvo.", "serifI", 30, CREAM, 1512);
-  const foot = ceci || team ? "MÚSICA EN VIVO · @ELVIOLINDECECI" : "FUIMOS NOVIOS VIP · EL VIOLÍN DE CECI";
+  const foot = team ? (ceci ? "MÚSICA EN VIVO · ORPHEO by @ELVIOLINDECECI" : "MÚSICA EN VIVO · ORPHEO") : ceci ? "MÚSICA EN VIVO · @ELVIOLINDECECI" : "FUIMOS NOVIOS VIP · EL VIOLÍN DE CECI";
   text(foot, "sansB", fit(foot, "sansB", 29, 860, 20), CREAM, 1652, 0.06);
   return canvas;
 }

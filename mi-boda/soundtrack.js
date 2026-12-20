@@ -138,7 +138,7 @@ export async function renderSoundtrack(el, ctx) {
       e.preventDefault();
       const extras = new FormData(e.target).getAll("extra");
       const w = ctx.wedding;
-      const txt = `¡Hola Ceci! Somos ${w.partner1} y ${w.partner2} (${w.violinist === "equipo" ? "boda con " + playerOf(w) : "Novios VIP"}). Nos gustaría agrandar nuestro paquete${extras.length ? " para sumar: " + extras.join(", ") : ""}. ¿Qué opciones tenemos?`;
+      const txt = `¡Hola Ceci! Somos ${w.partner1} y ${w.partner2} (${w.violinist === "equipo" ? "boda Orpheo con " + playerOf(w) : "Novios VIP"}). Nos gustaría agrandar nuestro paquete${extras.length ? " para sumar: " + extras.join(", ") : ""}. ¿Qué opciones tenemos?`;
       try { window.gtag && window.gtag("event", "vip_upsell_whatsapp", { extras: extras.join("|") }); } catch (x) {}
       window.open("https://wa.me/595985689454?text=" + encodeURIComponent(txt), "_blank", "noopener");
     };

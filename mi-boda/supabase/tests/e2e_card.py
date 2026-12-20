@@ -135,7 +135,7 @@ with sync_playwright() as p:
         pg.reload(); pg.get_by_role("tab", name="Tarjetas y cartas").click(); pg.wait_for_selector("#wc-canvas", timeout=30000)
         pg.click("[data-kind=bienvenida]"); pg.wait_for_selector("text=Historial · Bienvenida"); pg.wait_for_timeout(300)
         t3 = pg.input_value("#wc-text")
-        ok("Les presento a Ana" in t3 and t3.endswith("Ceci y Ana.") and "Boda del equipo · toca Ana" in pg.text_content(".wc-controls"), "Boda del equipo: mensaje y firma de Ceci y Ana")
+        ok("Soy Ana y voy a tocar" in t3 and t3.endswith("Ana · Orpheo\nOrpheo, una marca de El Violín de Ceci") and "Orpheo · toca Ana" in pg.text_content(".wc-controls"), "Boda Orpheo: mensaje y firma de Ana · Orpheo")
         pg.screenshot(path="/home/claude/wc/e2e_team.png", full_page=True)
         row = sh(f"""{P} -d pwe -Atc "select partner1||'|'||partner2 from pwe_weddings where id='{WID}'" """).stdout.strip()
         ok(row == "Sofía|Santiago", "La ficha de la pareja no cambió")
