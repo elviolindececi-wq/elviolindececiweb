@@ -1,6 +1,6 @@
 // Panel de Ceci · Tarjeta de bienvenida (dentro de la ficha de cada pareja)
 import { sb, $, $$, esc, errText, fmtDate, signedUrl } from "../pwe-core.js?v=8";
-import * as WC from "../welcome-card.js?v=9";
+import * as WC from "../welcome-card.js?v=10";
 
 const STATE = { pending: ["Pendiente", "vigente"], generated: ["Generada", "done"], sent: ["Envío confirmado", "done"] };
 let KIND = "bienvenida";

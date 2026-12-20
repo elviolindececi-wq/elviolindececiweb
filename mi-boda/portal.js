@@ -156,6 +156,10 @@ function viewHome() {
       <p class="muted">${esc((state.letter || "").split(/\n\s*\n/)[0].slice(0, 170))}${(state.letter || "").length > 170 ? "…" : ""}</p></div>
       <span class="btn ghost">${isTeam(w) ? "Leer la carta de bienvenida" : "Leer la carta de Ceci"}</span>
     </a>
+    ${isTeam(w) ? "" : `<section class="card gift-card"><img src="img/guia-completa-portada.jpg" alt="Portada de la guía" width="440" height="621" loading="lazy">
+      <div><p class="eyebrow">Regalo Novios VIP</p><h2>Nos comprometimos, ¿y ahora qué?</h2>
+      <p class="muted">La guía completa de Ceci para organizar su boda paso a paso, de regalo por ser Novios VIP.</p>
+      <p style="margin:14px 0 0"><button class="btn" type="button" id="gift-dl">Descargar mi guía</button></p><p class="muted" id="gift-msg" style="margin:8px 0 0"></p></div></section>`}
     ${isTeam(w) ? `<section class="card who-plays"><p class="eyebrow">Quién toca en su boda</p>
       <h2>${esc(playerOf(w))}</h2>
       <p class="muted" style="margin:0">Violinista de Orpheo, una marca de El Violín de Ceci. Van a armar su banda sonora con el mismo método y acompañamiento que usa Ceci en sus bodas: canciones por momento, protocolo de cada entrada y una ficha lista para su wedding planner.</p></section>` : ""}
@@ -209,6 +213,19 @@ function viewHome() {
       </div>
     </div>`);
   bindTasks();
+  const gift = $("#gift-dl");
+  if (gift) gift.onclick = async () => {
+    gift.disabled = true; gift.textContent = "Preparando…"; const msg = $("#gift-msg");
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const r = await fetch("https://tu-boda-organizada.vercel.app/api/vip-guide", { headers: { Authorization: "Bearer " + session.access_token } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error(j.error || "No pudimos preparar la guía.");
+      location.href = j.url; msg.textContent = "¡Listo! La descarga empieza en un momento.";
+      try { window.gtag && window.gtag("event", "vip_guia_descarga"); } catch (e) {}
+    } catch (e) { msg.textContent = e.message; }
+    gift.disabled = false; gift.textContent = "Descargar mi guía";
+  };
 }
 
 function viewJourney() {
@@ -487,6 +504,12 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
             <p>Hay fechas que, incluso antes de llegar, ya tienen su propia magia. La de ustedes es una de ellas…</p>
           </div>
           <p>“Y así comienza nuestra historia”: la bienvenida personal que reciben al confirmar su fecha.</p>
+        </article>
+        <article class="vip-card">
+          <span class="vip-lock">${lock} Regalo</span>
+          <h3>La guía completa, de regalo</h3>
+          <div class="vip-mock gift-mock"><img src="img/guia-completa-portada.jpg" alt="Portada de la guía Nos comprometimos, ¿y ahora qué?" loading="lazy" width="440" height="621"></div>
+          <p>“Nos comprometimos, ¿y ahora qué?”: la guía de Ceci para organizar la boda paso a paso, incluida para las parejas Novios VIP.</p>
         </article>
       </div>
     </section>

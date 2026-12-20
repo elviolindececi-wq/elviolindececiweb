@@ -104,10 +104,10 @@ class H(BaseHTTPRequestHandler):
                             elif "merge-duplicates" in prefer:
                                 q += sql.SQL(" on conflict (key) do update set {}").format(sql.SQL(",").join(sql.SQL("{0}=excluded.{0}").format(sql.Identifier(k)) for k in cols))
                             q += sql.SQL(" returning to_jsonb({}.*)").format(sql.Identifier(m.group(2)))
-                            cur.execute(q, [json.dumps(v) if isinstance(v, dict) or (m.group(2)=="pwe_settings" and k=="value") else v for k, v in d.items()])
+                            cur.execute(q, [json.dumps(v) if isinstance(v, dict) or (isinstance(v, list) and any(isinstance(x, dict) for x in v)) or (m.group(2)=="pwe_settings" and k=="value") or (k=="items" and isinstance(v, list)) else v for k, v in d.items()])
                         else:
                             q = sql.SQL("update {} set {}{} returning to_jsonb({}.*)").format(t, sql.SQL(",").join(sql.SQL("{}=%s").format(sql.Identifier(k)) for k in cols), w, sql.Identifier(m.group(2)))
-                            cur.execute(q, list(d.values()) + vals)
+                            cur.execute(q, [json.dumps(v) if isinstance(v, dict) or (isinstance(v, list) and (k == "items" or any(isinstance(x, dict) for x in v))) else v for k, v in d.items()] + vals)
                         out += [r[0] for r in cur.fetchall()]
                     rows = out
                 elif method == "DELETE":

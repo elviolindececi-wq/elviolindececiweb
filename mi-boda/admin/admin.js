@@ -1,7 +1,8 @@
 // Panel de administración de Ceci
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
 import { renderSoundtrack } from "../soundtrack.js?v=10";
-import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=10";
+import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=11";
+import { viewQuotes, viewQuote } from "./quotes-admin.js?v=1";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -27,7 +28,7 @@ async function boot() {
 function shell(html) {
   app.innerHTML = `<div class="shell">
     <aside class="side"><a class="brand" href="#">El Violín de Ceci</a><div class="status">Panel · Private Wedding Experience</div>
-      <nav><a href="#" class="${location.hash.startsWith("#boda") ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver Novias VIP ↗</a></nav>
+      <nav><a href="#" class="${location.hash.startsWith("#boda") || location.hash.startsWith("#presupuesto") ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="#presupuestos" class="${location.hash.startsWith("#presupuesto") ? "on" : ""}">Presupuestos</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver Novias VIP ↗</a></nav>
       <div class="foot"><div>${esc(st.user.email)}</div><button class="link" id="out">Cerrar sesión</button></div></aside>
     <main class="main" id="main"><div class="topbar"><button class="link" id="out2">Cerrar sesión</button></div>${html}</main></div>`;
   for (const id of ["out", "out2"]) { const b = $("#" + id); if (b) b.onclick = () => sb.auth.signOut().then(() => location.reload()); }
@@ -36,6 +37,8 @@ function shell(html) {
 async function route() {
   const h = location.hash;
   if (h.startsWith("#boda/")) return viewWedding(h.split("/")[1]);
+  if (h === "#presupuestos") return viewQuotes(shell, flash);
+  if (h.startsWith("#presupuesto/")) return viewQuote(h.split("/")[1], shell, flash, { onConvert: convertQuote });
   await viewList();
   if (h === "#nueva") openWeddingForm();
 }
@@ -160,10 +163,18 @@ async function saveNotes(wid, form) {
   return sb.from("pwe_wedding_private").upsert({ wedding_id: wid, admin_notes: v, updated_at: new Date().toISOString() });
 }
 
-function openWeddingForm() {
+// Presupuesto aceptado → ficha de la boda con sus datos.
+function convertQuote(q) {
+  const t = (q.items || []).reduce((a, i) => a + (Number(i.amount) || 0), 0) - (Number(q.discount) || 0);
+  openWeddingForm({ partner1: q.partner1, partner2: q.partner2, wedding_at: q.event_date ? zonedToIso(q.event_date, "18:00", "America/Asuncion") : null,
+    venue: q.venue, city: q.city, couple_phone: q.client_phone, violinist: q.violinist, violinist_name: q.violinist_name,
+    package_name: q.package_name || "Personalizado", total_fee: Math.max(t, 0), currency: q.currency, status: "confirmed" },
+    async (w) => { await sb.from("pwe_quotes").update({ wedding_id: w.id }).eq("id", q.id); });
+}
+function openWeddingForm(pre = {}, after = null) {
   const ov = document.createElement("div"); ov.className = "overlay";
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Nueva pareja</h2>
-    <form id="wf">${weddingFields()}<div id="wm"></div><p style="display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0">
+    <form id="wf">${weddingFields(pre)}<div id="wm"></div><p style="display:flex;gap:10px;justify-content:flex-end;margin:6px 0 0">
     <button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn" type="submit">Crear boda</button></p></form></div>`;
   document.body.append(ov);
   const close = () => { ov.remove(); if (location.hash === "#nueva") history.replaceState(null, "", "#"); };
@@ -178,6 +189,7 @@ function openWeddingForm() {
     const { data: w, error } = await sb.from("pwe_weddings").insert(data).select().single();
     if (error) { $("#wm", ov).innerHTML = `<p class="msg err">${esc(errText(error))}</p>`; b.disabled = false; return; }
     await saveNotes(w.id, e.target);
+    if (after) await after(w);
     const g = await sb.rpc("pwe_generate_tasks", { wid: w.id });
     await sb.rpc("pwe_generate_moments", { wid: w.id });
     close();
@@ -191,6 +203,7 @@ function openWeddingForm() {
 async function viewWedding(id) {
   shell(`<p class="loading">Cargando…</p>`);
   const { data: w, error } = await sb.from("pwe_weddings").select("*").eq("id", id).maybeSingle();
+  if (location.hash !== "#boda/" + id) return; // se navegó a otra sección mientras cargaba
   if (error || !w) return flash(error ? errText(error) : "No se encontró la boda.", "err");
   st.w = w;
   const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["pagos", "Pagos"], ["carta", "Carta de bienvenida"], ["tarjeta", "Tarjetas y cartas"]];

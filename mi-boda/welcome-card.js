@@ -420,3 +420,9 @@ export async function loadPhoto(file) {
   try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
   catch { throw new Error("No se pudo abrir la foto. Probá con un JPG."); }
 }
+
+// Registra las tipografías de la marca en un documento jsPDF (para otros PDF, como los presupuestos).
+export function registerPdfFonts(doc) {
+  for (const [key, [file]] of Object.entries(FONTS)) { doc.addFileToVFS(file, B64(fontBin[file])); doc.addFont(file, "evdc-" + key, "normal"); }
+}
+export { MONO_D, MONO_W, MONO_H };
