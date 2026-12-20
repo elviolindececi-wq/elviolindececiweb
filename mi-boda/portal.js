@@ -415,7 +415,7 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
   <div class="vip">
     <header class="vip-top"><a class="brand" href="../">El Violín de Ceci</a><a class="link-plain" href="../">← Volver a la web</a></header>
     <section class="vip-hero">
-      <div class="vip-hero-art" role="img" aria-label="Novia frente a una ventana iluminada, el día de su boda"><a class="photo-credit" href="https://unsplash.com/es/@infectedluna?utm_source=el_violin_de_ceci&utm_medium=referral" target="_blank" rel="noopener">Foto: Asdrúbal Luna · Unsplash</a></div>
+      <div class="vip-hero-art" role="img" aria-label="Novios bajo el velo, a punto de besarse, el día de su boda"><a class="photo-credit" href="https://www.instagram.com/javiverafotografia/" target="_blank" rel="noopener">Foto: @javiverafotografia</a></div>
       <div class="vip-hero-copy">
         <p class="eyebrow">Novias VIP · Private Wedding Experience</p>
         <h1>Así se vive una boda con Ceci, desde el primer día.</h1>
