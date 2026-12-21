@@ -406,12 +406,18 @@ export async function quotePdfBeige(q, { url } = {}) {
   return doc.output("blob");
 }
 // Elige el PDF según el estilo guardado en el presupuesto
-export const PDF_STYLES = { deck: "Presentación (azul y dorado)", beige: "Carta beige (clásica)" };
-export const pdfFor = (q, opt) => (q.pdf_style === "beige" ? quotePdfBeige(q, opt) : quotePdf(q, opt));
+export const PDF_STYLES = { v3: "Actual (como la página)", deck: "Presentación (azul y dorado)", beige: "Carta beige (clásica)" };
+export const styleOf = (q) => (q?.pdf_style === "deck" || q?.pdf_style === "beige" ? q.pdf_style : "v3");
+export async function pdfFor(q, opt = {}) {
+  const st = styleOf(q);
+  if (st === "beige") return quotePdfBeige(q, opt);
+  if (st === "deck") return quotePdf(q, opt);
+  const m = await import("./pdf-v3.js?v=1"); return m.quotePdfV3(q, opt);
+}
 
 export function pdfName(q) {
   const s = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return `Propuesta-${q.pdf_style === "beige" ? "carta-" : ""}${evType(q) === "xv" ? "XV-" : ""}${s(q.partner1)}${q.partner2 && isWedding(q) ? "-y-" + s(q.partner2) : ""}.pdf`;
+  return `Propuesta-${styleOf(q) === "beige" ? "carta-" : styleOf(q) === "deck" ? "presentacion-" : ""}${evType(q) === "xv" ? "XV-" : ""}${s(q.partner1)}${q.partner2 && isWedding(q) ? "-y-" + s(q.partner2) : ""}.pdf`;
 }
 
 // ---------- CRM: valor de una propuesta

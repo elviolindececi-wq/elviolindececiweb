@@ -1,8 +1,8 @@
 // Panel de Ceci · Presupuestos (bodas, XV años, corporativos) + CRM de seguimiento
 import { sb, $, $$, esc, errText } from "../pwe-core.js?v=8";
-import * as Q from "../quote.js?v=5";
+import * as Q from "../quote.js?v=6";
 import { mergeContent, contentTypeOf, packagesAsOptions, INSTRUMENTS, fill } from "../proposal-content.js?v=1";
-import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=1";
+import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=2";
 
 export async function contentFor(eventType) {
   const t = contentTypeOf(eventType), r = await sb.from("pwe_content").select("data").eq("event_type", t).maybeSingle();
@@ -188,7 +188,7 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
 
       <h2 style="margin-top:22px">Diseño del PDF</h2>
       <p class="muted" style="margin-top:-6px">El link siempre muestra la propuesta nueva. Esto elige cómo sale el PDF que se descarga.</p>
-      <div class="q-style">${Object.entries(Q.PDF_STYLES).map(([k, l]) => `<label class="q-sty ${k}"><input type="radio" name="pdf_style" value="${k}" ${(q.pdf_style || "deck") === k ? "checked" : ""}><span class="sw"></span><b>${esc(l)}</b><small>${k === "deck" ? "Como la presentación: azul noche, cintas doradas, paquetes y testimonios." : "Carta de Ceci en beige, con la foto de portada y la primicia Novios VIP."}</small></label>`).join("")}</div>
+      <div class="q-style">${Object.entries(Q.PDF_STYLES).map(([k, l]) => `<label class="q-sty ${k}"><input type="radio" name="pdf_style" value="${k}" ${Q.styleOf(q) === k ? "checked" : ""}><span class="sw"></span><b>${esc(l)}</b><small>${k === "v3" ? "Igual que la página: beige, fotos de parejas, paquetes lado a lado." : k === "deck" ? "Como la presentación: azul noche, cintas doradas." : "Carta de Ceci en beige, una página A4."}</small></label>`).join("")}</div>
 
       <h2 style="margin-top:22px">Textos</h2>
       <label class="f"><span>Carta para el cliente (vacía = la carta base de “Contenido de propuestas”)</span><textarea name="intro" rows="5" maxlength="3000" placeholder="${esc(fill(content.carta.text, { p1: q.partner1 || "[nombre]", p2: q.partner2 || "[nombre]", nombres: Q.couple(q), fecha: q.event_date ? Q.fmtDay(q.event_date) : "su fecha" }))}">${esc(q.intro || "")}</textarea></label>
@@ -208,8 +208,8 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
           <a class="btn" id="qwa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
           <button class="btn ghost" type="button" id="qcopy">Copiar mensaje con link</button>
           <a class="btn ghost" href="${esc(link)}&preview=1" target="_blank" rel="noopener">Ver como el cliente</a>
-          <button class="btn ghost" type="button" id="qpdf">Descargar PDF (${q.pdf_style === "beige" ? "beige" : "presentación"})</button>
-          <button class="link" type="button" id="qpdf2" style="align-self:center">o descargarlo en estilo ${q.pdf_style === "beige" ? "presentación" : "beige"}</button></div>
+          <button class="btn ghost" type="button" id="qpdf">Descargar PDF</button>
+          <p class="muted" style="text-align:center;margin:0;font-size:.8rem">o en otro estilo: ${Object.keys(Q.PDF_STYLES).filter((k) => k !== Q.styleOf(q)).map((k) => `<button class="link" type="button" data-pdfst="${k}">${k === "v3" ? "actual" : k === "deck" ? "presentación" : "carta beige"}</button>`).join(" · ")}</p></div>
         <p class="muted" id="qwanote" style="margin-top:10px"></p>
         <h2 style="margin-top:24px">Resultado</h2>
         ${q.status === "accepted" ? `<p>Vendido: <b>${Q.fmtMoney(sold, cur)}</b>${q.accepted_label ? ` · ${esc(q.accepted_label)}` : ""}</p>` : q.status === "declined" ? `<p>Perdido${q.lost_reason ? `: ${esc(q.lost_reason)}` : ""}</p>` : ""}
@@ -260,7 +260,7 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
       violinist: fd.get("violinist") === "equipo" ? "equipo" : "ceci", violinist_name: fd.get("violinist") === "equipo" ? fd.get("violinist_name").trim() || null : null,
       source: fd.get("source").trim() || null, items, discount: money(fd.get("discount")), currency: fd.get("currency"),
       deposit_pct: Math.max(0, Math.min(100, parseInt(fd.get("deposit_pct") || "0", 10) || 0)), valid_until: fd.get("valid_until") || null,
-      intro: fd.get("intro").trim() || null, notes: fd.get("notes").trim() || null, next_action_on: fd.get("next_action_on") || null, next_action: fd.get("next_action").trim() || null, pdf_style: fd.get("pdf_style") === "beige" ? "beige" : "deck" };
+      intro: fd.get("intro").trim() || null, notes: fd.get("notes").trim() || null, next_action_on: fd.get("next_action_on") || null, next_action: fd.get("next_action").trim() || null, pdf_style: ["deck", "beige"].includes(fd.get("pdf_style")) ? fd.get("pdf_style") : "v3" };
   };
   const bad = (d) => d.items.some((i) => Number.isNaN(i.amount)) || Number.isNaN(d.discount);
   bindPkgs($("#opts"), () => sum());
@@ -299,11 +299,10 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
   };
   const dl = (style) => async (e) => {
     const btn = e.currentTarget, old = btn.textContent; btn.disabled = true; btn.textContent = "Preparando…";
-    try { const qq = { ...q, pdf_style: style }; const blob = await Q.pdfFor(qq, { url: link }); const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = Q.pdfName(qq); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+    try { const qq = { ...q, pdf_style: style }; const blob = await Q.pdfFor(qq, { url: link, content }); const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = Q.pdfName(qq); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
     catch (err) { flash(errText(err), "err"); } finally { btn.disabled = false; btn.textContent = old; }
   };
-  const stCur = q.pdf_style === "beige" ? "beige" : "deck";
-  $("#qpdf").onclick = dl(stCur); $("#qpdf2").onclick = dl(stCur === "beige" ? "deck" : "beige");
+  $("#qpdf").onclick = dl(Q.styleOf(q)); $$("[data-pdfst]").forEach((b) => (b.onclick = dl(b.dataset.pdfst)));
   const win = $("#winf");
   if (win) {
     win.pick.onchange = () => ($("#winamt").hidden = win.pick.value !== "otro");

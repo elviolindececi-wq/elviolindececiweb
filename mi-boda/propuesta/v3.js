@@ -1,5 +1,5 @@
 // Propuesta musical v3: arma la página con el contenido que Ceci edita en el panel + los datos del presupuesto.
-import * as Q from "../quote.js?v=5";
+import * as Q from "../quote.js?v=6";
 import { fill, embedUrl } from "../proposal-content.js?v=1";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -119,7 +119,7 @@ export function renderV3(q, c, { app, token, preview, track, sessionToken }) {
   const pdf = document.getElementById("pdf");
   if (pdf) pdf.onclick = async () => {
     const old = pdf.textContent; pdf.disabled = true; pdf.textContent = "Preparando…";
-    try { const blob = await Q.pdfFor(q, { url: Q.QUOTE_URL + token }); const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = Q.pdfName(q); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); track("propuesta_pdf", {}); pdf.textContent = old; }
+    try { const blob = await Q.pdfFor(q, { url: Q.QUOTE_URL + token, content: c }); const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = Q.pdfName(q); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); track("propuesta_pdf", {}); pdf.textContent = old; }
     catch (e) { pdf.textContent = "No se pudo crear el PDF"; setTimeout(() => (pdf.textContent = old), 3000); }
     finally { pdf.disabled = false; }
   };

@@ -2,7 +2,7 @@
 // Un contenido por tipo (bodas, XV, corporativos): secciones visibles, orden, textos, fotos, video, paquetes, equipos y testimonios.
 import { sb, $, $$, esc, errText } from "../pwe-core.js?v=8";
 import { CONTENT_TYPES, SECTIONS, INSTRUMENTS, mergeContent, defaultContent } from "../proposal-content.js?v=1";
-import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=1";
+import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=2";
 
 const SB_URL = "https://otpuehfoxrlhjskncebz.supabase.co";
 const publicUrl = (path) => `${SB_URL}/storage/v1/object/public/pwe-public/${path}`;
