@@ -162,110 +162,163 @@ export function whatsappAsk(q) {
   return `https://wa.me/${CECI_PHONE}?text=${encodeURIComponent(`¡Hola Ceci! ${isWedding(q) ? `Somos ${couple(q)}` : `Soy ${q.partner1 || ""}`}. Vimos la propuesta y tenemos una consulta:`)}`;
 }
 
-// ---------- PDF (A4 apaisado, estilo presentación)
-async function imgData(src, w, h, round = false) {
+// ---------- PDF: réplica de la presentación de Ceci (16:9, fondos y tipografías del deck)
+async function imgData(src, w, h, round = false, png = false) {
   try {
     const img = await new Promise((ok, ko) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+    w = w || img.width; h = h || img.height;
     const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
     if (round) { x.beginPath(); x.arc(w / 2, h / 2, Math.min(w, h) / 2, 0, Math.PI * 2); x.clip(); }
-    const s = Math.max(w / img.width, h / img.height); x.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 3, img.width * s, img.height * s);
-    return c.toDataURL(round ? "image/png" : "image/jpeg", 0.85);
+    const s = Math.max(w / img.width, h / img.height); x.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / (round ? 4 : 2), img.width * s, img.height * s);
+    return { data: c.toDataURL(round || png ? "image/png" : "image/jpeg", 0.86), w: img.width, h: img.height };
   } catch (e) { return null; }
 }
+const DECK_FONTS = { serif: "Unna-Regular.ttf", serifI: "Unna-Italic.ttf", serifB: "Unna-Bold.ttf", sans: "Raleway-Regular.ttf", sansB: "Raleway-Bold.ttf", sansI: "Raleway-Italic.ttf" };
+const deckFontBin = {};
+async function loadDeckFonts(base) {
+  await Promise.all(Object.values(DECK_FONTS).map(async (f) => { if (!deckFontBin[f]) deckFontBin[f] = await fetch(base + "fonts/" + f).then((r) => { if (!r.ok) throw new Error("font"); return r.arrayBuffer(); }); }));
+}
+const B64 = (buf) => { let s = ""; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+
 export async function quotePdf(q, { url, base = new URL("./", import.meta.url).href } = {}) {
-  await WC.loadDeps();
-  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape", compress: true, putOnlyUsedFonts: true });
-  WC.registerPdfFonts(doc);
-  const C = { bg: "#0C1520", ink: "#F4EFE8", gold: "#E3BE85", gold2: "#B9853F", muted: "#A9B1BD", line: "#33404F" };
-  const W = 297, H = 210, team = isTeam(q), cur = q.currency || "PYG", opts = optionsOf(q), t = totals(q);
-  doc.setProperties({ title: `Propuesta musical · ${couple(q)}`, author: team ? "Orpheo · El Violín de Ceci" : "El Violín de Ceci", creator: "Panel de Ceci" });
-  const font = (f, pt, color = C.ink) => { doc.setFont("evdc-" + f, "normal"); doc.setFontSize(pt); doc.setTextColor(color); };
-  // Fondo azul noche con dos cintas doradas (curvas Bézier)
-  const ribbon = (seed) => {
-    doc.setFillColor(C.bg); doc.rect(0, 0, W, H, "F");
-    doc.setLineCap("round");
-    const A = seed % 2 ? [[-8, 58, 30, 10, 62, -10], [236, 222, 268, 176, 306, 152]] : [[-8, 112, 18, 40, 76, -10], [244, 222, 276, 186, 306, 168]];
-    A.forEach(([x1, y1, cx, cy, x2, y2], i) => {
-      doc.setDrawColor(C.gold2); doc.setLineWidth(i ? 4.6 : 3.8); doc.lines([[cx - x1, cy - y1, cx - x1, cy - y1, x2 - x1, y2 - y1]], x1, y1, [1, 1], "S");
-      doc.setDrawColor(C.gold); doc.setLineWidth(0.3); doc.lines([[cx - x1 + 10, cy - y1 + 6, cx - x1 + 10, cy - y1 + 6, x2 - x1 + 12, y2 - y1 + 10]], x1 + 4, y1 + 9, [1, 1], "S");
-    });
+  await WC.loadDeps(); await loadDeckFonts(base);
+  const { jsPDF } = window.jspdf, W = 720, H = 405;
+  const doc = new jsPDF({ unit: "pt", format: [W, H], orientation: "landscape", compress: true, putOnlyUsedFonts: true });
+  for (const [k, f] of Object.entries(DECK_FONTS)) { doc.addFileToVFS(f, B64(deckFontBin[f])); doc.addFont(f, "deck-" + k, "normal"); }
+  const C = { ink: "#FFFFFF", soft: "#D9DDE3", gold: "#E2B871", muted: "#9AA3AF" };
+  const team = isTeam(q), ty = evType(q), wed = ty === "boda", xv = ty === "xv", cur = q.currency || "PYG", opts = optionsOf(q), t = totals(q);
+  const ustedes = xv ? "vos" : "ustedes";
+  doc.setProperties({ title: `Propuesta musical · ${couple(q)}`, author: team && wed ? "Orpheo · El Violín de Ceci" : "El Violín de Ceci", creator: "Panel de Ceci" });
+  const IMG = base + "img/propuesta/", cache = {};
+  const pic = async (f, o = {}) => (cache[f + JSON.stringify(o)] ||= await imgData(IMG + f, o.w, o.h, o.round, o.png));
+  const font = (f, pt, color = C.ink) => { doc.setFont("deck-" + f, "normal"); doc.setFontSize(pt); doc.setTextColor(color); };
+  let first = true;
+  const page = async (bg) => { if (!first) doc.addPage(); first = false; const b = await pic(bg); if (b) doc.addImage(b.data, "JPEG", 0, 0, W, H, bg, "FAST"); else { doc.setFillColor("#0C1520"); doc.rect(0, 0, W, H, "F"); } };
+  const T = (s, x, y, f, pt, color, o = {}) => { font(f, pt, color); doc.text(s, x, y, o); };
+  // Título como en el deck: serif blanco centrado + subrayado dorado del ancho del título
+  const title = (s, y, sub = "", cx = W / 2) => {
+    font("serif", 27); const w = doc.getTextWidth(s); font("serif", 15); const ws = sub ? doc.getTextWidth(" " + sub) : 0;
+    const x = cx - (w + ws) / 2; T(s, x, y, "serif", 27, C.ink); if (sub) T(" " + sub, x + w, y, "serif", 15, C.gold);
+    doc.setDrawColor(C.gold); doc.setLineWidth(0.8); doc.line(cx - (w + ws) / 2 - 6, y + 9, cx + (w + ws) / 2 + 6, y + 9);
   };
-  const center = (s, y, f, pt, color) => { font(f, pt, color); doc.text(s, W / 2, y, { align: "center" }); };
-  const title = (s, y, sub = "") => { font("serifB", 26); const w = doc.getTextWidth(s); font("serifI", 14); const ws = sub ? doc.getTextWidth("  " + sub) : 0; const x = (W - w - ws) / 2; font("serifB", 26); doc.text(s, x, y); if (sub) { font("serifI", 14, C.gold); doc.text("  " + sub, x + w, y); } };
-  const foot = () => { font("sans", 7.5, C.muted); doc.text(team ? "Orpheo · una marca de El Violín de Ceci" : "El violín de Ceci · Producciones", 16, H - 10); doc.text(`${PHONES} · ${EMAIL} · @elviolindececi`, W - 16, H - 10, { align: "right" }); };
+  const para = (s, x, y, maxW, pt = 9.5, color = C.ink, align = "center", lh = 1.45, f = "sans") => { font(f, pt, color); const l = doc.splitTextToSize(s, maxW); doc.text(l, x, y, { align, lineHeightFactor: lh }); return y + l.length * pt * lh; };
   const mono = (x, y, w, color) => { const sx = w / WC.MONO_W, toks = WC.MONO_D.match(/[MLCZ]|-?\d*\.?\d+/g); let i = 0, cmd = ""; const out = []; const P = () => [x + +toks[i++] * sx, y + +toks[i++] * sx];
     while (i < toks.length) { if (/[MLCZ]/.test(toks[i])) cmd = toks[i++]; if (cmd === "M") out.push({ op: "m", c: P() }); else if (cmd === "L") out.push({ op: "l", c: P() }); else if (cmd === "C") out.push({ op: "c", c: [...P(), ...P(), ...P()] }); else if (cmd === "Z") { out.push({ op: "h", c: [] }); cmd = ""; } }
     doc.setFillColor(color); doc.path(out); doc.fillEvenOdd(); };
 
-  // 1 · Portada
-  ribbon(0);
-  if (!team) mono(W / 2 - 17, 40, 34, C.ink);
-  center(team ? "Orpheo" : "El violín de Ceci", team ? 80 : 86, "serif", 22, C.gold);
-  center(team ? "UNA MARCA DE EL VIOLÍN DE CECI" : "PRODUCCIONES", team ? 88 : 94, "sans", 8.5, C.gold);
-  center(evType(q) === "xv" ? "Propuesta musical para los XV de" : evType(q) === "boda" ? "Propuesta musical para" : "Propuesta musical para", 122, "sans", 10, C.muted);
-  center(couple(q) || " ", 136, "serifI", 30, C.ink);
-  const meta = [q.event_date && fmtDay(q.event_date), q.venue, q.city].filter(Boolean).join(" · ");
-  if (meta) center(meta, 147, "sans", 10, C.muted);
-  center(isWedding(q) ? "Hacemos que la música cree momentos inolvidables en el día más importante de su vida." : "Hacemos que la música cree momentos inolvidables en cada evento.", 172, "serifI", 13, C.gold);
+  // 1 · Portada (logo centrado como el deck + para quién es)
+  await page("bg01.jpg");
+  if (team && wed) { T("Orpheo", W / 2, 168, "serif", 34, C.gold, { align: "center" }); T("UNA MARCA DE EL VIOLÍN DE CECI", W / 2, 186, "sans", 7.5, C.gold, { align: "center", charSpace: 2 }); }
+  else { mono(W / 2 - 34, 92, 68, C.ink); T("El violín de Ceci", W / 2, 186, "serif", 19, C.gold, { align: "center" }); T("PRODUCCIONES", W / 2, 199, "sans", 6.5, C.gold, { align: "center", charSpace: 2.4 }); }
+  T(xv ? "Propuesta musical para los XV de" : "Propuesta musical para", W / 2, 262, "sans", 8.5, C.muted, { align: "center" });
+  T(couple(q) || " ", W / 2, 292, "serifI", 26, C.ink, { align: "center" });
+  const meta = [q.event_date && fmtDay(q.event_date), q.venue, q.city].filter(Boolean).join("  ·  ");
+  if (meta) T(meta, W / 2, 314, "sans", 8, C.muted, { align: "center" });
 
-  // 2 · Propuesta de valor + proceso
-  doc.addPage(); ribbon(1);
-  const ph = team || !isWedding(q) ? null : await imgData(base + "../assets/home/img/cecilia-lezcano-violinista-bodas-800.webp", 600, 600, true);
-  const tx = ph ? 92 : 40;
-  if (ph) { doc.addImage(ph, "PNG", 22, 26, 58, 58); doc.setDrawColor(C.gold); doc.setLineWidth(0.4); doc.circle(51, 55, 30.5, "S"); }
-  font("serifB", 22); doc.text("Propuesta de valor", tx, 40);
-  doc.setDrawColor(C.gold); doc.setLineWidth(0.3); doc.line(tx, 44, tx + 48, 44);
-  font("sans", 10); const iv = doc.splitTextToSize(q.intro || defaultIntro(q), W - tx - 30); doc.text(iv, tx, 52, { lineHeightFactor: 1.45 });
-  title("Nuestro proceso de trabajo", 112);
-  const sx = 26, sw = (W - 52) / 5;
-  doc.setDrawColor(C.gold); doc.setLineWidth(0.3); doc.line(sx + sw / 2, 128, sx + sw * 4.5, 128);
-  processFor(q).forEach(([h, d], i) => { const cx = sx + sw * i + sw / 2; doc.setFillColor(C.gold); doc.circle(cx, 128, 2.6, "F");
-    font("sansB", 8, C.gold); doc.text(h.toUpperCase(), cx, 140, { align: "center" }); font("sans", 8.2); doc.text(doc.splitTextToSize(d, sw - 8), cx, 147, { align: "center", lineHeightFactor: 1.35 }); });
-  foot();
+  // 2 · Frase de marca
+  await page("bg02.jpg");
+  { const l3 = wed ? "día más importante de tu vida." : xv ? "noche más especial de tus XV." : "momento clave de tu evento.";
+    const a = "Momentos Inolvidables", b = wed ? " en el" : xv ? " en la" : " en el";
+    T("Hacemos que la música cree", W / 2, 178, "serif", 24, C.ink, { align: "center" });
+    font("serif", 24); const wa = doc.getTextWidth(a), wb = doc.getTextWidth(b), x = W / 2 - (wa + wb) / 2;
+    T(a, x, 206, "serif", 24, C.gold); T(b, x + wa, 206, "serif", 24, C.ink);
+    T(l3, W / 2, 234, "serif", 24, C.ink, { align: "center" }); font("serif", 24); const w3 = doc.getTextWidth(l3);
+    doc.setDrawColor(C.gold); doc.setLineWidth(1); doc.line(W / 2 - w3 / 2 + 30, 246, W / 2 + w3 / 2 - 30, 246); }
 
-  // 3 · Experiencias para elegir (por línea)
+  // 3 · Propuesta de valor (foto circular a la izquierda, texto centrado a la derecha)
+  await page("bg03.jpg");
+  { const ph = !team && wed ? await pic("ceci-violin.jpg", { w: 520, h: 520, round: true }) : null, cx = ph ? 470 : W / 2, mw = ph ? 250 : 420;
+    if (ph) { doc.addImage(ph.data, "PNG", 92, 92, 196, 196); }
+    title("Propuesta de valor", 112, "", cx);
+    para(q.intro || defaultIntro(q), cx, 148, mw, 10, C.ink, "center", 1.5); }
+
+  // 4 · Proceso: línea ondulada dorada con hitos arriba y abajo, como el deck
+  await page("bg04.jpg");
+  { title("Nuestro proceso de trabajo", 62);
+    const steps = processFor(q), x0 = 120, x1 = 600, top = 170, bot = 262, n = steps.length, dx = (x1 - x0) / (n - 1);
+    const pts = steps.map((_, i) => [x0 + dx * i, i % 2 ? bot : top]);
+    doc.setDrawColor(C.gold); doc.setLineWidth(1);
+    const segs = []; for (let i = 1; i < n; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], k = dx * 0.5; segs.push([k, 0, bx - ax - k, by - ay, bx - ax, by - ay]); }
+    doc.lines([[-dx * 0.5, 0, -dx * 0.3, 40, -dx * 0.75, 60], ], pts[0][0], pts[0][1], [1, 1], "S");
+    doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "S");
+    doc.lines([[dx * 0.5, 0, dx * 0.3, -40, dx * 0.75, -60]], pts[n - 1][0], pts[n - 1][1], [1, 1], "S");
+    steps.forEach(([h, d], i) => { const [x, y] = pts[i], up = i % 2 === 0; doc.setFillColor(C.gold); doc.circle(x, y, 5.5, "F");
+      const ty0 = up ? y - 66 : y + 22; T(h.toUpperCase(), x, ty0, "sansB", 7, C.gold, { align: "center" }); para(d, x, ty0 + 11, 118, 7.3, C.ink, "center", 1.35); }); }
+
+  // 5 · Repertorio (solo bodas)
+  if (wed) {
+    await page("bg06.jpg"); title("Catálogo de repertorio", 62);
+    T("Los temas son solo referenciales: el repertorio final se arma con ustedes.", W / 2, 88, "sans", 8, C.soft, { align: "center" });
+    const cols = [[REPERTOIRE[0]], [REPERTOIRE[1], ...REPERTOIRE.slice(4)], [REPERTOIRE[2]], [REPERTOIRE[3]]], cx = [120, 290, 450, 600];
+    cols.forEach((list, ci) => { let y = 122; for (const [m, songs] of list) { T(m, cx[ci] - 40, y, "serif", 15, C.gold); y += 17; font("sans", 8, C.ink); for (const s of songs) { doc.setFillColor(C.ink); doc.circle(cx[ci] - 36, y - 2.6, 1.1, "F"); doc.text(s, cx[ci] - 30, y); y += 11.5; } y += 14; } });
+  }
+
+  // 6 · Sonido
+  await page("bg07.jpg");
+  { title("Sonido de última generación", 62); T("Para una excelente cobertura, tanto en interiores como al aire libre.", W / 2, 90, "sans", 8.5, C.soft, { align: "center" });
+    const files = ["p-bose.png", "p-jbl.png", "p-akg.png"], xs = [180, 360, 540];
+    for (let i = 0; i < 3; i++) { const [n, d, c] = SOUND[i] || []; if (!n) continue; const im = await pic(files[i], { png: true });
+      if (im) { const h = 100, w = Math.min(130, h * im.w / im.h), hh = w * im.h / im.w; doc.addImage(im.data, "PNG", xs[i] - w / 2, 205 - hh, w, hh, files[i], "FAST"); }
+      T(n, xs[i], 232, "sansB", 10, C.ink, { align: "center" }); const y = para(d, xs[i], 248, 140, 8, C.soft); T(`Cantidad: ${c}`, xs[i], y + 2, "sans", 8, C.soft, { align: "center" }); } }
+
+  // 7 · Experiencias (una página por línea, columnas como el deck)
   const lines = [...new Set(opts.map((o) => o.line))];
   for (const ln of lines) {
-    doc.addPage(); ribbon(2); const L = LINES[ln] || { title: "Experiencias", sub: "", tagline: "" };
-    title(L.title, 34, L.sub ? `(${L.sub})` : "");
-    if (L.tagline) { font("sans", 10.5, C.gold); doc.text(doc.splitTextToSize(L.tagline, 230), W / 2, 44, { align: "center" }); }
-    const list = opts.filter((o) => o.line === ln), cw = (W - 40) / Math.max(list.length, 1);
-    list.forEach((o, i) => {
-      const cx = 20 + cw * i + cw / 2, x0 = 20 + cw * i + 4;
-      if (o.featured) { doc.setDrawColor(C.gold); doc.setLineWidth(0.5); doc.roundedRect(x0, 54, cw - 8, 128, 3, 3, "S"); font("sansB", 7, C.gold); doc.text("RECOMENDADA PARA USTEDES", cx, 61, { align: "center" }); }
-      font("serif", 20, C.gold); doc.text(o.tier || o.label, cx, 74, { align: "center" });
-      font("sansB", 9.5); doc.text(doc.splitTextToSize(o.scope, cw - 18), cx, 86, { align: "center", lineHeightFactor: 1.3 });
-      font("sans", 8.5, "#DCE0E6"); doc.text(doc.splitTextToSize(o.detail, cw - 20), cx, 100, { align: "center", lineHeightFactor: 1.4 });
-      font("serif", 15, C.gold); doc.text(fmtMoney(o.amount, cur), cx, 164, { align: "center" });
-      if (q.deposit_pct) { font("sans", 8, C.muted); doc.text(`Seña ${q.deposit_pct}%: ${fmtMoney(depositOf(o.amount, q), cur)}`, cx, 171, { align: "center" }); }
-    });
-    foot();
-  }
-  // Propuesta cerrada (conceptos que suman)
-  if (t.items.length) {
-    doc.addPage(); ribbon(3); title(opts.length ? "Su propuesta a medida" : "Su propuesta", 34);
-    let y = 54; const x1 = 50, x2 = W - 50;
-    font("sansB", 7.5, C.gold); doc.text("CONCEPTO", x1, y); doc.text("INVERSIÓN", x2, y, { align: "right" }); y += 3; doc.setDrawColor(C.gold); doc.setLineWidth(0.3); doc.line(x1, y, x2, y); y += 9;
-    for (const it of t.items) { font("serif", 13); doc.text(it.label, x1, y); font("sans", 10.5); doc.text(fmtMoney(it.amount, cur), x2, y, { align: "right" });
-      if (it.detail) { font("sans", 8.5, C.muted); const d = doc.splitTextToSize(it.detail, 140); doc.text(d, x1, y + 5); y += d.length * 4; } y += 6; doc.setDrawColor(C.line); doc.line(x1, y, x2, y); y += 8; }
-    const row = (l, v, f = "sans", pt = 10, c = C.ink) => { font(f, pt, c); doc.text(l, x2 - 90, y); doc.text(v, x2, y, { align: "right" }); y += pt * 0.55 + 2; };
-    if (t.discount) { row("Subtotal", fmtMoney(t.subtotal, cur), "sans", 9.5, C.muted); row("Descuento", "− " + fmtMoney(t.discount, cur), "sans", 9.5, C.muted); }
-    row("Total", fmtMoney(t.total, cur), "serifB", 17, C.gold);
-    if (q.deposit_pct) { row(`Seña para reservar (${q.deposit_pct}%)`, fmtMoney(t.deposit, cur), "sans", 9.5); row("Saldo", fmtMoney(t.balance, cur), "sans", 9.5, C.muted); }
-    foot();
+    await page("bg08.jpg"); const L = LINES[ln] || { title: "Experiencias", sub: "", tagline: "" };
+    if (L.badge) { const m = await pic("medal.png", { png: true }); if (m) doc.addImage(m.data, "PNG", 630, 6, 72, 72 * m.h / m.w, "medal", "FAST"); }
+    title(L.title, 62, L.sub ? `(${L.sub})` : "");
+    if (L.tagline) para(L.tagline, W / 2, 92, 560, 9, C.soft);
+    const list = opts.filter((o) => o.line === ln), cw = 600 / Math.max(list.length, 1);
+    list.forEach((o, i) => { const cx = 60 + cw * i + cw / 2, mw = Math.min(cw - 30, 190);
+      if (o.featured) { T(`RECOMENDADA PARA ${ustedes.toUpperCase()}`, cx, 132, "sansB", 6.5, C.gold, { align: "center", charSpace: 1.2 }); }
+      T(o.tier || o.label, cx, 154, "serif", 19, C.gold, { align: "center" });
+      if (o.featured) { font("serif", 19); const w = doc.getTextWidth(o.tier || o.label); doc.setDrawColor(C.gold); doc.setLineWidth(0.7); doc.line(cx - w / 2, 160, cx + w / 2, 160); }
+      const y = para(o.scope, cx, 180, mw, 8.5, C.ink, "center", 1.35, "sansB");
+      o._b = para(o.detail, cx, y + 6, mw, 7.6, C.soft, "center", 1.45); });
+    const py = Math.min(322, Math.max(...list.map((o) => o._b)) + 34);
+    list.forEach((o, i) => { const cx = 60 + cw * i + cw / 2;
+      T(fmtMoney(o.amount, cur), cx, py, "serif", 15, C.gold, { align: "center" });
+      if (q.deposit_pct) T(`Seña ${q.deposit_pct}%: ${fmtMoney(depositOf(o.amount, q), cur)}`, cx, py + 14, "sans", 7, C.muted, { align: "center" });
+      if (url) { font("sansB", 7.5, C.ink); const s = "Elegir esta experiencia →", w = doc.getTextWidth(s); doc.textWithLink(s, cx - w / 2, py + 34, { url: whatsappReserve(q, o) }); } });
   }
 
-  // 4 · Importante + qué incluye + cierre
-  doc.addPage(); ribbon(1); title("Importante", 32);
-  doc.setDrawColor(C.gold); doc.setLineWidth(0.3); doc.line(W / 2 - 40, 36, W / 2 + 40, 36);
-  let y = 50; const notes = notesList(q);
-  if (q.valid_until) notes.push(`Propuesta válida hasta el ${fmtDay(q.valid_until)}.`);
-  for (const n of notes) { font("sans", 10); const l = doc.splitTextToSize(n, 200); doc.setFillColor(C.gold); doc.circle(47, y - 1.3, 0.9, "F"); doc.text(l, 52, y, { lineHeightFactor: 1.4 }); y += l.length * 5.2 + 2.5; }
-  y += 6; font("serifI", 15, C.gold); doc.text(team || !isWedding(q) ? "Lo que incluye" : "Lo que incluye ser Novios VIP", 52, y); y += 8;
-  for (const n of includes(q)) { doc.setFillColor(C.gold); doc.circle(53, y - 1.3, 0.8, "F"); font("sans", 9.5, "#DCE0E6"); doc.text(n, 57, y); y += 6; }
-  center(evType(q) === "xv" ? "¿Querés escucharme en vivo?" : "¿Qué nivel de experiencia desean crear?", Math.max(y + 16, 172), "serifB", 17, C.gold);
-  if (url) { font("sansB", 9.5, C.ink); const yy = Math.max(y + 26, 182); doc.textWithLink("Ver la propuesta online →", W / 2 - 62, yy, { url }); doc.textWithLink("Reservar por WhatsApp →", W / 2 + 10, yy, { url: whatsappReserve(q) }); }
-  foot();
+  // 8 · Propuesta a medida (conceptos que suman)
+  if (t.items.length) {
+    await page("bg03.jpg"); title(opts.length ? `${xv ? "Tu" : "Su"} propuesta a medida` : `${xv ? "Tu" : "Su"} propuesta`, 62);
+    let y = 112; const x1 = 170, x2 = 550;
+    T("CONCEPTO", x1, y, "sansB", 7, C.gold, { charSpace: 1.2 }); T("INVERSIÓN", x2, y, "sansB", 7, C.gold, { align: "right", charSpace: 1.2 }); y += 7; doc.setDrawColor(C.gold); doc.setLineWidth(0.6); doc.line(x1, y, x2, y); y += 20;
+    for (const it of t.items) { T(it.label, x1, y, "serif", 14); T(fmtMoney(it.amount, cur), x2, y, "sans", 10, C.ink, { align: "right" });
+      if (it.detail) { y = para(it.detail, x1, y + 12, 260, 8, C.soft, "left", 1.35) - 4; } y += 10; doc.setDrawColor("#3A4656"); doc.setLineWidth(0.4); doc.line(x1, y, x2, y); y += 20; }
+    const row = (l, v, f, pt, c) => { T(l, x2 - 200, y, f, pt, c); T(v, x2, y, f, pt, c, { align: "right" }); y += pt + 7; };
+    if (t.discount) { row("Subtotal", fmtMoney(t.subtotal, cur), "sans", 9, C.muted); row("Descuento", "− " + fmtMoney(t.discount, cur), "sans", 9, C.muted); }
+    row("Total", fmtMoney(t.total, cur), "serif", 20, C.gold);
+    if (q.deposit_pct) { row(`Seña para reservar (${q.deposit_pct}%)`, fmtMoney(t.deposit, cur), "sans", 9, C.ink); row("Saldo", fmtMoney(t.balance, cur), "sans", 9, C.muted); }
+  }
+
+  // 9 · Importante
+  await page("bg10.jpg");
+  { title("Importante", 62); let y = 112; const notes = notesList(q); if (q.valid_until) notes.push(`Esta propuesta es válida hasta el ${fmtDay(q.valid_until)}.`);
+    for (const n of notes) { doc.setFillColor(C.ink); doc.circle(82, y - 3, 1.6, "F"); y = para(n, 92, y, 540, 9.5, C.ink, "left", 1.4) + 6; }
+    if (wed && !team) { y += 14; T("Lo que incluye ser Novios VIP", 82, y, "serifI", 15, C.gold); y += 20;
+      for (const n of includes(q)) { doc.setFillColor(C.gold); doc.circle(84, y - 3, 1.4, "F"); y = para(n, 92, y, 540, 8.8, C.soft, "left", 1.35) + 4; } } }
+
+  // 10 · Testimonios (fotos en blanco y negro alternadas, como el deck)
+  await page("bg11.jpg");
+  { title("Testimonio de clientes", 52);
+    const L = [["t1.png", 70, 82, "left"], ["t2.png", 560, 172, "right"], ["t3.png", 70, 262, "left"]];
+    for (let i = 0; i < 3; i++) { const [h, p, n] = TESTIMONIALS[i] || []; if (!h) continue; const [f, px, y, side] = L[i]; const im = await pic(f, { png: true });
+      if (im) { const hh = 82, w = hh * im.w / im.h; doc.addImage(im.data, "PNG", side === "left" ? px : px + 60 - w, y, w, hh, f, "FAST"); }
+      const tx = side === "left" ? 170 : 150, mw = 380;
+      T(`“${h}”`, tx, y + 18, "sansB", 9, C.ink); const yy = para(p, tx, y + 32, mw, 7.6, C.soft, "left", 1.35, "sansI"); T(`—  ${n}`, tx + mw, yy + 4, "sansI", 7.5, C.muted, { align: "right" }); } }
+
+  // 11 · Cierre
+  await page("bg12.jpg");
+  { T(xv ? "¿Querés escucharme en vivo?" : wed ? "¿Qué nivel de experiencia" : "¿Hacemos inolvidable", 380, 150, "sansB", 22, C.gold, { align: "center" });
+    T(xv ? "" : wed ? "desean crear?" : "su evento?", 380, 178, "sansB", 22, C.gold, { align: "center" });
+    const items = [["WhatsApp", PHONES], ["Instagram", "@elviolindececi"], ["Correo", EMAIL]]; let y = 226;
+    for (const [k, v] of items) { doc.setDrawColor(C.gold); doc.setLineWidth(0.8); doc.circle(312, y - 3, 6, "S"); T(k[0], 312, y, "sansB", 6.5, C.gold, { align: "center" }); T(v, 326, y, "sans", 10, C.ink); y += 22; }
+    if (url) { y += 12; font("sansB", 9, C.gold); doc.textWithLink("Ver la propuesta online →", 306, y, { url }); y += 18; doc.textWithLink("Reservar la fecha por WhatsApp →", 306, y, { url: whatsappReserve(q) }); }
+    if (q.valid_until) T(`Propuesta válida hasta el ${fmtDay(q.valid_until)}.`, 306, 372, "sans", 7.5, C.muted); }
   return doc.output("blob");
 }
 export function pdfName(q) {

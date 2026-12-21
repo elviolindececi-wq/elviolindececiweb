@@ -1,6 +1,6 @@
 // Panel de Ceci · Presupuestos (bodas, XV años, corporativos) + CRM de seguimiento
 import { sb, $, $$, esc, errText } from "../pwe-core.js?v=8";
-import * as Q from "../quote.js?v=2";
+import * as Q from "../quote.js?v=3";
 
 const STATUS = { draft: ["Borrador", ""], sent: ["Enviado", "vigente"], accepted: ["Vendido", "done"], declined: ["Perdido", ""] };
 const CURRENCIES = ["PYG", "USD", "BRL", "ARS", "EUR"];
