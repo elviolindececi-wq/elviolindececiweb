@@ -2,7 +2,7 @@
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
 import { renderSoundtrack } from "../soundtrack.js?v=10";
 import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=11";
-import { viewQuotes, viewQuote } from "./quotes-admin.js?v=1";
+import { viewQuotes, viewQuote, viewCrm } from "./quotes-admin.js?v=2";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -28,7 +28,7 @@ async function boot() {
 function shell(html) {
   app.innerHTML = `<div class="shell">
     <aside class="side"><a class="brand" href="#">El Violín de Ceci</a><div class="status">Panel · Private Wedding Experience</div>
-      <nav><a href="#" class="${location.hash.startsWith("#boda") || location.hash.startsWith("#presupuesto") ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="#presupuestos" class="${location.hash.startsWith("#presupuesto") ? "on" : ""}">Presupuestos</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver Novias VIP ↗</a></nav>
+      <nav><a href="#" class="${location.hash.startsWith("#boda") || location.hash.startsWith("#presupuesto") || location.hash === "#crm" ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="#presupuestos" class="${location.hash.startsWith("#presupuesto") ? "on" : ""}">Presupuestos</a><a href="#crm" class="${location.hash === "#crm" ? "on" : ""}">Tablero</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver Novias VIP ↗</a></nav>
       <div class="foot"><div>${esc(st.user.email)}</div><button class="link" id="out">Cerrar sesión</button></div></aside>
     <main class="main" id="main"><div class="topbar"><button class="link" id="out2">Cerrar sesión</button></div>${html}</main></div>`;
   for (const id of ["out", "out2"]) { const b = $("#" + id); if (b) b.onclick = () => sb.auth.signOut().then(() => location.reload()); }
@@ -38,6 +38,7 @@ async function route() {
   const h = location.hash;
   if (h.startsWith("#boda/")) return viewWedding(h.split("/")[1]);
   if (h === "#presupuestos") return viewQuotes(shell, flash);
+  if (h === "#crm") return viewCrm(shell, flash);
   if (h.startsWith("#presupuesto/")) return viewQuote(h.split("/")[1], shell, flash, { onConvert: convertQuote });
   await viewList();
   if (h === "#nueva") openWeddingForm();
@@ -165,7 +166,7 @@ async function saveNotes(wid, form) {
 
 // Presupuesto aceptado → ficha de la boda con sus datos.
 function convertQuote(q) {
-  const t = (q.items || []).reduce((a, i) => a + (Number(i.amount) || 0), 0) - (Number(q.discount) || 0);
+  const t = Number(q._sold) || 0;
   openWeddingForm({ partner1: q.partner1, partner2: q.partner2, wedding_at: q.event_date ? zonedToIso(q.event_date, "18:00", "America/Asuncion") : null,
     venue: q.venue, city: q.city, couple_phone: q.client_phone, violinist: q.violinist, violinist_name: q.violinist_name,
     package_name: q.package_name || "Personalizado", total_fee: Math.max(t, 0), currency: q.currency, status: "confirmed" },
