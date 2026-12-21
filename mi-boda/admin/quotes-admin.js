@@ -1,6 +1,6 @@
 // Panel de Ceci · Presupuestos (bodas, XV años, corporativos) + CRM de seguimiento
 import { sb, $, $$, esc, errText } from "../pwe-core.js?v=8";
-import * as Q from "../quote.js?v=3";
+import * as Q from "../quote.js?v=4";
 
 const STATUS = { draft: ["Borrador", ""], sent: ["Enviado", "vigente"], accepted: ["Vendido", "done"], declined: ["Perdido", ""] };
 const CURRENCIES = ["PYG", "USD", "BRL", "ARS", "EUR"];
@@ -177,6 +177,10 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
       <p class="q-sum" id="sum"></p>
       <label class="f"><span>Válido hasta</span><input name="valid_until" type="date" value="${esc(q.valid_until || "")}"></label>
 
+      <h2 style="margin-top:22px">Diseño de la propuesta</h2>
+      <p class="muted" style="margin-top:-6px">Se aplica al link y al PDF que recibe el cliente.</p>
+      <div class="q-style">${Object.entries(Q.PDF_STYLES).map(([k, l]) => `<label class="q-sty ${k}"><input type="radio" name="pdf_style" value="${k}" ${(q.pdf_style || "deck") === k ? "checked" : ""}><span class="sw"></span><b>${esc(l)}</b><small>${k === "deck" ? "Como la presentación: azul noche, cintas doradas, paquetes y testimonios." : "Carta de Ceci en beige, con la foto de portada y la primicia Novios VIP."}</small></label>`).join("")}</div>
+
       <h2 style="margin-top:22px">Textos</h2>
       <label class="f"><span>Propuesta de valor (la ve el cliente)</span><textarea name="intro" rows="5" maxlength="3000" placeholder="${esc(Q.defaultIntro(q))}">${esc(q.intro || "")}</textarea></label>
       <label class="f"><span>Importante (una condición por línea)</span><textarea name="notes" rows="5" maxlength="3000" placeholder="${esc(Q.defaultNotes(q))}">${esc(q.notes || "")}</textarea></label>
@@ -195,7 +199,8 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
           <a class="btn" id="qwa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
           <button class="btn ghost" type="button" id="qcopy">Copiar mensaje con link</button>
           <a class="btn ghost" href="${esc(link)}&preview=1" target="_blank" rel="noopener">Ver como el cliente</a>
-          <button class="btn ghost" type="button" id="qpdf">Descargar PDF</button></div>
+          <button class="btn ghost" type="button" id="qpdf">Descargar PDF (${q.pdf_style === "beige" ? "beige" : "presentación"})</button>
+          <button class="link" type="button" id="qpdf2" style="align-self:center">o descargarlo en estilo ${q.pdf_style === "beige" ? "presentación" : "beige"}</button></div>
         <p class="muted" id="qwanote" style="margin-top:10px"></p>
         <h2 style="margin-top:24px">Resultado</h2>
         ${q.status === "accepted" ? `<p>Vendido: <b>${Q.fmtMoney(sold, cur)}</b>${q.accepted_label ? ` · ${esc(q.accepted_label)}` : ""}</p>` : q.status === "declined" ? `<p>Perdido${q.lost_reason ? `: ${esc(q.lost_reason)}` : ""}</p>` : ""}
@@ -246,7 +251,7 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
       violinist: fd.get("violinist") === "equipo" ? "equipo" : "ceci", violinist_name: fd.get("violinist") === "equipo" ? fd.get("violinist_name").trim() || null : null,
       source: fd.get("source").trim() || null, items, discount: money(fd.get("discount")), currency: fd.get("currency"),
       deposit_pct: Math.max(0, Math.min(100, parseInt(fd.get("deposit_pct") || "0", 10) || 0)), valid_until: fd.get("valid_until") || null,
-      intro: fd.get("intro").trim() || null, notes: fd.get("notes").trim() || null, next_action_on: fd.get("next_action_on") || null, next_action: fd.get("next_action").trim() || null };
+      intro: fd.get("intro").trim() || null, notes: fd.get("notes").trim() || null, next_action_on: fd.get("next_action_on") || null, next_action: fd.get("next_action").trim() || null, pdf_style: fd.get("pdf_style") === "beige" ? "beige" : "deck" };
   };
   const bad = (d) => d.items.some((i) => Number.isNaN(i.amount)) || Number.isNaN(d.discount);
   const sum = () => {
@@ -282,11 +287,13 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
     const btn = e.currentTarget; try { await navigator.clipboard.writeText(wa.text); btn.textContent = "Mensaje y link copiados"; } catch { btn.textContent = "No se pudo copiar"; }
     await markSent(); setTimeout(() => (btn.textContent = "Copiar mensaje con link"), 2500);
   };
-  $("#qpdf").onclick = async (e) => {
+  const dl = (style) => async (e) => {
     const btn = e.currentTarget, old = btn.textContent; btn.disabled = true; btn.textContent = "Preparando…";
-    try { const blob = await Q.quotePdf(q, { url: link }); const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = Q.pdfName(q); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+    try { const qq = { ...q, pdf_style: style }; const blob = await Q.pdfFor(qq, { url: link }); const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = Q.pdfName(qq); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
     catch (err) { flash(errText(err), "err"); } finally { btn.disabled = false; btn.textContent = old; }
   };
+  const stCur = q.pdf_style === "beige" ? "beige" : "deck";
+  $("#qpdf").onclick = dl(stCur); $("#qpdf2").onclick = dl(stCur === "beige" ? "deck" : "beige");
   const win = $("#winf");
   if (win) {
     win.pick.onchange = () => ($("#winamt").hidden = win.pick.value !== "otro");

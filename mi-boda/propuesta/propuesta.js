@@ -1,5 +1,5 @@
 // Propuesta musical pública (link privado con token). Estilo presentación: azul noche y dorado.
-import * as Q from "../quote.js?v=3";
+import * as Q from "../quote.js?v=4";
 import { MONO_D, MONO_W, MONO_H } from "../welcome-card.js?v=10";
 
 const SB = "https://otpuehfoxrlhjskncebz.supabase.co", KEY = "sb_publishable_lSkLpUm7iNYkW0iuf-8u2g_oCL1ya9t";
@@ -30,7 +30,12 @@ async function load() {
   } catch (e) { return fail(); }
   if (!q) return notFound();
   q.token = token;
-  render(q);
+  if (q.pdf_style === "beige") {
+    document.body.classList.replace("pp-deck", "pp-beige");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#f6f0e6");
+    const m = await import("./beige.js?v=1");
+    m.renderBeige(q, { app, token, preview, paras, track, sessionToken });
+  } else render(q);
   track("propuesta_vista", { event_type: q.event_type, violinist: q.violinist });
 }
 function notFound() {

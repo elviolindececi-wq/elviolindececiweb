@@ -1,0 +1,100 @@
+/* Propuesta pública · estilo beige (clásico Novios VIP). Todo bajo .pp-beige */
+.pp-beige{background:var(--ivory)}
+.pp-beige .pp-preview{background:var(--ink);color:var(--gold-light);text-align:center;font-size:.78rem;letter-spacing:.06em;padding:6px}
+.pp-beige .pp-top{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(20px,5vw,56px);position:absolute;left:0;right:0;z-index:3}
+.pp-beige .pp-brand{font-family:var(--serif);font-size:1.2rem;color:var(--ivory);text-decoration:none;display:flex;flex-direction:column;line-height:1.1}
+.pp-beige .pp-brand small{font-family:var(--sans);font-size:.62rem;letter-spacing:.08em;opacity:.8;text-transform:uppercase}
+.pp-beige .pp-top-cta{color:var(--ivory);font-size:.82rem;text-decoration:none;border:1px solid rgba(246,240,230,.5);padding:8px 16px;border-radius:999px}
+.pp-beige .pp-hero{display:grid;grid-template-columns:1fr 1fr;min-height:92vh;background:var(--ivory)}
+.pp-beige .pp-hero-art{background:url("../img/novios-vip-portada-1100.webp") center 22%/cover;position:relative}
+.pp-beige .pp-hero-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(33,25,19,.55),rgba(33,25,19,0) 28%,rgba(33,25,19,.2))}
+.pp-beige .pp-hero-art .photo-credit{position:absolute;right:14px;bottom:12px;z-index:2;font-size:.72rem;color:rgba(246,240,230,.85);text-decoration:none;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.pp-beige .pp-hero-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(40px,7vw,110px)}
+.pp-beige .pp-hero-copy h1{font-size:clamp(2.4rem,4.6vw,4.2rem);margin:.15em 0 .2em}
+.pp-beige .pp-names{font-family:var(--serif);font-style:italic;font-size:clamp(1.5rem,2.6vw,2.2rem);color:var(--gold);margin:0}
+.pp-beige .pp-meta{color:var(--muted);margin:.4em 0 0}
+.pp-beige .pp-count{display:inline-block;align-self:flex-start;margin:18px 0 0;padding:8px 16px;border-radius:999px;background:var(--paper);color:var(--ink);font-size:.86rem;border:1px solid rgba(160,124,82,.3)}
+.pp-beige .pp-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 0}
+.pp-beige .pp-actions.center{justify-content:center}
+.pp-beige .pp-letter{max-width:720px;margin:0 auto;padding:clamp(64px,9vw,120px) 24px;text-align:center}
+.pp-beige .pp-letter-body p{font-family:var(--serif);font-size:clamp(1.25rem,2vw,1.55rem);line-height:1.55;color:var(--ink)}
+.pp-beige .pp-sign{font-family:var(--serif);font-style:italic;font-size:1.9rem;color:var(--gold);margin:18px 0 0}
+.pp-beige .pp-wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.pp-beige .pp-invest{background:var(--paper);padding:clamp(56px,8vw,100px) 0}
+.pp-beige .pp-invest h2,.pp-beige .pp-peek h2{font-size:clamp(1.9rem,3.4vw,2.8rem);margin:.1em 0 .6em}
+.pp-beige .pp-table{background:var(--ivory);border-radius:14px;padding:10px 28px;box-shadow:var(--shadow);max-width:760px}
+.pp-beige .pp-row{display:flex;justify-content:space-between;gap:20px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.pp-beige .pp-row b{font-family:var(--serif);font-weight:400;font-size:1.25rem;color:var(--ink)}
+.pp-beige .pp-row small{display:block;color:var(--muted);font-size:.84rem;margin-top:2px}
+.pp-beige .pp-row span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pp-beige .pp-row.sub{padding:10px 0;color:var(--muted);font-size:.9rem;border-bottom:0}
+.pp-beige .pp-row.total{border-bottom:0;padding-top:22px}
+.pp-beige .pp-row.total div,.pp-beige .pp-row.total span{font-family:var(--serif);font-size:1.8rem;color:var(--ink)}
+.pp-beige .pp-row.dep{border-top:1px solid var(--line);border-bottom:0;color:var(--gold);font-weight:500}
+.pp-beige .pp-valid{margin:22px 0 0;color:var(--gold);font-weight:500}
+.pp-beige .pp-valid.late{color:var(--err)}
+.pp-beige .pp-notes{color:var(--muted);font-size:.88rem;max-width:760px}
+.pp-beige .pp-peek{padding:clamp(64px,9vw,120px) 0}
+.pp-beige .pp-lead{color:var(--muted);max-width:560px;margin:-.4em 0 36px}
+.pp-beige .pp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pp-beige .pp-cards.two{grid-template-columns:repeat(2,1fr);max-width:760px}
+.pp-beige .pp-card{background:var(--paper);border-radius:14px;padding:18px 18px 22px;display:flex;flex-direction:column}
+.pp-beige .pp-card h3{font-size:1.3rem;margin:16px 0 6px}
+.pp-beige .pp-card p{margin:0;color:var(--muted);font-size:.9rem}
+.pp-beige .pp-card.dark{background:var(--ink)}.pp-beige .pp-card.dark h3{color:var(--ivory)}.pp-beige .pp-card.dark p{color:rgba(246,240,230,.7)}
+.pp-beige .pp-card.gift img{width:auto;max-width:100%;height:220px;object-fit:contain;align-self:center;border-radius:6px;box-shadow:var(--shadow)}
+.pp-beige .mock-portal{background:linear-gradient(160deg,#3a2c22,#2b211a);border:1px solid rgba(217,191,152,.25);border-radius:10px;padding:26px 20px;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;color:var(--ivory)}
+.pp-beige .mock-portal.light{background:var(--ivory);color:var(--ink);border-color:var(--line)}
+.pp-beige .mock-portal .mk-eyebrow{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-light)}
+.pp-beige .mock-portal.light .mk-eyebrow{color:var(--gold)}
+.pp-beige .mock-portal b{font-family:var(--serif);font-weight:400;font-size:1.7rem;margin:6px 0 2px;line-height:1.1}
+.pp-beige .mock-portal small{opacity:.8}
+.pp-beige .mock-portal em{font-style:normal;margin-top:14px;align-self:flex-start;font-size:.74rem;padding:5px 10px;border-radius:999px;background:rgba(217,191,152,.18);color:var(--gold-light)}
+.pp-beige .mock-list{background:var(--ivory);border-radius:10px;padding:8px 16px;min-height:220px;display:flex;flex-direction:column;justify-content:center}
+.pp-beige .mock-list div{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--line)}
+.pp-beige .mock-list div:last-child{border-bottom:0}
+.pp-beige .mock-list span{grid-column:1/-1;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.pp-beige .mock-list b{font-family:var(--serif);font-weight:400;font-size:1.05rem;color:var(--ink)}
+.pp-beige .mock-list i{font-style:normal;font-size:.68rem;align-self:center;padding:3px 8px;border-radius:999px;background:var(--paper);color:var(--gold)}
+.pp-beige .mock-list i.pend{color:var(--muted)}
+.pp-beige .mock-letter{position:relative;background:var(--ivory);border-radius:10px;padding:24px 22px;min-height:220px;overflow:hidden}
+.pp-beige .mock-letter p{font-family:var(--serif);font-size:1.05rem;margin:0 0 14px;color:var(--ink)}
+.pp-beige .mock-letter span{display:block;height:9px;border-radius:6px;background:var(--paper);margin:0 0 11px}
+.pp-beige .mock-letter span.s{width:62%}
+.pp-beige .mock-letter .lock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--ivory);font-size:.74rem;padding:7px 14px;border-radius:999px;white-space:nowrap}
+.pp-beige .mock-piece{background:var(--ivory);border:1px solid var(--gold-light);border-radius:6px;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;outline:1px solid var(--gold-light);outline-offset:-10px}
+.pp-beige .mock-piece small{font-size:.56rem;letter-spacing:.18em;color:var(--gold)}
+.pp-beige .mock-piece b{font-family:var(--serif);font-weight:400;font-size:1.9rem;color:var(--ink);margin:12px 0 4px}
+.pp-beige .mock-piece i{font-family:var(--serif);color:var(--gold);font-size:.95rem}
+.pp-beige .mock-story{background:url("../img/novios-vip-portada-800.webp") center 20%/cover;border-radius:10px;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:18px;color:var(--ivory);position:relative;overflow:hidden}
+.pp-beige .mock-story::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,33,26,.1),rgba(43,33,26,.7))}
+.pp-beige .mock-story>*{position:relative}
+.pp-beige .mock-story small{font-size:.56rem;letter-spacing:.16em}
+.pp-beige .mock-story b{font-family:var(--serif);font-weight:400;font-size:1.6rem;line-height:1}
+.pp-beige .mock-story i{font-family:var(--serif);font-size:1.6rem;color:var(--gold-light);line-height:1.1}
+.pp-beige .mock-story span{font-family:var(--serif);font-style:italic;font-size:.95rem;margin-top:8px}
+.pp-beige .pp-includes{background:var(--paper);padding:clamp(48px,7vw,80px) 0}
+.pp-beige .pp-includes ul{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px 36px}
+.pp-beige .pp-includes li{position:relative;padding-left:22px}
+.pp-beige .pp-includes li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.pp-beige .pp-final{background:var(--ink);color:var(--ivory);text-align:center;padding:clamp(64px,9vw,110px) 24px}
+.pp-beige .pp-final .eyebrow{color:var(--gold-light)}
+.pp-beige .pp-final h2{color:var(--ivory);font-size:clamp(1.9rem,3.6vw,3rem);margin:.15em 0 .3em}
+.pp-beige .pp-final p{max-width:560px;margin:0 auto;color:rgba(246,240,230,.8)}
+.pp-beige .btn.light{background:var(--ivory);color:var(--ink);border-color:var(--ivory)}
+.pp-beige .btn.ghost.light{background:transparent;color:var(--ivory);border-color:rgba(246,240,230,.6)}
+.pp-beige .pp-foot{text-align:center;font-size:.78rem;color:var(--muted);padding:22px}
+.pp-beige .pp-empty{max-width:560px;margin:14vh auto;padding:0 24px;text-align:center}
+@media (max-width:900px){
+  .pp-beige .pp-hero{grid-template-columns:1fr;min-height:0}.pp-beige .pp-hero-art{min-height:58vh;background-image:url("../img/novios-vip-portada-800.webp");background-position:center 18%}
+  .pp-beige .pp-cards,.pp-beige .pp-cards.two{grid-template-columns:1fr}.pp-beige .pp-includes ul{grid-template-columns:1fr}
+  .pp-beige .pp-table{padding:4px 18px}.pp-beige .pp-row.total div,.pp-beige .pp-row.total span{font-size:1.45rem}
+}
+.pp-beige .pp-rec{display:table;font-style:normal;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-light);padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.pp-beige .pp-dep{color:var(--gold)!important}
+.pp-beige .pp-pick{display:inline-block;margin-top:8px;font-size:.84rem;color:var(--ink);font-weight:500}
+.pp-beige .pp-sub{font-size:1.4rem;margin:34px 0 12px}
+.pp-beige .pp-table+.pp-table{margin-top:0}
+.pp-beige ul.pp-notes{list-style:none;padding:0;margin:20px 0 0}
+.pp-beige ul.pp-notes li{position:relative;padding-left:18px;margin-bottom:6px}
+.pp-beige ul.pp-notes li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;background:var(--gold-light);transform:rotate(45deg)}
