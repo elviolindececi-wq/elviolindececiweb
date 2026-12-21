@@ -123,9 +123,9 @@ export function renderV3(q, c, { app, token, preview, track, sessionToken }) {
       audio.addEventListener("timeupdate", () => { if (!playing || !audio.duration) return; playing.querySelector(".v-prog").style.width = (audio.currentTime / audio.duration) * 100 + "%"; playing.querySelector(".v-time").textContent = mmss(audio.duration - audio.currentTime); });
       audio.addEventListener("ended", () => { reset(playing); playing = null; });
     }
-    if (playing === b) { if (audio.paused) { audio.play(); b.querySelector("i").innerHTML = PAUSE; } else { audio.pause(); b.querySelector("i").innerHTML = PLAY; } return; }
+    if (playing === b) { if (audio.paused) { audio.play().catch(() => {}); b.classList.add("on"); b.querySelector("i").innerHTML = PAUSE; } else { audio.pause(); b.querySelector("i").innerHTML = PLAY; } return; }
     reset(playing); playing = b; b.classList.add("on"); b.querySelector("i").innerHTML = PAUSE;
-    audio.src = b.dataset.audio; audio.play().catch(() => reset(b)); track("propuesta_tema", { tema: b.querySelector("b").textContent });
+    audio.src = b.dataset.audio; audio.play().catch(() => { reset(b); if (playing === b) playing = null; }); track("propuesta_tema", { tema: b.querySelector("b").textContent });
   }));
   const packs = [...document.querySelectorAll(".v-pack")];
   document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
