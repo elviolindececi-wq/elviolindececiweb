@@ -1,7 +1,7 @@
 // Editor de paquetes (se usa en "Contenido de propuestas" y en cada presupuesto).
 // Cada paquete: línea, nombre, para qué es, precio, instrumentos, qué incluye (tildado o no) y si es la recomendada.
 import { $, $$, esc } from "../pwe-core.js?v=8";
-import * as Q from "../quote.js?v=6";
+import * as Q from "../quote.js?v=7";
 
 export function money(v) {
   v = String(v ?? "").trim(); if (!v) return 0;

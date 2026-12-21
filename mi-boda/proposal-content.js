@@ -40,7 +40,9 @@ const PACKS = {
   ],
   corporativo: [],
 };
-const SONGS = [{ title: "Canon in D", moment: "Entrada de la novia", url: "" }, { title: "A Thousand Years", moment: "Anillos", url: "" }, { title: "Viva la Vida", moment: "Salida de los novios", url: "" }];
+const AUD = "/mi-boda/audio/";
+const SONGS = [{ title: "Canon in D", moment: "Entrada de la novia", url: AUD + "canon-in-d.mp3" }, { title: "A Thousand Years", moment: "Anillos", url: AUD + "a-thousand-years.mp3" }, { title: "Viva la Vida", moment: "Salida de los novios", url: AUD + "viva-la-vida.mp3" }];
+export const isAudio = (u) => /\.(mp3|m4a|aac|wav|ogg)(\?|#|$)/i.test(String(u || ""));
 const EQUIPOS = [
   { photo: IMG + "propuesta/p-bose.png", name: "Bose S1 Pro", desc: "Parlante portátil e inalámbrico para música en vivo", qty: 1 },
   { photo: IMG + "propuesta/p-jbl.png", name: "JBL 12BT", desc: "Gran calidad de sonido y conexión bluetooth", qty: 2 },
@@ -70,7 +72,7 @@ export function defaultContent(type = "boda") {
         : "Gracias por pensar en nosotros para su evento. Preparamos esta propuesta para que la música acompañe cada momento y deje una impresión inolvidable en sus invitados." },
     video: { eyebrow: "Antes de decidir", title: wed ? "Escuchen cómo va a sonar su ceremonia." : xv ? "Escuchá cómo va a sonar tu fiesta." : "Escuchen cómo suena en vivo.",
       text: wed ? "Tres versiones que suelen elegir nuestras parejas. Tóquenlas y imagínense entrando." : "Algunas versiones que solemos tocar en vivo.",
-      url: "https://www.instagram.com/p/DT5sc1zEVbN/", cover: HOME + "violin-boda-ceremonia-principal-800.webp", songs: wed ? SONGS : [] },
+      url: "https://www.instagram.com/p/DT5sc1zEVbN/", cover: HOME + "violin-boda-ceremonia-principal-800.webp", songs: wed ? SONGS : SONGS.slice(0, 1).map((x) => ({ ...x, moment: xv ? "Entrada" : "En vivo" })) },
     galeria: { eyebrow: "Bodas que ya sonaron", title: "Parejas que eligieron a Ceci.", text: "", items: wed ? GALERIA : [] },
     paquetes: { eyebrow: xv ? "Tu inversión" : "Su inversión", title: xv ? "Elegí tu experiencia" : "Elijan su experiencia",
       text: wed ? "Las tres incluyen reunión de planificación, sonido profesional, asesoramiento y traslado. Cambia cuántos momentos musicalizamos y si suma piano en vivo." : "Todas incluyen sonido profesional, asesoramiento y traslado.",

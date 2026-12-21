@@ -412,7 +412,7 @@ export async function pdfFor(q, opt = {}) {
   const st = styleOf(q);
   if (st === "beige") return quotePdfBeige(q, opt);
   if (st === "deck") return quotePdf(q, opt);
-  const m = await import("./pdf-v3.js?v=1"); return m.quotePdfV3(q, opt);
+  const m = await import("./pdf-v3.js?v=2"); return m.quotePdfV3(q, opt);
 }
 
 export function pdfName(q) {

@@ -1,8 +1,8 @@
 // Panel de Ceci · Contenido de las propuestas (lo que ve el cliente en el link y en el PDF).
 // Un contenido por tipo (bodas, XV, corporativos): secciones visibles, orden, textos, fotos, video, paquetes, equipos y testimonios.
 import { sb, $, $$, esc, errText } from "../pwe-core.js?v=8";
-import { CONTENT_TYPES, SECTIONS, INSTRUMENTS, mergeContent, defaultContent } from "../proposal-content.js?v=1";
-import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=2";
+import { CONTENT_TYPES, SECTIONS, INSTRUMENTS, mergeContent, defaultContent, isAudio } from "../proposal-content.js?v=2";
+import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=3";
 
 const SB_URL = "https://otpuehfoxrlhjskncebz.supabase.co";
 const publicUrl = (path) => `${SB_URL}/storage/v1/object/public/pwe-public/${path}`;
@@ -13,7 +13,7 @@ const F = {
   portada: [["photo", "Foto de portada", "img"], ["credit", "Crédito de la foto (opcional)", "text"], ["eyebrow", "Texto chico de arriba", "text"], ["cta", "Botón", "text"]],
   carta: [["eyebrow", "Título chico", "text"], ["text", "Carta base (podés usar {p1}, {p2}, {nombres} y {fecha})", "area"], ["photo", "Foto", "img"], ["firma", "Firma", "text"]],
   video: [["eyebrow", "Título chico", "text"], ["title", "Título", "text"], ["text", "Texto", "area"], ["url", "Link del video (Instagram o YouTube)", "url"], ["cover", "Portada del video", "img"],
-    ["songs", "Canciones para escuchar", "list", [["title", "Tema", "text"], ["moment", "Momento", "text"], ["url", "Link para escuchar (opcional)", "url"]]]],
+    ["songs", "Canciones para escuchar", "list", [["title", "Tema", "text"], ["moment", "Momento", "text"], ["url", "Audio del tema", "audio"]]]],
   galeria: [["eyebrow", "Título chico", "text"], ["title", "Título", "text"], ["text", "Texto (opcional)", "area"],
     ["items", "Fotos de novios", "list", [["photo", "Foto", "img"], ["names", "Nombres de la pareja", "text"], ["credit", "Fotógrafo (opcional)", "text"]]]],
   paquetes: [["eyebrow", "Título chico", "text"], ["title", "Título", "text"], ["text", "Texto", "area"], ["items", "Paquetes base", "pkgs"]],
@@ -50,6 +50,9 @@ export async function viewContent(shell, flash) {
     if (kind === "img") return `<div class="f ct-img"><span>${label}</span><div class="ct-imgrow">${val ? `<img src="${esc(abs(val))}" alt="">` : `<div class="ct-noimg">Sin foto</div>`}
       <label class="btn ghost sm">Subir foto<input type="file" accept="image/jpeg,image/png,image/webp" data-up="${name}" hidden></label>${val ? `<button type="button" class="link" data-clear="${name}">Quitar</button>` : ""}</div>
       <input type="hidden" data-f="${name}" value="${esc(val || "")}"></div>`;
+    if (kind === "audio") return `<div class="f ct-img"><span>${label}</span><div class="ct-imgrow">${isAudio(val) ? `<audio controls preload="none" src="${esc(abs(val))}"></audio>` : `<div class="ct-noimg" style="width:auto;height:auto;padding:10px 14px">Sin audio</div>`}
+      <label class="btn ghost sm">Subir MP3<input type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/ogg" data-upa="${name}" hidden></label></div>
+      <label class="f" style="margin-top:6px"><span>o un link (Spotify, YouTube…)</span><input data-f="${name}" maxlength="400" value="${esc(val || "")}" placeholder="https://…"></label></div>`;
     if (kind === "list") return `<div class="ct-list" data-list="${name}"><p class="pk-lbl">${label}</p>${(val || []).map((it, i) => `<div class="ct-li"><div class="ct-li-act"><b>${i + 1}</b>
         <button type="button" class="link" data-mv="${name}:${i}:-1" aria-label="Subir">↑</button><button type="button" class="link" data-mv="${name}:${i}:1" aria-label="Bajar">↓</button>
         <button type="button" class="link" data-rm="${name}:${i}">Quitar</button></div>${sub.map((f) => fieldHtml(it[f[0]], f, `${name}.${i}.`)).join("")}</div>`).join("")}
@@ -112,6 +115,16 @@ export async function viewContent(shell, flash) {
         if (up.error) throw up.error;
         set(inp.dataset.up, publicUrl(path)); dirty = true; draw(); flash("Foto lista. Acordate de guardar los cambios.");
       } catch (e) { flash(errText(e), "err"); }
+    }));
+    $$("[data-upa]").forEach((inp) => (inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      if (f.size > 20 * 1024 * 1024) return flash("El audio pesa más de 20 MB. Probá con un MP3 más liviano.", "err");
+      try { collect(); } catch (e) { return flash(e.message, "err"); }
+      flash("Subiendo audio…");
+      const ext = (f.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3", path = `${type}/audio/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const up = await sb.storage.from("pwe-public").upload(path, f, { contentType: f.type || "audio/mpeg", upsert: false });
+      if (up.error) return flash(errText(up.error), "err");
+      set(inp.dataset.upa, publicUrl(path)); dirty = true; draw(); flash("Audio listo. Acordate de guardar los cambios.");
     }));
     if ($("#ct-pkgs")) { bindPkgs($("#ct-pkgs"), () => (dirty = true)); $("#ct-addpk").onclick = () => { $("#ct-pkgs").insertAdjacentHTML("beforeend", pkgCard(newCustom(), { instruments: INSTRUMENTS, group: "ctrec" })); dirty = true; }; }
     $$(".ct-ed input, .ct-ed textarea").forEach((el) => el.addEventListener("input", () => (dirty = true)));

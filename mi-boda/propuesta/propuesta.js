@@ -1,7 +1,7 @@
 // Propuesta musical pública (link privado con token). Estilo presentación: azul noche y dorado.
-import * as Q from "../quote.js?v=6";
-import { fetchContent, contentTypeOf, packagesAsOptions } from "../proposal-content.js?v=1";
-import { renderV3 } from "./v3.js?v=2";
+import * as Q from "../quote.js?v=7";
+import { fetchContent, contentTypeOf, packagesAsOptions } from "../proposal-content.js?v=2";
+import { renderV3 } from "./v3.js?v=3";
 import { MONO_D, MONO_W, MONO_H } from "../welcome-card.js?v=10";
 
 const SB = "https://otpuehfoxrlhjskncebz.supabase.co", KEY = "sb_publishable_lSkLpUm7iNYkW0iuf-8u2g_oCL1ya9t";

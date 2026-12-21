@@ -1,5 +1,5 @@
 // Propuesta pública en estilo beige (el diseño clásico de Novios VIP). La carga propuesta.js cuando el presupuesto tiene pdf_style = "beige".
-import * as Q from "../quote.js?v=6";
+import * as Q from "../quote.js?v=7";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export function renderBeige(q, { app, token, preview, paras, track, sessionToken }) {

@@ -1,6 +1,6 @@
 // Propuesta musical v3: arma la página con el contenido que Ceci edita en el panel + los datos del presupuesto.
-import * as Q from "../quote.js?v=6";
-import { fill, embedUrl } from "../proposal-content.js?v=1";
+import * as Q from "../quote.js?v=7";
+import { fill, embedUrl, isAudio } from "../proposal-content.js?v=2";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const PLAY = `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#2B211A"/></svg>`;
@@ -35,8 +35,9 @@ export function renderV3(q, c, { app, token, preview, track, sessionToken }) {
         <button class="v-play" type="button" aria-label="Reproducir el video"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#2B211A"/></svg></button>
         <span class="v-vcap">${ig ? "Reel de @elviolindececi" : "Video"} · tocá para verlo acá</span></div>` : "<div></div>"}
       <div><p class="v-eye">${esc(c.video.eyebrow)}</p><h2 class="v-h2">${F(c.video.title)}</h2><p class="v-lead">${F(c.video.text)}</p>
-      ${(c.video.songs || []).length ? `<div class="v-songs">${c.video.songs.map((s) => s.url
-        ? `<a class="v-song" href="${img(s.url)}" target="_blank" rel="noopener" data-ev="propuesta_cancion"><i>${PLAY}</i><span><b>${esc(s.title)}</b><small>${esc(s.moment)}</small></span></a>`
+      ${(c.video.songs || []).length ? `<div class="v-songs">${c.video.songs.map((s) => isAudio(s.url)
+        ? `<button class="v-song" type="button" data-audio="${img(s.url)}" aria-label="Escuchar ${esc(s.title)}"><i>${PLAY}</i><span><b>${esc(s.title)}</b><small>${esc(s.moment)}</small></span><em class="v-time"></em><span class="v-prog" aria-hidden="true"></span></button>`
+        : s.url ? `<a class="v-song" href="${img(s.url)}" target="_blank" rel="noopener" data-ev="propuesta_cancion"><i>${PLAY}</i><span><b>${esc(s.title)}</b><small>${esc(s.moment)}</small></span></a>`
         : `<button class="v-song" type="button" data-playvideo><i>${PLAY}</i><span><b>${esc(s.title)}</b><small>${esc(s.moment)}</small></span></button>`).join("")}</div>` : ""}
       </div></div></section>`; },
 
@@ -111,6 +112,21 @@ export function renderV3(q, c, { app, token, preview, track, sessionToken }) {
   const play = () => { if (!vid || vid.querySelector("iframe")) return; const f = document.createElement("iframe"); f.src = embedUrl(c.video.url); f.title = "Video de Ceci en vivo"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true; f.loading = "lazy"; vid.innerHTML = ""; vid.style.backgroundImage = "none"; vid.append(f); track("propuesta_video", {}); };
   vid?.querySelector(".v-play")?.addEventListener("click", play);
   document.querySelectorAll("[data-playvideo]").forEach((b) => b.addEventListener("click", () => { play(); vid?.scrollIntoView({ behavior: "smooth", block: "center" }); }));
+  // Temas para escuchar: un solo reproductor, play/pausa en cada tema
+  const PAUSE = `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="#2B211A"/></svg>`;
+  let audio = null, playing = null;
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  const reset = (b) => { if (!b) return; b.classList.remove("on"); b.querySelector("i").innerHTML = PLAY; b.querySelector(".v-prog").style.width = "0"; b.querySelector(".v-time").textContent = ""; };
+  document.querySelectorAll("[data-audio]").forEach((b) => b.addEventListener("click", () => {
+    if (!audio) {
+      audio = new Audio(); audio.preload = "none";
+      audio.addEventListener("timeupdate", () => { if (!playing || !audio.duration) return; playing.querySelector(".v-prog").style.width = (audio.currentTime / audio.duration) * 100 + "%"; playing.querySelector(".v-time").textContent = mmss(audio.duration - audio.currentTime); });
+      audio.addEventListener("ended", () => { reset(playing); playing = null; });
+    }
+    if (playing === b) { if (audio.paused) { audio.play(); b.querySelector("i").innerHTML = PAUSE; } else { audio.pause(); b.querySelector("i").innerHTML = PLAY; } return; }
+    reset(playing); playing = b; b.classList.add("on"); b.querySelector("i").innerHTML = PAUSE;
+    audio.src = b.dataset.audio; audio.play().catch(() => reset(b)); track("propuesta_tema", { tema: b.querySelector("b").textContent });
+  }));
   const packs = [...document.querySelectorAll(".v-pack")];
   document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));

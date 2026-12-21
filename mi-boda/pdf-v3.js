@@ -1,8 +1,8 @@
 // PDF de la propuesta con la estética actual (v3): beige cálido, Cormorant Garamond + Poppins, A4 vertical.
 // Usa el mismo contenido que la página (lo que Ceci edita en "Contenido de propuestas") + los datos del presupuesto.
 import * as WC from "./welcome-card.js?v=10";
-import * as Q from "./quote.js?v=6";
-import { fetchContent, contentTypeOf, fill } from "./proposal-content.js?v=1";
+import * as Q from "./quote.js?v=7";
+import { fetchContent, contentTypeOf, fill } from "./proposal-content.js?v=2";
 
 const SB = "https://otpuehfoxrlhjskncebz.supabase.co", KEY = "sb_publishable_lSkLpUm7iNYkW0iuf-8u2g_oCL1ya9t";
 const FONTS = { se: "V3-Cormorant-Medium.ttf", seB: "V3-Cormorant-SemiBold.ttf", seI: "V3-Cormorant-MediumItalic.ttf", sa: "V3-Poppins-Regular.ttf", saM: "V3-Poppins-Medium.ttf", saI: "V3-Poppins-Italic.ttf" };
@@ -93,7 +93,7 @@ export async function quotePdfV3(q, { url, content } = {}) {
       doc.setDrawColor("#5A4A3C"); doc.setLineWidth(0.6); doc.roundedRect(x, yy, w, 38, 8, 8, "S");
       doc.setFillColor(C.gold); doc.circle(x + 20, yy + 19, 9, "F"); doc.setFillColor(C.ink); doc.triangle(x + 17.5, yy + 14.5, x + 17.5, yy + 23.5, x + 24.5, yy + 19, "F");
       T(s.title, x + 38, yy + 17, "saM", 9, C.cr); T(s.moment, x + 38, yy + 29, "sa", 7.5, "#CDBFA9");
-      if (s.url) doc.link(x, yy, w, 38, { url: s.url });
+      if (s.url) doc.link(x, yy, w, 38, { url: new URL(s.url, "https://elviolindececi.com/").href });
       yy += 46;
     }
     foot(true);
