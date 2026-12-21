@@ -35,7 +35,11 @@ export const isWedding = (q) => evType(q) === "boda";
 export const catalogFor = (type) => CATALOG.filter((c) => c.type === type);
 // "la música de su boda" / "de tus XV" / "de su evento"
 export const eventOf = (q) => ({ boda: "su boda", xv: "tus XV", corporativo: "su evento", otro: "su evento" })[evType(q)];
-export const optionLabel = (o) => `${LINES[o.line]?.title || "Experiencia"} · ${o.tier}`;
+LINES.esencial.short = "Esencial · violín"; LINES.signature.short = "Signature · violín y piano"; LINES.xv.short = "XV · violín en vivo";
+LINES.custom = { title: "Formato a medida", sub: "", tagline: "Un formato pensado especialmente para ustedes.", short: "A medida" };
+// Línea de un paquete: código conocido (esencial, signature, xv, custom) o texto libre que escribe Ceci.
+export const lineInfo = (ln) => LINES[ln] || { title: String(ln || "Experiencias"), sub: "", tagline: "", short: String(ln || "") };
+export const optionLabel = (o) => `${lineInfo(o.line).title} · ${o.tier}`;
 
 export const PROCESS_XV = [
   ["Contacto inicial", "Nos comunicamos con vos para conocer tus necesidades y presupuesto, y agendamos una reunión."],
@@ -73,7 +77,14 @@ export const fmtDay = (d) => (d ? new Intl.DateTimeFormat("es-PY", { day: "numer
 export const isTeam = (q) => q?.violinist === "equipo";
 export const playerName = (q) => (isTeam(q) ? (q.violinist_name || "nuestra violinista") : "Ceci");
 export const couple = (q) => (q && q.event_type && q.event_type !== "boda" ? String(q.partner1 || "").trim() : [q.partner1, q.partner2].map((s) => String(s || "").trim()).filter(Boolean).join(" & "));
-const clean = (i) => ({ kind: i.kind === "option" ? "option" : "item", key: i.key || "", line: i.line || "", tier: i.tier || "", label: String(i.label || "").trim(), scope: String(i.scope || "").trim(), detail: String(i.detail || "").trim(), amount: Number(i.amount) || 0, featured: !!i.featured });
+const strs = (a) => (Array.isArray(a) ? a : []).map((x) => String(x || "").trim()).filter(Boolean);
+const incs = (a) => (Array.isArray(a) ? a : []).map((x) => ({ t: String(x?.t || "").trim(), on: x?.on !== false })).filter((x) => x.t);
+const clean = (i) => {
+  const instruments = strs(i.instruments), includes = incs(i.includes);
+  let detail = String(i.detail || "").trim();
+  if (!detail && (includes.length || instruments.length)) detail = [instruments.length ? instruments.join(" + ") + " en vivo" : "", ...includes.filter((x) => x.on).map((x) => x.t)].filter(Boolean).join(". ") + ".";
+  return { kind: i.kind === "option" ? "option" : "item", key: i.key || "", line: i.line || "", tier: i.tier || "", label: String(i.label || "").trim(), scope: String(i.scope || "").trim(), detail, amount: Number(i.amount) || 0, featured: !!i.featured, instruments, includes };
+};
 export const optionsOf = (q) => (q.items || []).map(clean).filter((i) => i.kind === "option");
 export function totals(q) {
   const items = (q.items || []).map(clean).filter((i) => i.kind === "item" && i.label);
@@ -264,7 +275,7 @@ export async function quotePdf(q, { url, base = new URL("./", import.meta.url).h
   // 7 · Experiencias (una página por línea, columnas como el deck)
   const lines = [...new Set(opts.map((o) => o.line))];
   for (const ln of lines) {
-    await page("bg08.jpg"); const L = LINES[ln] || { title: "Experiencias", sub: "", tagline: "" };
+    await page("bg08.jpg"); const L = lineInfo(ln);
     if (L.badge) { const m = await pic("medal.png", { png: true }); if (m) doc.addImage(m.data, "PNG", 630, 6, 72, 72 * m.h / m.w, "medal", "FAST"); }
     title(L.title, 62, L.sub ? `(${L.sub})` : "");
     if (L.tagline) para(L.tagline, W / 2, 92, 560, 10, C.soft);

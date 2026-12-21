@@ -1,5 +1,7 @@
 // Propuesta musical pública (link privado con token). Estilo presentación: azul noche y dorado.
-import * as Q from "../quote.js?v=4";
+import * as Q from "../quote.js?v=5";
+import { fetchContent, contentTypeOf, packagesAsOptions } from "../proposal-content.js?v=1";
+import { renderV3 } from "./v3.js?v=1";
 import { MONO_D, MONO_W, MONO_H } from "../welcome-card.js?v=10";
 
 const SB = "https://otpuehfoxrlhjskncebz.supabase.co", KEY = "sb_publishable_lSkLpUm7iNYkW0iuf-8u2g_oCL1ya9t";
@@ -19,7 +21,16 @@ const ribbons = (v = 0) => `<div class="pp-ribbons" aria-hidden="true"><svg view
 function sessionToken() {
   try { const raw = localStorage.getItem("sb-otpuehfoxrlhjskncebz-auth-token"); const s = raw && JSON.parse(raw); return s?.access_token && s.expires_at * 1000 > Date.now() ? s.access_token : null; } catch (e) { return null; }
 }
+async function demo(type) {
+  const ty = ["boda", "xv", "corporativo"].includes(type) ? type : "boda", at = sessionToken();
+  const c = await fetchContent(ty, { url: SB, key: KEY, token: at });
+  const day = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Asuncion" }).format(new Date(Date.now() + n * 86400000));
+  const q = { event_type: ty, partner1: ty === "boda" ? "Laura" : ty === "xv" ? "Martina" : "Empresa Ejemplo", partner2: ty === "boda" ? "Andrés" : "", event_date: day(285), venue: "Estancia La Fortuna", city: "San Bernardino",
+    violinist: "ceci", items: packagesAsOptions(c), discount: 0, currency: "PYG", deposit_pct: 50, valid_until: day(15), status: "sent", pdf_style: "deck", token: "demo" };
+  renderV3(q, c, { app, token: "demo", preview: true, track: () => {}, sessionToken: () => true });
+}
 async function load() {
+  if (params.get("demo")) return demo(params.get("demo"));
   if (token.length < 32) return notFound();
   const at = sessionToken();
   let q = null;
@@ -30,12 +41,8 @@ async function load() {
   } catch (e) { return fail(); }
   if (!q) return notFound();
   q.token = token;
-  if (q.pdf_style === "beige") {
-    document.body.classList.replace("pp-deck", "pp-beige");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#f6f0e6");
-    const m = await import("./beige.js?v=1");
-    m.renderBeige(q, { app, token, preview, paras, track, sessionToken });
-  } else render(q);
+  const c = await fetchContent(contentTypeOf(q.event_type), { url: SB, key: KEY, token: at });
+  renderV3(q, c, { app, token, preview, track, sessionToken });
   track("propuesta_vista", { event_type: q.event_type, violinist: q.violinist });
 }
 function notFound() {

@@ -1,6 +1,13 @@
 // Panel de Ceci · Presupuestos (bodas, XV años, corporativos) + CRM de seguimiento
 import { sb, $, $$, esc, errText } from "../pwe-core.js?v=8";
-import * as Q from "../quote.js?v=4";
+import * as Q from "../quote.js?v=5";
+import { mergeContent, contentTypeOf, packagesAsOptions, INSTRUMENTS, fill } from "../proposal-content.js?v=1";
+import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=1";
+
+export async function contentFor(eventType) {
+  const t = contentTypeOf(eventType), r = await sb.from("pwe_content").select("data").eq("event_type", t).maybeSingle();
+  return mergeContent(t, r.data?.data);
+}
 
 const STATUS = { draft: ["Borrador", ""], sent: ["Enviado", "vigente"], accepted: ["Vendido", "done"], declined: ["Perdido", ""] };
 const CURRENCIES = ["PYG", "USD", "BRL", "ARS", "EUR"];
@@ -127,7 +134,7 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
   let q, pays = [], wedPaid = 0;
   if (id === "nuevo") {
     const ty = sessionStorage.getItem("q_new_type") || "boda";
-    q = { event_type: ty, partner1: "", partner2: "", items: Q.catalogFor(ty).map((c) => ({ ...c, kind: "option", label: Q.optionLabel(c) })), discount: 0, currency: "PYG", deposit_pct: 50, valid_until: todayPlus(15), violinist: ty === "boda" ? "ceci" : "equipo", status: "draft" };
+    q = { event_type: ty, partner1: "", partner2: "", items: packagesAsOptions(await contentFor(ty)), discount: 0, currency: "PYG", deposit_pct: 50, valid_until: todayPlus(15), violinist: ty === "boda" ? "ceci" : "equipo", status: "draft" };
   } else {
     shell(`<p class="loading">Cargando presupuesto…</p>`);
     const r = await sb.from("pwe_quotes").select("*").eq("id", id).maybeSingle();
@@ -138,13 +145,14 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
   }
   const saved = !!q.id, link = saved ? Q.QUOTE_URL + q.token : "", ty = Q.evType(q), cur = q.currency || "PYG";
   const opts = Q.optionsOf(q), sold = Q.quoteValue(q), paid = pays.reduce((a, x) => a + Number(x.amount), 0) + wedPaid;
-  const catalog = Q.catalogFor(ty);
+  const content = await contentFor(ty);
+  const rawOpts = (q.items || []).filter((i) => i && i.kind === "option");
+  const savedKeys = new Set(rawOpts.map((o) => o.key));
+  const pkList = [...(saved ? rawOpts.map((o) => ({ ...Q.optionsOf({ items: [o] })[0], key: o.key, _on: true })) : packagesAsOptions(content).map((o) => ({ ...o, _on: true }))),
+    ...(saved ? packagesAsOptions(content).filter((o) => !savedKeys.has(o.key)).map((o) => ({ ...o, featured: false, _on: false })) : [])];
+  const instVocab = [...new Set([...(content.amedida.instruments || []), ...INSTRUMENTS])];
+  const hasPk = pkList.length > 0;
   const nameLbl = ty === "boda" ? ["Integrante 1", "Integrante 2"] : ty === "xv" ? ["Quinceañera", "Contacto (mamá, papá…)"] : ["Empresa o cliente", "Persona de contacto"];
-  const optRow = (c, o) => `<div class="q-opt ${o ? "on" : ""}" data-key="${c.key}">
-      <label class="q-opt-chk"><input type="checkbox" class="oc" ${o ? "checked" : ""}> <b>${esc(Q.LINES[c.line].title)} · ${esc(c.tier)}</b><small>${esc(c.scope)}</small></label>
-      <label class="q-opt-amt"><span class="sr">Precio</span><input class="oa" inputmode="decimal" value="${fmtIn(o ? o.amount : c.amount, cur)}"></label>
-      <label class="q-opt-rec"><input type="radio" name="featured" class="of" ${o?.featured ? "checked" : ""}> Recomendada</label></div>`;
-
   shell(`<p><a href="#presupuestos" class="link-plain">← Presupuestos</a> · <a href="#crm" class="link-plain">Tablero comercial</a></p>
     <header class="page-head"><div><p class="eyebrow">${saved ? `${esc(Q.EVENT_TYPES[ty])} · <span class="st ${STATUS[q.status][1]}">${STATUS[q.status][0]}</span>${q.view_count ? ` · visto ${q.view_count} ${q.view_count === 1 ? "vez" : "veces"}` : ""}` : "Nuevo presupuesto"}</p>
       <h1>${saved ? esc(Q.couple(q)) : "Propuesta musical"}</h1></div></header>
@@ -164,10 +172,11 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
       <label class="f"><span>¿Cómo llegó?</span><input name="source" maxlength="40" list="qsrc" value="${esc(q.source)}" placeholder="Instagram, referido…"></label><datalist id="qsrc">${Q.SOURCES.map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
 
       <h2 style="margin-top:22px">Experiencias para elegir</h2>
-      <p class="muted" style="margin-top:-6px">${catalog.length ? "El cliente ve estas opciones con su precio y seña. Marcá cuáles mostrar, ajustá precios y elegí cuál recomendás." : "Para este tipo de evento no hay catálogo: cargá la propuesta con los conceptos de abajo."}</p>
-      <div id="opts">${catalog.map((c) => optRow(c, opts.find((o) => o.key === c.key))).join("")}</div>
+      <p class="muted" style="margin-top:-6px">El cliente ve estos paquetes lado a lado, con su seña. Marcá cuáles mostrar, ajustá nombre, precio, instrumentos y qué incluye, y elegí cuál recomendás. Los paquetes base se editan en “Contenido de propuestas”.</p>
+      <div id="opts">${pkList.map((p) => pkgCard(p, { cur, instruments: instVocab, withShow: true })).join("")}</div>${linesDatalist()}
+      <p><button type="button" class="btn ghost sm" id="addpk">+ Paquete a medida</button></p>
 
-      <h2 style="margin-top:22px">Propuesta cerrada${catalog.length ? " (opcional)" : ""}</h2>
+      <h2 style="margin-top:22px">Propuesta cerrada${hasPk ? " (opcional)" : ""}</h2>
       <p class="muted" style="margin-top:-6px">Conceptos que suman un total (un paquete a medida o adicionales).</p>
       <div id="items"></div>
       <p><button type="button" class="btn ghost sm" id="add">+ Agregar concepto</button></p>
@@ -177,12 +186,12 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
       <p class="q-sum" id="sum"></p>
       <label class="f"><span>Válido hasta</span><input name="valid_until" type="date" value="${esc(q.valid_until || "")}"></label>
 
-      <h2 style="margin-top:22px">Diseño de la propuesta</h2>
-      <p class="muted" style="margin-top:-6px">Se aplica al link y al PDF que recibe el cliente.</p>
+      <h2 style="margin-top:22px">Diseño del PDF</h2>
+      <p class="muted" style="margin-top:-6px">El link siempre muestra la propuesta nueva. Esto elige cómo sale el PDF que se descarga.</p>
       <div class="q-style">${Object.entries(Q.PDF_STYLES).map(([k, l]) => `<label class="q-sty ${k}"><input type="radio" name="pdf_style" value="${k}" ${(q.pdf_style || "deck") === k ? "checked" : ""}><span class="sw"></span><b>${esc(l)}</b><small>${k === "deck" ? "Como la presentación: azul noche, cintas doradas, paquetes y testimonios." : "Carta de Ceci en beige, con la foto de portada y la primicia Novios VIP."}</small></label>`).join("")}</div>
 
       <h2 style="margin-top:22px">Textos</h2>
-      <label class="f"><span>Propuesta de valor (la ve el cliente)</span><textarea name="intro" rows="5" maxlength="3000" placeholder="${esc(Q.defaultIntro(q))}">${esc(q.intro || "")}</textarea></label>
+      <label class="f"><span>Carta para el cliente (vacía = la carta base de “Contenido de propuestas”)</span><textarea name="intro" rows="5" maxlength="3000" placeholder="${esc(fill(content.carta.text, { p1: q.partner1 || "[nombre]", p2: q.partner2 || "[nombre]", nombres: Q.couple(q), fecha: q.event_date ? Q.fmtDay(q.event_date) : "su fecha" }))}">${esc(q.intro || "")}</textarea></label>
       <label class="f"><span>Importante (una condición por línea)</span><textarea name="notes" rows="5" maxlength="3000" placeholder="${esc(Q.defaultNotes(q))}">${esc(q.notes || "")}</textarea></label>
 
       <h2 style="margin-top:22px">Seguimiento</h2>
@@ -231,12 +240,12 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
   $$("[data-ty]", form).forEach((b) => (b.onclick = async () => {
     if (b.dataset.ty === ty) return;
     if (!saved) { sessionStorage.setItem("q_new_type", b.dataset.ty); return viewQuote("nuevo", shell, flash, { onConvert }); }
-    const items = [...Q.catalogFor(b.dataset.ty).map((c) => ({ ...c, kind: "option", label: Q.optionLabel(c) })), ...Q.totals(q).items];
+    const items = [...packagesAsOptions(await contentFor(b.dataset.ty)), ...Q.totals(q).items];
     const { error } = await sb.from("pwe_quotes").update({ event_type: b.dataset.ty, items }).eq("id", q.id);
     if (error) return flash(errText(error), "err"); flash("Cambiaste el tipo de evento: revisá las experiencias y los textos."); again();
   }));
   const rows = () => $$(".q-item", form).map((r) => ({ kind: "item", label: $(".ql", r).value.trim(), detail: $(".qd", r).value.trim(), amount: money($(".qa", r).value) }));
-  const optRows = () => $$(".q-opt", form).filter((r) => $(".oc", r).checked).map((r) => { const c = catalog.find((x) => x.key === r.dataset.key); return { kind: "option", key: c.key, line: c.line, tier: c.tier, label: Q.optionLabel(c), scope: c.scope, detail: c.detail, amount: money($(".oa", r).value), featured: $(".of", r).checked }; });
+  const optRows = () => readPkgs($("#opts"), { withShow: true }).list;
   const drawItems = (items) => {
     $("#items").innerHTML = items.map((i, n) => `<div class="q-item"><div class="row2"><label class="f"><span>Concepto</span><input class="ql" list="qsv" maxlength="80" value="${esc(i.label)}"></label>
       <label class="f"><span>Monto</span><input class="qa" inputmode="decimal" value="${typeof i.amount === "number" ? fmtIn(i.amount, form.currency.value) : esc(i.amount || "")}" placeholder="0"></label></div>
@@ -254,13 +263,14 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
       intro: fd.get("intro").trim() || null, notes: fd.get("notes").trim() || null, next_action_on: fd.get("next_action_on") || null, next_action: fd.get("next_action").trim() || null, pdf_style: fd.get("pdf_style") === "beige" ? "beige" : "deck" };
   };
   const bad = (d) => d.items.some((i) => Number.isNaN(i.amount)) || Number.isNaN(d.discount);
+  bindPkgs($("#opts"), () => sum());
+  $("#addpk").onclick = () => { $("#opts").insertAdjacentHTML("beforeend", pkgCard({ ...newCustom(), _on: true }, { cur, instruments: instVocab, withShow: true })); $("#opts .pk:last-child .pk-scope").focus(); sum(); };
   const sum = () => {
     const d = read(); if (bad(d)) return ($("#sum").innerHTML = `<span class="err">Revisá los montos: usá solo números.</span>`);
-    $$(".q-opt", form).forEach((r) => r.classList.toggle("on", $(".oc", r).checked));
     const t = Q.totals(d), o = d.items.filter((i) => i.kind === "option");
     $("#sum").innerHTML = [o.length ? `${o.length} ${o.length === 1 ? "experiencia" : "experiencias"} para elegir` : "", t.total ? `Propuesta cerrada <b>${Q.fmtMoney(t.total, d.currency)}</b>${d.deposit_pct ? ` · seña ${Q.fmtMoney(t.deposit, d.currency)}` : ""}` : ""].filter(Boolean).join(" · ") || "Marcá al menos una experiencia o agregá un concepto.";
   };
-  drawItems(Q.totals(q).items.length ? Q.totals(q).items.map((i) => ({ ...i })) : catalog.length ? [] : [{ label: "", detail: "", amount: "" }]);
+  drawItems(Q.totals(q).items.length ? Q.totals(q).items.map((i) => ({ ...i })) : hasPk ? [] : [{ label: "", detail: "", amount: "" }]);
   $("#add").onclick = () => { drawItems([...rows(), { label: "", detail: "", amount: "" }]); sum(); $$(".ql", form).pop().focus(); };
   form.addEventListener("input", sum); form.addEventListener("change", sum); sum();
 
