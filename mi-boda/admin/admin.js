@@ -2,7 +2,7 @@
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
 import { renderSoundtrack } from "../soundtrack.js?v=10";
 import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=11";
-import { viewQuotes, viewQuote, viewCrm } from "./quotes-admin.js?v=6";
+import { viewQuotes, viewQuote, viewCrm } from "./quotes-admin.js?v=7";
 import { viewContent } from "./content-admin.js?v=2";
 
 const app = $("#app");

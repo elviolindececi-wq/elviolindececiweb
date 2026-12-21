@@ -67,14 +67,15 @@ export async function viewQuotes(shell, flash) {
       <p class="muted">Bodas, XV años y corporativos. Se envían por WhatsApp con un link privado y se siguen desde el <a href="#crm">tablero comercial</a>.</p></div>
       <a class="btn" href="#presupuesto/nuevo">Nuevo presupuesto</a></header>
     <div class="q-filters">${tabs.map(([k, l]) => `<button type="button" data-f="${k}" class="${filt === k ? "on" : ""}">${l} <b>${data.filter((q) => match(q, k)).length}</b></button>`).join("")}</div>
-    <section class="card" style="overflow-x:auto">${rows.length ? `<table class="table"><thead><tr><th>Cliente</th><th>Evento</th><th>Fecha</th><th style="text-align:right">Valor</th><th>Estado</th><th>Vistas</th><th>Próxima acción</th></tr></thead><tbody>
+    <section class="card" style="overflow-x:auto">${rows.length ? `<table class="table"><thead><tr><th>Cliente</th><th>Evento</th><th>Fecha</th><th style="text-align:right">Valor</th><th>Estado</th><th>Vistas</th><th>Próxima acción</th><th></th></tr></thead><tbody>
       ${rows.map((q) => { const f = followUp(q), st = stage(q);
-        return `<tr data-q="${q.id}" tabindex="0"><td><b>${esc(Q.couple(q))}</b>${q.client_phone ? `<br><span class="muted">${esc(q.client_phone)}</span>` : ""}</td>
+        return `<tr data-q="${q.id}" tabindex="0"><td><a class="q-name" href="#presupuesto/${q.id}"><b>${esc(Q.couple(q))}</b></a>${q.client_phone ? `<br><span class="muted">${esc(q.client_phone)}</span>` : ""}</td>
         <td>${evChip(q)}<br><span class="muted">${Q.isTeam(q) ? `Equipo · ${esc(q.violinist_name || "a asignar")}` : "Ceci"}</span></td><td>${esc(Q.fmtDay(q.event_date) || "—")}</td>
         <td style="text-align:right">${Q.fmtMoney(q._value, q.currency)}${st === "won" ? `<br><span class="muted">cobrado ${Q.fmtMoney(q._paid, q.currency)}</span>` : ""}</td>
         <td><span class="st ${STATUS[q.status][1]}">${st === "expired" ? "Vencido" : STATUS[q.status][0]}</span></td>
         <td>${q.view_count ? `${q.view_count}<br><span class="muted">${short(q.viewed_at)}</span>` : "—"}</td>
-        <td>${f ? `<span class="fu l${f.lvl}">${esc(f.txt)}</span>` : q.next_action_on ? `<span class="muted">${esc(Q.fmtDay(q.next_action_on))}${q.next_action ? " · " + esc(q.next_action) : ""}</span>` : "—"}</td></tr>`; }).join("")}</tbody></table>`
+        <td>${f ? `<span class="fu l${f.lvl}">${esc(f.txt)}</span>` : q.next_action_on ? `<span class="muted">${esc(Q.fmtDay(q.next_action_on))}${q.next_action ? " · " + esc(q.next_action) : ""}</span>` : "—"}</td>
+        <td style="text-align:right;white-space:nowrap"><a class="btn ghost sm" href="#presupuesto/${q.id}">Abrir y editar</a></td></tr>`; }).join("")}</tbody></table>`
       : `<p class="muted">${data.length ? "No hay presupuestos en este filtro." : "Todavía no hay presupuestos. Creá el primero con “Nuevo presupuesto”."}</p>`}</section>`);
   $$("[data-f]").forEach((b) => (b.onclick = () => { sessionStorage.setItem("q_filter", b.dataset.f); viewQuotes(shell, flash); }));
   $$("tr[data-q]").forEach((r) => { r.onclick = () => (location.hash = "#presupuesto/" + r.dataset.q); r.onkeydown = (e) => e.key === "Enter" && r.click(); });

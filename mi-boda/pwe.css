@@ -567,3 +567,5 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 .q-style{grid-template-columns:repeat(3,1fr)}
 .q-sty.v3 .sw{background:linear-gradient(90deg,#8a6d52 0 40%,#F6F0E6 40%);outline:1px solid #C9A97A;outline-offset:-4px}
 @media (max-width:900px){.q-style{grid-template-columns:1fr}}
+tr[data-q]{cursor:pointer}tr[data-q]:hover td{background:rgba(217,191,152,.12)}
+.q-name{color:inherit;text-decoration:none}.q-name:hover b{text-decoration:underline}
