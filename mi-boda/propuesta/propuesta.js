@@ -1,7 +1,7 @@
 // Propuesta musical pública (link privado con token). Estilo presentación: azul noche y dorado.
-import * as Q from "../quote.js?v=7";
+import * as Q from "../quote.js?v=8";
 import { fetchContent, contentTypeOf, packagesAsOptions } from "../proposal-content.js?v=2";
-import { renderV3 } from "./v3.js?v=4";
+import { renderV3 } from "./v3.js?v=5";
 import { MONO_D, MONO_W, MONO_H } from "../welcome-card.js?v=10";
 
 const SB = "https://otpuehfoxrlhjskncebz.supabase.co", KEY = "sb_publishable_lSkLpUm7iNYkW0iuf-8u2g_oCL1ya9t";
@@ -18,8 +18,19 @@ const ribbons = (v = 0) => `<div class="pp-ribbons" aria-hidden="true"><svg view
      <path d="M1220 960 C 1300 820, 1380 740, 1480 700" stroke="url(#g${v})" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M1120 960 C 1250 760, 1350 660, 1480 620" stroke="#E3BE85" stroke-width="1.4" fill="none" opacity=".6"/>`}
   </svg></div>`;
 
+const SKEY = "sb-otpuehfoxrlhjskncebz-auth-token";
+async function ensureSession() {
+  try {
+    const raw = localStorage.getItem(SKEY); const s = raw && JSON.parse(raw);
+    if (!s?.refresh_token || (s.access_token && s.expires_at * 1000 > Date.now() + 30000)) return;
+    const r = await fetch(`${SB}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+    if (!r.ok) return;
+    const n = await r.json();
+    if (n?.access_token) localStorage.setItem(SKEY, JSON.stringify({ ...s, ...n, expires_at: n.expires_at || Math.floor(Date.now() / 1000) + (n.expires_in || 3600) }));
+  } catch (e) { /* sin sesión: se ve como cliente */ }
+}
 function sessionToken() {
-  try { const raw = localStorage.getItem("sb-otpuehfoxrlhjskncebz-auth-token"); const s = raw && JSON.parse(raw); return s?.access_token && s.expires_at * 1000 > Date.now() ? s.access_token : null; } catch (e) { return null; }
+  try { const raw = localStorage.getItem(SKEY); const s = raw && JSON.parse(raw); return s?.access_token && s.expires_at * 1000 > Date.now() ? s.access_token : null; } catch (e) { return null; }
 }
 async function demo(type) {
   const ty = ["boda", "xv", "corporativo"].includes(type) ? type : "boda", at = sessionToken();
@@ -32,14 +43,19 @@ async function demo(type) {
 async function load() {
   if (params.get("demo")) return demo(params.get("demo"));
   if (token.length < 32) return notFound();
+  if (preview) await ensureSession();
   const at = sessionToken();
   let q = null;
+  const ask = (auth) => fetch(`${SB}/rest/v1/rpc/pwe_quote_public`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", ...(auth ? { Authorization: "Bearer " + auth } : {}) },
+    body: JSON.stringify({ p_token: token, p_count: !preview && !auth }) });
   try {
-    const r = await fetch(`${SB}/rest/v1/rpc/pwe_quote_public`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", ...(at ? { Authorization: "Bearer " + at } : {}) },
-      body: JSON.stringify({ p_token: token, p_count: !preview && !at }) });
+    let r = await ask(at);
+    // Sesión vencida o inválida en este navegador: se reintenta como cliente para no mostrar "no encontramos".
+    if (!r.ok && at && (r.status === 401 || r.status === 403)) r = await ask(null);
     if (r.ok) q = await r.json();
+    else if (r.status >= 500) return fail();
   } catch (e) { return fail(); }
-  if (!q) return notFound();
+  if (!q) return preview && !at ? needLogin() : notFound();
   q.token = token;
   const c = await fetchContent(contentTypeOf(q.event_type), { url: SB, key: KEY, token: at });
   renderV3(q, c, { app, token, preview, track, sessionToken });
@@ -49,6 +65,11 @@ function notFound() {
   app.innerHTML = `<main class="pp-empty"><p class="eyebrow">El violín de Ceci</p><h1>No encontramos esta propuesta.</h1>
     <p>Puede que el link esté incompleto o que la propuesta todavía no esté lista. Escribinos y te la reenviamos.</p>
     <p><a class="btn" href="https://wa.me/${Q.CECI_PHONE}" target="_blank" rel="noopener">Escribir por WhatsApp</a></p></main>`;
+}
+function needLogin() {
+  app.innerHTML = `<main class="pp-empty"><p class="eyebrow">Vista previa</p><h1>Iniciá sesión para ver este borrador.</h1>
+    <p>Los borradores solo los ve Ceci. Abrí el panel, entrá con tu cuenta y volvé a tocar “Vista previa”.</p>
+    <p><a class="btn" href="../admin/#presupuestos">Ir al panel</a></p></main>`;
 }
 function fail() { app.innerHTML = `<main class="pp-empty"><h1>No pudimos cargar la propuesta.</h1><p>Revisá tu conexión y volvé a intentar.</p><p><button class="btn" onclick="location.reload()">Reintentar</button></p></main>`; }
 

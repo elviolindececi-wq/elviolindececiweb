@@ -1,8 +1,8 @@
 // Panel de Ceci · Presupuestos (bodas, XV años, corporativos) + CRM de seguimiento
 import { sb, $, $$, esc, errText } from "../pwe-core.js?v=8";
-import * as Q from "../quote.js?v=7";
+import * as Q from "../quote.js?v=8";
 import { mergeContent, contentTypeOf, packagesAsOptions, INSTRUMENTS, fill } from "../proposal-content.js?v=2";
-import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=3";
+import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=4";
 
 export async function contentFor(eventType) {
   const t = contentTypeOf(eventType), r = await sb.from("pwe_content").select("data").eq("event_type", t).maybeSingle();
@@ -193,6 +193,7 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
 
       <h2 style="margin-top:22px">Textos</h2>
       <label class="f"><span>Carta para el cliente (vacía = la carta base de “Contenido de propuestas”)</span><textarea name="intro" rows="5" maxlength="3000" placeholder="${esc(fill(content.carta.text, { p1: q.partner1 || "[nombre]", p2: q.partner2 || "[nombre]", nombres: Q.couple(q), fecha: q.event_date ? Q.fmtDay(q.event_date) : "su fecha" }))}">${esc(q.intro || "")}</textarea></label>
+      <label class="f"><span>Observaciones (opcional, se muestran en la propuesta y en el PDF)</span><textarea name="observations" rows="4" maxlength="3000" placeholder="Ej.: Incluye traslado a San Bernardino. El ensayo previo se coordina con la planner.">${esc(q.observations || "")}</textarea></label>
       <label class="f"><span>Importante (una condición por línea)</span><textarea name="notes" rows="5" maxlength="3000" placeholder="${esc(Q.defaultNotes(q))}">${esc(q.notes || "")}</textarea></label>
 
       <h2 style="margin-top:22px">Seguimiento</h2>
@@ -261,7 +262,7 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
       violinist: fd.get("violinist") === "equipo" ? "equipo" : "ceci", violinist_name: fd.get("violinist") === "equipo" ? fd.get("violinist_name").trim() || null : null,
       source: fd.get("source").trim() || null, items, discount: money(fd.get("discount")), currency: fd.get("currency"),
       deposit_pct: Math.max(0, Math.min(100, parseInt(fd.get("deposit_pct") || "0", 10) || 0)), valid_until: fd.get("valid_until") || null,
-      intro: fd.get("intro").trim() || null, notes: fd.get("notes").trim() || null, next_action_on: fd.get("next_action_on") || null, next_action: fd.get("next_action").trim() || null, pdf_style: ["deck", "beige"].includes(fd.get("pdf_style")) ? fd.get("pdf_style") : "v3" };
+      intro: fd.get("intro").trim() || null, notes: fd.get("notes").trim() || null, observations: fd.get("observations").trim() || null, next_action_on: fd.get("next_action_on") || null, next_action: fd.get("next_action").trim() || null, pdf_style: ["deck", "beige"].includes(fd.get("pdf_style")) ? fd.get("pdf_style") : "v3" };
   };
   const bad = (d) => d.items.some((i) => Number.isNaN(i.amount)) || Number.isNaN(d.discount);
   bindPkgs($("#opts"), () => sum());

@@ -159,3 +159,7 @@
   .pp-v3 .v-custom{padding:22px}
   .pp-v3 .v-hero-act .v-btn{flex:1}
 }
+.pp-v3 .v-obs{margin:28px auto 0;max-width:760px;padding:22px 26px;background:var(--cr);border:1px solid var(--li);border-radius:14px}
+.pp-v3 .v-obs .v-eye{margin:0 0 8px}
+.pp-v3 .v-obs p:not(.v-eye){margin:0 0 6px;font-size:15px;line-height:1.6;color:var(--ink)}
+.pp-v3 .pp-empty a.btn{color:var(--cr)}

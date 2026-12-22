@@ -1,5 +1,5 @@
 // Propuesta pública en estilo beige (el diseño clásico de Novios VIP). La carga propuesta.js cuando el presupuesto tiene pdf_style = "beige".
-import * as Q from "../quote.js?v=7";
+import * as Q from "../quote.js?v=8";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export function renderBeige(q, { app, token, preview, paras, track, sessionToken }) {
@@ -46,6 +46,7 @@ export function renderBeige(q, { app, token, preview, paras, track, sessionToken
         <div class="pp-row sub"><div>Saldo</div><span>${Q.fmtMoney(t.balance, cur)}</span></div>` : ""}
       </div>` : ""}
       ${q.valid_until ? `<p class="pp-valid ${expired ? "late" : ""}">${expired ? `Esta propuesta venció el ${Q.fmtDay(q.valid_until)}. Escribinos y la actualizamos.` : left === 0 ? "Esta propuesta vence hoy." : `Propuesta válida hasta el ${Q.fmtDay(q.valid_until)} · ${left === 1 ? "queda 1 día" : `quedan ${left} días`}.`}</p>` : ""}
+      ${Q.obsList(q).length ? `<div class="pp-obs"><h3>Observaciones</h3>${Q.obsList(q).map((o) => `<p>${esc(o)}</p>`).join("")}</div>` : ""}
       <ul class="pp-notes">${Q.notesList(q).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
     </div>
   </section>

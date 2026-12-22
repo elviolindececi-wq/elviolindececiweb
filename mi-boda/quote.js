@@ -128,6 +128,7 @@ export const NOTES_CORP = [
   "Este presupuesto tiene validez de 15 días.",
 ].join("\n");
 export const defaultNotes = (q) => ({ boda: DEFAULT_NOTES, xv: NOTES_XV, corporativo: NOTES_CORP, otro: NOTES_CORP })[evType(q)];
+export const obsList = (q) => String(q.observations || "").split(/\n+/).map((s) => s.trim()).filter(Boolean);
 export const notesList = (q) => String(q.notes || defaultNotes(q)).split(/\n+/).map((s) => s.replace(/^[•\-–·\s]+/, "").trim()).filter(Boolean);
 
 export function includes(q) {
@@ -311,7 +312,9 @@ export async function quotePdf(q, { url, base = new URL("./", import.meta.url).h
   { title("Importante", 62); let y = 112; const notes = notesList(q); if (q.valid_until) notes.push(`Esta propuesta es válida hasta el ${fmtDay(q.valid_until)}.`);
     for (const n of notes) { doc.setFillColor(C.ink); doc.circle(82, y - 3, 1.6, "F"); y = para(n, 92, y, 540, 10, C.ink, "left", 1.4) + 6; }
     if (wed && !team) { y += 14; T("Lo que incluye ser Novios VIP", 82, y, "serifI", 15, C.gold); y += 20;
-      for (const n of includes(q)) { doc.setFillColor(C.gold); doc.circle(84, y - 3, 1.4, "F"); y = para(n, 92, y, 540, 9.5, C.soft, "left", 1.35) + 4; } } }
+      for (const n of includes(q)) { doc.setFillColor(C.gold); doc.circle(84, y - 3, 1.4, "F"); y = para(n, 92, y, 540, 9.5, C.soft, "left", 1.35) + 4; } }
+    if (obsList(q).length) { y += 14; T("Observaciones", 82, y, "serifI", 15, C.gold); y += 20;
+      for (const o of obsList(q)) y = para(o, 82, y, 550, 10, C.ink, "left", 1.4) + 5; } }
 
   // 10 · Testimonios (fotos en blanco y negro alternadas, como el deck)
   await page("bg11.jpg");
@@ -398,6 +401,8 @@ export async function quotePdfBeige(q, { url } = {}) {
   const notes = notesList(q); need(12); font("serifI", 13); doc.text("Importante", M, y); y += 6;
   for (const n of notes) { font("sans", 8.8, C.muted); const l = doc.splitTextToSize(n, CW - 6); need(l.length * 4 + 2); diamond(M + 1, y - 1.3, 0.8, C.gold2); doc.text(l, M + 5, y, { lineHeightFactor: 1.3 }); y += l.length * 4 + 1.8; }
   y += 2;
+  if (obsList(q).length) { need(12); font("serifI", 13, C.ink); doc.text("Observaciones", M, y); y += 6;
+    for (const o of obsList(q)) { font("sans", 8.8, C.ink); const l = doc.splitTextToSize(o, CW); need(l.length * 4 + 2); doc.text(l, M, y, { lineHeightFactor: 1.3 }); y += l.length * 4 + 1.8; } y += 2; }
   if (q.valid_until) { font("sansB", 8.8, C.gold); const vl = doc.splitTextToSize(`Propuesta válida hasta el ${fmtDay(q.valid_until)}.${wed && !team ? " Ceci toca en una sola boda por día: la fecha se confirma con la seña." : ""}`, CW); need(vl.length * 4 + 3); doc.text(vl, M, y, { lineHeightFactor: 1.3 }); y += vl.length * 4 + 4; }
   if (url) { need(8); font("sansB", 9.5, C.ink); doc.textWithLink("Ver la propuesta online →", M, y, { url }); doc.textWithLink("Reservar por WhatsApp →", M + 62, y, { url: whatsappReserve(q) }); }
   // Pie en todas las páginas
@@ -412,7 +417,7 @@ export async function pdfFor(q, opt = {}) {
   const st = styleOf(q);
   if (st === "beige") return quotePdfBeige(q, opt);
   if (st === "deck") return quotePdf(q, opt);
-  const m = await import("./pdf-v3.js?v=2"); return m.quotePdfV3(q, opt);
+  const m = await import("./pdf-v3.js?v=3"); return m.quotePdfV3(q, opt);
 }
 
 export function pdfName(q) {

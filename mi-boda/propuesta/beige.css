@@ -98,3 +98,7 @@
 .pp-beige ul.pp-notes{list-style:none;padding:0;margin:20px 0 0}
 .pp-beige ul.pp-notes li{position:relative;padding-left:18px;margin-bottom:6px}
 .pp-beige ul.pp-notes li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;background:var(--gold-light);transform:rotate(45deg)}
+.pp-beige .pp-obs{margin:22px 0 6px;padding:18px 20px;border:1px solid rgba(0,0,0,.08);border-radius:12px;background:rgba(255,255,255,.5)}
+.pp-beige .pp-obs h3{margin:0 0 6px;font-family:var(--serif,Georgia,serif);font-style:italic;font-weight:400;font-size:1.25rem}
+.pp-beige .pp-obs p{margin:0 0 4px;line-height:1.55}
+.pp-beige .pp-empty a.btn{color:var(--ivory)}

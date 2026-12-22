@@ -1,5 +1,5 @@
 // Propuesta musical v3: arma la página con el contenido que Ceci edita en el panel + los datos del presupuesto.
-import * as Q from "../quote.js?v=7";
+import * as Q from "../quote.js?v=8";
 import { fill, embedUrl, isAudio } from "../proposal-content.js?v=2";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -61,6 +61,7 @@ export function renderV3(q, c, { app, token, preview, track, sessionToken }) {
         <div class="v-row tot"><div>Total</div><span>${Q.fmtMoney(t.total, cur)}</span></div>
         ${q.deposit_pct ? `<div class="v-row sub"><div>Seña para reservar (${q.deposit_pct} %)</div><span>${Q.fmtMoney(t.deposit, cur)}</span></div>` : ""}</div>` : ""}
       ${show("amedida") ? S.amedida() : ""}
+      ${Q.obsList(q).length ? `<div class="v-obs"><p class="v-eye">Observaciones</p>${Q.obsList(q).map((o) => `<p>${esc(o)}</p>`).join("")}</div>` : ""}
       ${q.valid_until ? `<p class="v-valid ${expired ? "late" : ""}">${expired ? `Esta propuesta venció el ${Q.fmtDay(q.valid_until)}. Escribinos y la actualizamos.` : left === 0 ? "Esta propuesta vence hoy." : `Propuesta válida hasta el ${Q.fmtDay(q.valid_until)} · ${left === 1 ? "queda 1 día" : `quedan ${left} días`}`}</p>` : ""}
       </section>`; },
 

@@ -1,7 +1,7 @@
 // PDF de la propuesta con la estética actual (v3): beige cálido, Cormorant Garamond + Poppins, A4 vertical.
 // Usa el mismo contenido que la página (lo que Ceci edita en "Contenido de propuestas") + los datos del presupuesto.
 import * as WC from "./welcome-card.js?v=10";
-import * as Q from "./quote.js?v=7";
+import * as Q from "./quote.js?v=8";
 import { fetchContent, contentTypeOf, fill } from "./proposal-content.js?v=2";
 
 const SB = "https://otpuehfoxrlhjskncebz.supabase.co", KEY = "sb_publishable_lSkLpUm7iNYkW0iuf-8u2g_oCL1ya9t";
@@ -206,6 +206,11 @@ export async function quotePdfV3(q, { url, content } = {}) {
     doc.setFillColor(C.ink); doc.roundedRect(380, 64, 170, 150, 10, 10, "F"); eye("Novios VIP · Mi boda", 396, 150, C.gold);
     P(names, 396, 172, 140, "se", 17, C.cr, { lh: 1.05 }); if (count) T(count.replace(" para su para siempre", ""), 396, 202, "sa", 7.5, C.soft);
     yy = Math.max(yy, 230) + 26;
+  }
+  if (Q.obsList(q).length) {
+    eye("Observaciones", M, yy); yy += 20;
+    for (const o of Q.obsList(q)) yy = P(o, M, yy, W - 2 * M, "sa", 9, C.ink, { lh: 1.45 }) + 4;
+    yy += 34;
   }
   if (show("pasos")) {
     doc.setFillColor(C.pa); doc.rect(0, yy - 20, W, 250, "F"); yy += 14;
