@@ -1,11 +1,23 @@
-// Portal de parejas: Mi boda
+// Portal de parejas: Novias VIP (bodas con Ceci) y Mi boda · Orpheo (bodas del equipo)
 import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=8";
 import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS, playerOf } from "./soundtrack.js?v=10";
 const isTeam = (w) => w?.violinist === "equipo";
+const CECI_PHONE = "595985689454";
+const CECI_PHOTO = "../assets/fotos/cecilia-lezcano-violinista-bodas.webp";
+const HINTS = [
+  "Con detalles: dónde, cuándo, qué pensaron la primera vez.",
+  "La que ponen en el auto, la de su primer viaje, la que los hace mirarse.",
+  "Un momento que vuelvan a contar siempre.",
+  "Calma, emoción, alegría… no hay respuesta incorrecta.",
+  "Algo que sonaba en casa, en los domingos, en los viajes.",
+  "Lo que quieren que digan al volver a casa.",
+  "Un abuelo, una mamá, alguien que ya no está.",
+  "Romántica, épica, divertida, íntima…",
+];
 
 const app = $("#app");
 const INVITE_KEY = "pwe_invite";
-const state = { user: null, wedding: null, members: [], tasks: [], answers: {}, qstatus: null, letter: "", cover: null, me: null };
+const state = { user: null, wedding: null, members: [], tasks: [], answers: {}, qstatus: null, letter: "", cover: null, me: null, vipNumber: null };
 
 // 1) Guardar el token de invitación antes de cualquier redirección de login.
 const qs = new URLSearchParams(location.search);
@@ -24,10 +36,8 @@ async function boot() {
     const hasInvite = !!safeGet(INVITE_KEY);
     if (!hasInvite) return renderVipLanding();
     return renderLogin(app, {
-      title: hasInvite ? "Y así comienza nuestra historia." : "Novias VIP",
-      lead: hasInvite
-        ? "Ceci los invitó a su espacio privado. Ingresá con el mismo correo en el que recibiste la invitación."
-        : "El espacio privado de las parejas de El Violín de Ceci: su banda sonora, su journey y todo lo que vamos a crear juntos. El acceso lo habilita Ceci.",
+      title: "Y así comienza nuestra historia.",
+      lead: "Ceci los invitó a su espacio privado. Ingresá con el mismo correo en el que recibiste la invitación.",
       redirect: location.origin + location.pathname,
       adminLink: "./admin/",
     });
@@ -51,7 +61,10 @@ async function boot() {
   await loadAll();
   const me = state.members.find((m) => m.user_id === state.user.id);
   state.me = me;
-  if (me && !me.welcome_seen_at) location.hash = "#bienvenida";
+  if (me && !me.welcome_seen_at) {
+    if (isTeam(state.wedding)) { sb.rpc("pwe_mark_welcome_seen", { wid: state.wedding.id }).then(() => {}); state.me.welcome_seen_at = new Date().toISOString(); }
+    else location.hash = "#invitacion";
+  }
   route();
 }
 
@@ -72,147 +85,225 @@ async function loadAll() {
   try { state.moments = (await loadSoundtrack(w)).moments; } catch (e) { state.moments = []; }
   try { const p = await sb.from("pwe_payments").select("amount,paid_on,concept").eq("wedding_id", w).order("paid_on"); state.payments = p.error ? [] : p.data; } catch (e) { state.payments = []; }
   if (state.cover === null) state.cover = (await signedUrl(state.wedding.cover_path)) || "";
+  if (!isTeam(state.wedding)) { try { const r = await sb.rpc("pwe_vip_number", { wid: w }); state.vipNumber = r.error ? null : r.data; } catch (e) { state.vipNumber = null; } }
 }
 
-const NAV = [
-  ["bienvenida", "Carta de bienvenida"], ["inicio", "Inicio"], ["historia", "Nuestra historia"], ["banda-sonora", "Nuestra banda sonora"], ["journey", "Nuestro journey"], ["ficha", "Ficha para la planner"],
-];
+// ---------- Estructura
+const names = (w) => `${esc(w.partner1)} &amp; ${esc(w.partner2)}`;
+const initials = (w) => [w.partner1, w.partner2].map((x) => String(x || "").trim().charAt(0).toUpperCase() || "·");
+const season = (w) => new Intl.DateTimeFormat("es-PY", { year: "numeric", timeZone: w.time_zone || "America/Asuncion" }).format(new Date(w.wedding_at));
+const vipTag = (w) => isTeam(w) ? "Mi boda · Orpheo" : state.vipNumber ? `Novias VIP · N.º ${String(state.vipNumber).padStart(2, "0")}` : "Novias VIP";
+const dDay = (x) => new Intl.DateTimeFormat("es-PY", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(String(x).slice(0, 10) + "T12:00:00Z"));
+const chev = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" fill="none" stroke="#7A5C34" stroke-width="1.2"/></svg>`;
+const back = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M12 3L6 9l6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`;
+const play = `<i><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="#F7F2EA"/></svg></i>`;
+const cam = (c) => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5h2.2l1.2-1.6h4.2L11.3 5h2.2v7.5h-11z" fill="none" stroke="${c}" stroke-width="1.1" stroke-linejoin="round"/><circle cx="8" cy="8.6" r="2.3" fill="none" stroke="${c}" stroke-width="1.1"/></svg>`;
+const seal = (w, size = 64, ink = "#2A2420", gold = "#B89A6A") => {
+  const [a, b] = initials(w);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="72" fill="none" stroke="${gold}" stroke-width="1.2"/><circle cx="74" cy="74" r="64" fill="none" stroke="${gold}" stroke-width="0.7"/>
+    <text x="50" y="92" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="52" fill="${ink}">${esc(a)}</text><text x="74" y="84" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="22" fill="${gold}">&amp;</text><text x="98" y="92" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="52" fill="${ink}">${esc(b)}</text></svg>`;
+};
+const waCeci = (w) => `https://wa.me/${CECI_PHONE}?text=${encodeURIComponent(isTeam(w) ? `¡Hola! Somos ${w.partner1} y ${w.partner2} (boda con Orpheo). Tenemos una consulta:` : `¡Hola Ceci! Somos ${w.partner1} y ${w.partner2}. `)}`;
 
-function shell(active, html) {
+function page(html, { home = false, title = "" } = {}) {
   const w = state.wedding;
-  app.innerHTML = `
-  <div class="shell">
-    <aside class="side">
-      <a class="brand" href="../">El Violín de Ceci</a>
-      <div class="status">${esc(STATUS[w.status] || w.status)}</div>
-      <nav aria-label="Secciones">
-        ${NAV.map(([k, t]) => `<a href="#${k}" class="${k === active ? "on" : ""}" ${k === active ? 'aria-current="page"' : ""}>${t}</a>`).join("")}
-        <a href="../blog/" target="_blank" rel="noopener">Wedding Journal ↗</a>
-        ${state.isAdmin ? `<a href="./admin/" class="admin-link">Panel de Ceci →</a>` : ""}
-      </nav>
-      <div class="foot"><div>${esc(state.user.email)}</div><button class="link" id="out">Cerrar sesión</button></div>
-    </aside>
-    <main class="main" id="main">
-      <div class="topbar"><button class="link" id="out2">Cerrar sesión</button></div>
-      ${html}
-    </main>
-  </div>`;
-  for (const id of ["out", "out2"]) { const b = $("#" + id); if (b) b.onclick = () => sb.auth.signOut(); }
+  document.body.classList.add("nv");
+  app.innerHTML = `<div class="nv"><div class="nv-wrap">
+    <header class="nv-top">${home ? `<a class="nv-brand" href="#inicio">${isTeam(w) ? "Orpheo" : "Ceci"}</a>` : `<a class="nv-back" href="#inicio" aria-label="Volver a su espacio">${back}</a>`}
+      <span class="nv-tag">${home ? esc(vipTag(w)) : esc(title || `${w.partner1} & ${w.partner2}`)}</span>
+      <button class="nv-ghost" id="out" type="button">Salir</button></header>
+    <main id="main">${html}</main>
+    <p class="nv-foot">${isTeam(w) ? "Orpheo · una marca de El Violín de Ceci" : "Ceci acompaña un número limitado de bodas por temporada."}${state.isAdmin ? `<br><a href="./admin/">Panel de Ceci →</a>` : ""}</p>
+  </div></div>`;
+  $("#out").onclick = () => sb.auth.signOut();
 }
 
 function route() {
-  const r = (location.hash || "#inicio").slice(1);
-  ({ historia: viewQuestionnaire, "banda-sonora": viewSoundtrack, journey: viewJourney, ficha: viewFicha, bienvenida: viewWelcome }[r] || viewHome)();
+  const r = (location.hash || "#inicio").slice(1), team = isTeam(state.wedding);
+  const views = { invitacion: viewInvitation, bienvenida: viewWelcome, historia: viewQuestionnaire, "banda-sonora": viewSoundtrack, dia: viewDia, ficha: viewDia, biblioteca: viewLibrary };
+  const vipOnly = ["invitacion", "bienvenida", "historia", "banda-sonora"];
+  (team && vipOnly.includes(r) ? viewHome : views[r] || viewHome)();
   window.scrollTo(0, 0);
 }
 
-// ---------- Progreso
-function progress() {
-  const ap = state.tasks.filter((t) => t.applicable);
-  const done = ap.filter((t) => t.status === "done").length;
-  return { done, total: ap.length, pct: ap.length ? Math.round((done / ap.length) * 100) : 0 };
-}
-
-function taskItem(t) {
-  const mine = t.assignee === "couple";
-  const done = t.status === "done";
-  return `<li>
-    <span class="chk ${done ? "done" : ""} ${mine ? "" : "ceci"}" aria-hidden="true">${done ? "✓" : mine ? "" : "C"}</span>
-    <div class="t"><b>${esc(t.title)}</b><small>${esc(t.milestone)}${t.due_at ? " · hasta el " + fmtDate(t.due_at, state.wedding.time_zone) : ""} · ${mine ? "Les toca a ustedes" : "La gestiona Ceci"}</small></div>
-    <span class="tag ${done ? "done" : ""}">${done ? "Listo" : "Pendiente"}</span>
-  </li>`;
-}
-
-function bindTasks() {} // el journey lo marca Ceci desde su panel
-
 function alertMsg(t) {
   const m = $("#main"); if (!m) return;
-  const p = document.createElement("p"); p.className = "msg err"; p.setAttribute("role", "alert"); p.textContent = t;
+  const p = document.createElement("p"); p.className = "msg err"; p.setAttribute("role", "alert"); p.style.margin = "16px 24px 0"; p.textContent = t;
   m.prepend(p); setTimeout(() => p.remove(), 6000);
 }
 
-// ---------- Vistas
+// ---------- 1 · La invitación
+function viewInvitation() {
+  const w = state.wedding;
+  document.body.classList.add("nv");
+  app.innerHTML = `<div class="nv"><section class="nv-inv">
+    <img class="bg" src="${CECI_PHOTO}" alt="" fetchpriority="high">
+    <div class="sh"></div>
+    <div class="in">
+      <p class="k">El Violín de Ceci</p>
+      <div style="flex-grow:1"></div>
+      ${state.vipNumber ? `<p class="n">Novia N.º ${String(state.vipNumber).padStart(2, "0")} · Temporada ${esc(season(w))}</p>` : `<p class="n">Novias VIP · Temporada ${esc(season(w))}</p>`}
+      <h1>${names(w)}</h1>
+      <p class="m">Este espacio existe solo para ustedes. Desde hoy, cada nota de su boda la pensamos juntos.</p>
+      <p class="s">— Ceci</p>
+      <a class="nv-btn" href="#bienvenida">Abrir mi invitación</a>
+      <p class="f">Acceso privado · Solo por invitación personal de Ceci</p>
+    </div></section></div>`;
+  track("vip_invitacion_vista");
+}
+
+// ---------- 2 · La carta de Ceci
+function viewWelcome() {
+  const w = state.wedding;
+  document.body.classList.add("nv");
+  const letter = state.letter ? paras(state.letter) : `<p>Gracias por elegirme para estar en uno de los días más importantes de su vida.</p><p>Desde hoy, este espacio es suyo.</p>`;
+  app.innerHTML = `<div class="nv"><div class="nv-letter-bg">
+    <article class="nv-letter">
+      <div class="seal"><svg width="64" height="64" viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="72" fill="none" stroke="#B89A6A" stroke-width="1.4"/><circle cx="74" cy="74" r="64" fill="none" stroke="#B89A6A" stroke-width="0.8"/><text x="74" y="96" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="64" fill="#2A2420">C</text></svg></div>
+      <p class="nv-eye" style="margin-top:18px;text-align:center">Una carta para ustedes</p>
+      <h1>${esc(w.partner1)}, ${esc(w.partner2)}:</h1>
+      <div class="body">${letter}</div>
+      <p class="sig">Ceci</p>
+      <p style="margin:2px 0 0;font-size:11px;color:#6B5D4F">Cecilia Lezcano · El Violín de Ceci</p>
+    </article>
+    <div class="nv-letter-acts">
+      ${state.qstatus?.submitted_at ? "" : `<a class="nv-btn block" href="#historia" data-seen>Contarle nuestra historia</a>`}
+      <a class="sec" href="#inicio" data-seen>Entrar a su espacio</a>
+    </div></div></div>`;
+  $$("[data-seen]").forEach((a) => a.addEventListener("click", () => {
+    if (state.me && !state.me.welcome_seen_at) { state.me.welcome_seen_at = new Date().toISOString(); sb.rpc("pwe_mark_welcome_seen", { wid: w.id }).then(() => {}); }
+  }));
+  track("vip_carta_vista");
+}
+
+// ---------- 3 · Su espacio
+function camino() {
+  const w = state.wedding, team = isTeam(w), pays = state.payments || [];
+  const paid = pays.reduce((a, x) => a + Number(x.amount), 0), total = Number(w.total_fee || 0);
+  const answered = Object.values(state.answers).filter((a) => a.answer.trim()).length, sent = !!state.qstatus?.submitted_at;
+  const days = daysUntil(w.wedding_at, w.time_zone);
+  const s = [];
+  s.push({ t: "Reserva confirmada", n: pays.length ? `Seña recibida · ${dDay(pays[0].paid_on)}` : ["confirmed", "completed"].includes(w.status) ? "Su fecha está asegurada" : "Se confirma con la seña", done: ["confirmed", "completed"].includes(w.status) || pays.length > 0 });
+  s.push({ t: "Contrato firmado", n: w.contract_signed_on ? `Firmado · ${dDay(w.contract_signed_on)}` : `${team ? "Les enviamos" : "Ceci les envía"} el contrato para firmar`, done: !!w.contract_signed_on });
+  if (!team) {
+    s.push({ t: "Su historia", n: sent ? "Ceci ya la tiene" : answered ? `${answered} de 8 respuestas` : "Cuéntenle a Ceci quiénes son", done: sent, href: "#historia" });
+    const sp = soundtrackProgress(state.moments || []);
+    s.push({ t: "Su repertorio", n: sp.total ? (sp.ok === sp.total ? "Confirmado" : `${sp.ok} de ${sp.total} momentos confirmados`) : "Elijan sus canciones con Ceci", done: sp.total > 0 && sp.ok === sp.total, href: "#banda-sonora" });
+  }
+  s.push({ t: "Coordinación con su planner", n: w.planner_name ? `Con ${w.planner_name}` : "Carguen los datos de su planner", done: !!w.planner_name, href: "#dia" });
+  if (total) s.push({ t: "Saldo", n: paid >= total ? "Pagado en su totalidad" : w.balance_due_on ? `Hasta el ${dDay(w.balance_due_on)}` : "Pendiente", done: paid >= total, href: "#dia" });
+  s.push({ t: "El gran día", n: fmtDate(w.wedding_at, w.time_zone), done: w.status === "completed" || days < 0 });
+  const cur = s.findIndex((x) => !x.done);
+  return s.map((x, i) => ({ ...x, cls: x.done ? "done" : i === cur ? "cur" : "next", last: i === s.length - 1 }));
+}
+
+function ceciNote() {
+  const w = state.wedding;
+  if (w.ceci_note) return w.ceci_note;
+  const sp = soundtrackProgress(state.moments || []);
+  if (!state.qstatus?.submitted_at) return `${w.partner1}, ${w.partner2}: estoy esperando conocer su historia. Cuando la completen, empiezo a pensar su música.`;
+  if (!(sp.total && sp.ok === sp.total)) return `${w.partner1}, ${w.partner2}: ya leí su historia. Estoy pensando cada canción para ustedes.`;
+  return `${w.partner1}, ${w.partner2}: su música está lista. Nos vemos el gran día.`;
+}
+
 function viewHome() {
-  const w = state.wedding, p = progress(), d = daysUntil(w.wedding_at, w.time_zone);
-  const count = d > 1 ? `${d} días para su para siempre` : d === 1 ? "Mañana es el gran día" : d === 0 ? "Hoy es el gran día" : "Ya son parte de nuestra historia";
-  const pending = state.tasks.filter((t) => t.applicable && t.status !== "done");
-  const next = [...pending.filter((t) => t.assignee === "couple"), ...pending.filter((t) => t.assignee !== "couple")].slice(0, 4);
-  const answered = Object.values(state.answers).filter((a) => a.answer.trim()).length;
-  const qText = state.qstatus?.submitted_at ? "Enviado a Ceci el " + fmtDate(state.qstatus.submitted_at, w.time_zone)
-    : `${answered} de 8 respuestas`;
-  shell("inicio", `
-    <section class="hero" style="${state.cover ? `background-image:url('${esc(state.cover)}')` : ""}">
-      <div class="hero-in">
-        <p class="eyebrow" style="color:var(--gold-light)">${isTeam(w) ? "Mi boda · Orpheo" : "Novios VIP · Mi boda"}</p>
-        <h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1>
-        <div class="meta">${fmtDate(w.wedding_at, w.time_zone)}${w.venue ? " · " + esc(w.venue) : ""}${w.city ? ", " + esc(w.city) : ""}</div>
-        <div class="count" aria-live="polite">${count}</div>
-        <div class="pills">${isTeam(w) ? `<span class="pill">Música en vivo: ${esc(playerOf(w))} · Orpheo</span>` : `<span class="pill">✦ Novios VIP · con Ceci</span>`}<span class="pill">${esc(w.package_name || PACKAGES[w.package] || w.package)}</span><span class="pill">${esc(STATUS[w.status] || w.status)}</span></div>
-      </div>
+  const w = state.wedding, team = isTeam(w), d = daysUntil(w.wedding_at, w.time_zone);
+  const where = [w.venue, w.city].filter(Boolean).join(", ");
+  const meta = `${fmtDate(w.wedding_at, w.time_zone)}${where ? " · " + esc(where) : ""}`;
+  const count = d > 1 ? `<b>${d} <small>días</small></b>` : d === 1 ? `<b><small>Mañana es el gran día</small></b>` : d === 0 ? `<b><small>Hoy es el gran día</small></b>` : `<b><small>Ya son parte de nuestra historia</small></b>`;
+  const steps = camino();
+  page(`
+    ${state.cover ? `<div class="nv-cover"><img src="${esc(state.cover)}" alt="${esc(w.partner1)} y ${esc(w.partner2)}"><div class="sh"></div>
+      <label class="chg">${cam("#FBF8F3")}Cambiar foto<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <div class="txt"><h1>${names(w)}</h1><p class="meta">${meta}</p></div></div>`
+    : `<div class="nv-mono">${seal(w, 120)}<h1 style="margin-top:28px">${names(w)}</h1><div class="rule"></div><p class="meta">${meta}</p>
+      <label class="nv-pill add" style="padding:0 18px">${cam("#7A5C34")}Agregar una foto de ustedes<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <p style="margin:10px 0 0;font-size:11px;color:#6B5D4F">Opcional. Solo la ven ustedes y ${team ? "el equipo" : "Ceci"}.</p></div>`}
+    <p class="msg" id="cvm" role="status" style="margin:12px 24px 0;display:none"></p>
+    <div class="nv-count"><p class="nv-eye" style="color:#6B5D4F">${d > 1 ? "Faltan" : "&nbsp;"}</p>${count}</div>
+    ${team ? `<div class="nv-card"><p class="nv-eye">Quién toca en su boda</p><p class="t">${esc(playerOf(w))}, violinista de Orpheo, con la dirección musical de Ceci Lezcano.</p></div>`
+      : `<div class="nv-card"><p class="nv-eye">Una nota de Ceci</p><p class="t">${esc(ceciNote())}</p>
+      <a class="nv-pill" style="margin-top:20px" href="#bienvenida">${play}Releer su carta</a></div>`}
+    <section class="nv-steps" aria-label="${team ? "Su camino" : "Su camino con Ceci"}">
+      <p class="nv-eye">${team ? "Su camino" : "Su camino con Ceci"}</p>
+      <p style="margin:8px 0 18px;font-family:var(--se);font-size:22px;line-height:1.3">Así va su boda, paso a paso.</p>
+      ${steps.map((s) => `<div class="nv-step ${s.cls}"><div class="rail"><span class="dot">${s.cls === "done" ? `<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#F7F2EA" stroke-width="1.4"/></svg>` : ""}</span>${s.last ? "" : `<span class="line"></span>`}</div>
+        <div class="tx"><b>${s.href ? `<a href="${s.href}" style="text-decoration:none">${esc(s.t)}</a>` : esc(s.t)}</b><small>${esc(s.n)}</small><span class="sr">${s.cls === "done" ? "Listo" : s.cls === "cur" ? "En curso" : "Próximamente"}</span></div></div>`).join("")}
     </section>
-    <a class="card letter-teaser" href="#bienvenida">
-      <div><p class="eyebrow">Carta de bienvenida</p>
-      <h2>Y así comienza nuestra historia.</h2>
-      <p class="muted">${esc((state.letter || "").split(/\n\s*\n/)[0].slice(0, 170))}${(state.letter || "").length > 170 ? "…" : ""}</p></div>
-      <span class="btn ghost">${isTeam(w) ? "Leer la carta de bienvenida" : "Leer la carta de Ceci"}</span>
-    </a>
-    ${isTeam(w) ? "" : `<section class="card gift-card"><img src="img/guia-completa-portada.jpg" alt="Portada de la guía" width="440" height="621" loading="lazy">
-      <div><p class="eyebrow">Regalo Novios VIP</p><h2>Nos comprometimos, ¿y ahora qué?</h2>
-      <p class="muted">La guía completa de Ceci para organizar su boda paso a paso, de regalo por ser Novios VIP.</p>
-      <p style="margin:14px 0 0"><button class="btn" type="button" id="gift-dl">Descargar mi guía</button></p><p class="muted" id="gift-msg" style="margin:8px 0 0"></p></div></section>`}
-    ${isTeam(w) ? `<section class="card who-plays"><p class="eyebrow">Quién toca en su boda</p>
-      <h2>${esc(playerOf(w))}</h2>
-      <p class="muted" style="margin:0">Violinista de Orpheo, una marca de El Violín de Ceci. Van a armar su banda sonora con el mismo método y acompañamiento que usa Ceci en sus bodas: canciones por momento, protocolo de cada entrada y una ficha lista para su wedding planner.</p></section>` : ""}
-    <div class="grid g2">
-      <section class="card">
-        <h2>Our Wedding Journey</h2>
-        <p class="muted" style="margin:0">${p.done} de ${p.total} pasos completados · ${p.pct}%</p>
-        <div class="bar" role="progressbar" aria-valuenow="${p.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.pct}%"></i></div>
-        <h3>Próximas tareas</h3>
-        ${next.length ? `<ul class="tasks">${next.map(taskItem).join("")}</ul>` : `<p class="muted">No hay tareas pendientes. ✨</p>`}
-        <p style="margin:16px 0 0"><a href="#journey">Ver el journey completo →</a></p>
-      </section>
-      <div class="grid" style="align-content:start">
-        <section class="card">
-          <p class="eyebrow">Before the First Note</p>
-          <h2>Nuestra historia</h2>
-          <p class="muted">Ocho preguntas para que Ceci conozca su historia antes de diseñar su banda sonora.</p>
-          <p style="margin:0 0 16px"><b>${esc(qText)}</b></p>
-          <a class="btn" href="#historia">${state.qstatus?.submitted_at ? "Ver nuestras respuestas" : answered ? "Continuar" : "Empezar"}</a>
-        </section>
-        <section class="card">
-          <p class="eyebrow">Nuestra banda sonora</p>
-          <h2>El repertorio de su boda</h2>
-          ${(() => { const sp = soundtrackProgress(state.moments || []); return sp.total ? `<p class="muted" style="margin:0">${sp.ok} de ${sp.total} momentos aprobados</p><div class="bar"><i style="width:${sp.pct}%"></i></div>` : `<p class="muted">Propongan las canciones para cada momento de su boda.</p>`; })()}
-          <a class="btn" href="#banda-sonora">Elegir canciones</a>
-        </section>
-        ${w.total_fee != null ? (() => {
-          const pays = state.payments || [], paid = pays.reduce((a, x) => a + Number(x.amount), 0), total = Number(w.total_fee), due = Math.max(total - paid, 0);
-          const pct = total ? Math.min(100, Math.round(paid / total * 100)) : 0;
-          const d = (x) => new Intl.DateTimeFormat("es-PY", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(x + "T12:00:00Z"));
-          return `<section class="card fees-card">
-          <p class="eyebrow">Honorarios</p>
-          <h2>${esc(w.package_name || PACKAGES[w.package])}</h2>
-          <dl class="fees-dl"><dt>Total</dt><dd>${money(total, w.currency)}</dd><dt>Ya pagaron</dt><dd>${money(paid, w.currency)}</dd>
-          <dt class="due">${due ? "Saldo pendiente" : "Saldo"}</dt><dd class="due">${due ? money(due, w.currency) : "Pagado en su totalidad ✓"}</dd></dl>
-          <div class="bar" style="margin-top:14px"><i style="width:${pct}%"></i></div>
-          <p class="muted" style="margin:8px 0 0">${pct}% pagado${due && w.balance_due_on ? ` · saldo hasta el ${d(w.balance_due_on)}` : ""}</p>
-          ${pays.length ? `<details class="pay-list"><summary>Ver pagos (${pays.length})</summary><ul>${pays.map((x) => `<li><span>${d(x.paid_on)} · ${esc(x.concept)}</span><b>${money(x.amount, w.currency)}</b></li>`).join("")}</ul></details>` : ""}
-        </section>`; })() : ""}
-        <section class="card">
-          <p class="eyebrow">Wedding planner</p>
-          <h2>${w.planner_name ? esc(w.planner_name) : "¿Tienen wedding planner?"}</h2>
-          <p class="muted">${w.planner_name ? "Compartile la ficha musical de la boda para coordinar entradas y tiempos." : "Cargá sus datos y compartile la ficha musical de la boda con un toque."}</p>
-          <a class="btn ghost" href="#ficha">${w.planner_name ? "Enviar la ficha" : "Cargar wedding planner"}</a>
-        </section>
-        <section class="card">
-          <h2>Wedding Journal</h2>
-          <p class="muted">Guías de Ceci para diseñar la música y organizar su boda.</p>
-          <a class="btn ghost" href="../blog/" target="_blank" rel="noopener">Abrir el Journal ↗</a>
-        </section>
-      </div>
-    </div>`);
-  bindTasks();
+    <nav class="nv-nav" aria-label="Secciones">
+      ${team ? "" : `<a href="#banda-sonora"><span><b>Su música</b><small>Elijan sus canciones, con la guía de Ceci</small></span>${chev}</a>
+      <a href="#historia"><span><b>Su historia</b><small>${state.qstatus?.submitted_at ? "La que le contaron a Ceci" : "Cuéntenle quiénes son"}</small></span>${chev}</a>`}
+      <a href="#dia"><span><b>El día y su reserva</b><small>Coordinación con su planner, pagos y ficha musical</small></span>${chev}</a>
+      <a href="#biblioteca"><span><b>${team ? "Guías para su boda" : "La biblioteca privada"}</b><small>${team ? "Protocolo de entradas y Wedding Journal" : "Lo que Ceci aprendió en cientos de bodas"}</small></span>${chev}</a>
+    </nav>
+    <div class="nv-dark"><p style="margin:0;font-family:var(--se);font-size:22px;line-height:1.3">${team ? "Coordinación de Orpheo" : "Su línea directa con Ceci"}</p>
+      <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#D9CDBB">${team ? "Les respondemos en el día." : "Les responde personalmente, en el día."}</p>
+      <a class="nv-btn light block" style="margin-top:20px" href="${waCeci(w)}" target="_blank" rel="noopener" data-ev="vip_linea_directa">${team ? "Escribirnos" : "Escribirle a Ceci"}</a></div>`, { home: true });
+  $("#cv").onchange = (e) => uploadCover(e.target.files[0]);
+  $$("[data-ev]").forEach((a) => a.addEventListener("click", () => track(a.dataset.ev)));
+}
+
+// Achica la foto en el teléfono antes de subirla (máx. 1800 px, WebP).
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, "image/webp", 0.86));
+    return blob && blob.size < file.size ? new File([blob], "portada.webp", { type: "image/webp" }) : file;
+  } catch (e) { return file; }
+}
+async function uploadCover(f) {
+  if (!f) return;
+  const w = state.wedding, m = $("#cvm"); m.style.display = "block"; m.className = "msg"; m.textContent = "Subiendo su foto…";
+  const file = await shrink(f);
+  if (file.size > 8 * 1024 * 1024) { m.className = "msg err"; m.textContent = "La foto pesa más de 8 MB. Probá con otra."; return; }
+  const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type] || "jpg";
+  const path = `${w.id}/cover/pareja-${Date.now()}.${ext}`;
+  const up = await sb.storage.from("pwe-private").upload(path, file, { contentType: file.type, upsert: false });
+  if (up.error) { m.className = "msg err"; m.textContent = errText(up.error); return; }
+  const { error } = await sb.rpc("pwe_set_cover", { wid: w.id, p_path: path });
+  if (error) { m.className = "msg err"; m.textContent = errText(error); return; }
+  state.wedding.cover_path = path; state.cover = (await signedUrl(path)) || "";
+  track("vip_portada_subida"); viewHome();
+}
+
+// ---------- 4 · Su música (por ahora, el armado de repertorio que ya existe)
+function viewSoundtrack() {
+  page(`<div class="nv-pad"><h1 class="nv-h1">Su música</h1><p class="nv-lead">Ustedes eligen las canciones que los representan. Ceci sugiere donde falte algo y lo hace sonar a su manera.</p></div>
+    <div class="nv-embed" id="st"><p class="loading">Cargando…</p></div>`, { title: "Su música" });
+  renderSoundtrack($("#st"), { wedding: state.wedding, isAdmin: false, userId: state.user.id, members: state.members, timeZone: state.wedding.time_zone,
+    onChange: async () => { try { state.moments = (await loadSoundtrack(state.wedding.id)).moments; } catch (e) {} } });
+}
+
+// ---------- 5 · El día y su reserva
+function viewDia() {
+  const w = state.wedding, team = isTeam(w), pays = state.payments || [];
+  const paid = pays.reduce((a, x) => a + Number(x.amount), 0), total = Number(w.total_fee || 0), due = Math.max(total - paid, 0);
+  const ok = ["confirmed", "completed"].includes(w.status) || pays.length > 0;
+  page(`<div class="nv-pad"><h1 class="nv-h1">El día</h1><p class="nv-lead">${team ? "Coordinamos todo con su planner para que ustedes solo lo vivan." : "Ustedes no tienen que coordinar nada: Ceci lo habla con su planner."}</p></div>
+    <div class="nv-embed" id="fi"></div>
+    <div class="nv-sec"><h2>Su reserva</h2></div>
+    <div class="nv-res"><h3><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#D8C3A0" stroke-width="1.2"/>${ok ? `<path d="M5.5 9.2l2.3 2.3 4.7-4.9" fill="none" stroke="#D8C3A0" stroke-width="1.2"/>` : ""}</svg>${ok ? "Su fecha está asegurada" : "Su reserva se confirma con la seña"}</h3>
+      <dl><div><dt>Paquete</dt><dd>${esc(w.package_name || PACKAGES[w.package] || "")}</dd></div>
+      <div><dt>Contrato</dt><dd>${w.contract_signed_on ? `Firmado · ${esc(dDay(w.contract_signed_on))}` : "Pendiente de firma"}</dd></div>
+      ${total ? `<div><dt>Total</dt><dd>${money(total, w.currency)}</dd></div><div><dt>Saldo</dt><dd>${due ? `${money(due, w.currency)}${w.balance_due_on ? ` · hasta el ${esc(dDay(w.balance_due_on))}` : ""}` : "Pagado ✓"}</dd></div>` : ""}</dl></div>
+    ${pays.length ? `<div class="nv-list"><ul>${pays.map((x) => `<li><span>${esc(x.concept)} · ${esc(dDay(x.paid_on))}</span><small>${money(x.amount, w.currency)}</small></li>`).join("")}</ul></div>` : ""}
+    <p style="margin:18px 28px 0;font-size:12px;line-height:1.6;color:#6B5D4F">¿Alguna duda con lo práctico? <a href="${waCeci(w)}" target="_blank" rel="noopener" style="color:#7A5C34">${team ? "Escríbannos" : "Escríbanle a Ceci"}</a>.</p>`, { title: "El día y su reserva" });
+  renderFicha($("#fi"));
+}
+
+// ---------- 6 · La biblioteca privada
+function viewLibrary() {
+  const w = state.wedding, team = isTeam(w), p = playerOf(w);
+  page(`<div class="nv-pad"><h1 class="nv-h1">${team ? "Guías para su boda" : "La biblioteca privada"}</h1><p class="nv-lead">${team ? "Lo esencial para que cada entrada salga perfecta." : "Lo que Ceci aprendió en cientos de bodas, para ustedes."}</p></div>
+    ${team ? "" : `<div class="nv-card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><img src="img/guia-completa-portada.jpg" alt="" width="110" height="155" loading="lazy" style="border-radius:3px;box-shadow:0 8px 18px rgba(0,0,0,.15)">
+      <div style="flex:1 1 200px"><p class="nv-eye">De regalo</p><p class="t" style="margin-top:6px">Nos comprometimos, ¿y ahora qué?</p><p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#5E5146">La guía completa de Ceci para organizar su boda paso a paso.</p>
+      <button class="nv-btn solid" style="margin-top:14px" type="button" id="gift-dl">Descargar la guía</button><p id="gift-msg" style="margin:8px 0 0;font-size:12px;color:#6B5D4F"></p></div></div>`}
+    <div class="nv-card"><p class="nv-eye">El protocolo de cada entrada</p>
+      <ul style="margin:14px 0 0;padding-left:18px;font-size:14px;line-height:1.7;color:#3A2F27"><li>Caminen sin apuro: la música acompaña su paso.</li><li>Cada entrada tiene su tema: ${esc(p)} cambia al siguiente cuando la persona llega a su lugar.</li><li>El celebrante, juez o jueza necesita micrófono.</li><li>Acuerden con su planner quién da la señal de cada entrada.</li></ul></div>
+    <nav class="nv-nav" aria-label="Más guías"><a href="../blog/" target="_blank" rel="noopener"><span><b>Wedding Journal</b><small>Guías de Ceci para diseñar la música de su boda</small></span>${chev}</a></nav>`, { title: team ? "Guías" : "Biblioteca privada" });
   const gift = $("#gift-dl");
   if (gift) gift.onclick = async () => {
     gift.disabled = true; gift.textContent = "Preparando…"; const msg = $("#gift-msg");
@@ -222,48 +313,86 @@ function viewHome() {
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.url) throw new Error(j.error || "No pudimos preparar la guía.");
       location.href = j.url; msg.textContent = "¡Listo! La descarga empieza en un momento.";
-      try { window.gtag && window.gtag("event", "vip_guia_descarga"); } catch (e) {}
+      track("vip_guia_descarga");
     } catch (e) { msg.textContent = e.message; }
-    gift.disabled = false; gift.textContent = "Descargar mi guía";
+    gift.disabled = false; gift.textContent = "Descargar la guía";
   };
 }
 
-function viewJourney() {
-  const w = state.wedding, p = progress();
-  const groups = [];
-  for (const t of state.tasks.filter((t) => t.applicable)) {
-    let g = groups.find((x) => x.m === t.milestone);
-    if (!g) groups.push((g = { m: t.milestone, items: [] }));
-    g.items.push(t);
+// ---------- 7 · Su historia (las 8 preguntas, como una charla con Ceci)
+let qIndex = 0;
+function viewQuestionnaire() {
+  const w = state.wedding, sent = !!state.qstatus?.submitted_at;
+  if (sent) {
+    page(`<div class="nv-pad"><h1 class="nv-h1">Su historia</h1><p class="nv-lead">Se la contaron a Ceci el ${esc(fmtDate(state.qstatus.submitted_at, w.time_zone))}. Si quieren cambiar algo, pídanle que la reabra.</p></div>
+      <div class="nv-card"><dl class="nv-review" style="margin:-22px 0 0">${QUESTIONS.map((q, i) => `<dt>${esc(q)}</dt><dd>${esc(state.answers[i + 1]?.answer || "")}</dd>`).join("")}</dl></div>`, { title: "Su historia" });
+    return;
   }
-  shell("journey", `
-    <div class="head"><div><p class="eyebrow">Our Wedding Journey</p><h1>De la reserva al gran día</h1></div></div>
-    <section class="card" style="margin-bottom:22px">
-      <p style="margin:0"><b>${p.pct}% completado</b> · ${p.done} de ${p.total} pasos. Ceci marca cada paso a medida que se completa; el avance se calcula con los pasos que aplican a su boda, no con el tiempo que pasa.</p>
-      <div class="bar"><i style="width:${p.pct}%"></i></div>
-    </section>
-    <ol class="journey">
-      ${groups.map((g) => {
-        const done = g.items.every((t) => t.status === "done");
-        return `<li class="${done ? "done" : ""}"><h3>${esc(g.m)}</h3>
-          <div class="when">${g.items[0].due_at ? "Hasta el " + fmtDate(g.items[0].due_at, w.time_zone) : ""}</div>
-          <ul class="tasks">${g.items.map(taskItem).join("")}</ul></li>`;
-      }).join("")}
-    </ol>`);
-  bindTasks();
+  if (qIndex === QUESTIONS.length) return viewQReview();
+  const i = qIndex, a = state.answers[i + 1];
+  const who = a?.updated_by ? state.members.find((m) => m.user_id === a.updated_by)?.email : "";
+  page(`<div class="nv-q">
+      <div class="nv-dots" role="tablist" aria-label="Preguntas">${QUESTIONS.map((_, k) => `<button role="tab" type="button" aria-label="Pregunta ${k + 1}" aria-selected="${k === i}" class="${k <= i ? "on" : ""} ${state.answers[k + 1]?.answer?.trim() ? "has" : ""}" data-q="${k}"></button>`).join("")}</div>
+      <p style="margin:10px 0 0;text-align:center;font-size:11px;color:#6B5D4F">Pregunta ${i + 1} de ${QUESTIONS.length}</p>
+      <div class="nv-bubble"><img src="${CECI_PHOTO}" alt="Ceci"><div><h2 id="qt">${esc(QUESTIONS[i])}</h2><p>${esc(HINTS[i] || "")}</p></div></div>
+      <label class="l" for="ans">Su respuesta</label>
+      <textarea id="ans" maxlength="4000" rows="7" aria-describedby="qt" placeholder="Escríbanlo como se lo contarían a una amiga…">${esc(a?.answer || "")}</textarea>
+      <p class="ss" id="ss" aria-live="polite">${a ? "Guardado" + (who ? " · última edición: " + esc(who) : "") : "Se guarda solo. Pueden seguir desde otro teléfono."}</p>
+      <div class="acts">${i > 0 ? `<button class="nv-btn" type="button" id="prev">Anterior</button>` : ""}<button class="nv-btn solid" type="button" id="next">${i === QUESTIONS.length - 1 ? "Revisar y enviar" : "Seguir"}</button></div>
+    </div>`, { title: "Su historia" });
+  const ta = $("#ans"); let timer, dirty = false, inflight = null;
+  const doSave = async () => {
+    dirty = false;
+    $("#ss").textContent = "Guardando…";
+    const { data, error } = await sb.from("pwe_questionnaire")
+      .upsert({ wedding_id: w.id, question_id: i + 1, answer: ta.value }, { onConflict: "wedding_id,question_id" }).select().single();
+    if (error) { dirty = true; $("#ss").textContent = "No se pudo guardar: " + errText(error); return false; }
+    state.answers[i + 1] = data; $("#ss").textContent = "Guardado";
+    return true;
+  };
+  // Encadena los guardados: nunca se avanza sin esperar el guardado en curso.
+  const save = async () => {
+    if (inflight) await inflight;
+    if (!dirty) return true;
+    inflight = doSave();
+    try { return await inflight; } finally { inflight = null; }
+  };
+  ta.oninput = () => { dirty = true; $("#ss").textContent = "Escribiendo…"; clearTimeout(timer); timer = setTimeout(save, 900); };
+  ta.onblur = save;
+  const go = async (n) => { clearTimeout(timer); if (await save()) { qIndex = n; viewQuestionnaire(); } };
+  $("#next").onclick = () => go(i + 1);
+  if ($("#prev")) $("#prev").onclick = () => go(i - 1);
+  $$("[data-q]").forEach((b) => (b.onclick = () => go(+b.dataset.q)));
+  ta.focus({ preventScroll: true });
 }
 
-function viewSoundtrack() {
-  shell("banda-sonora", `<div class="head"><div><p class="eyebrow">Nuestra banda sonora</p><h1>La música de cada momento</h1></div></div><div id="st"><p class="loading">Cargando…</p></div>`);
-  renderSoundtrack($("#st"), { wedding: state.wedding, isAdmin: false, userId: state.user.id, members: state.members, timeZone: state.wedding.time_zone,
-    onChange: async () => { try { state.moments = (await loadSoundtrack(state.wedding.id)).moments; } catch (e) {} } });
+function viewQReview() {
+  const w = state.wedding;
+  const missing = QUESTIONS.filter((_, i) => !state.answers[i + 1]?.answer?.trim()).length;
+  page(`<div class="nv-pad"><h1 class="nv-h1">Revisar y enviar</h1><p class="nv-lead">${missing ? (missing > 1 ? `Faltan ${missing} respuestas.` : "Falta 1 respuesta.") : "Todo listo para enviársela a Ceci."}</p></div>
+    <div class="nv-card"><dl class="nv-review" style="margin:-22px 0 0">${QUESTIONS.map((q, i) => {
+      const v = state.answers[i + 1]?.answer?.trim();
+      return `<dt>${esc(q)} <button class="nv-ghost" type="button" data-q="${i}">Editar</button></dt>${v ? `<dd>${esc(v)}</dd>` : `<dd class="empty">Falta responder</dd>`}`;
+    }).join("")}</dl></div>
+    <div id="qmsg" role="alert" style="margin:0 24px"></div>
+    <div style="margin:24px 24px 0"><button class="nv-btn solid block" type="button" id="send" ${missing ? "disabled" : ""}>Enviársela a Ceci</button></div>`, { title: "Su historia" });
+  $$("[data-q]").forEach((b) => (b.onclick = () => { qIndex = +b.dataset.q; viewQuestionnaire(); }));
+  $("#send").onclick = async (ev) => {
+    ev.target.disabled = true;
+    const { error } = await sb.rpc("pwe_submit_questionnaire", { wid: w.id });
+    if (error) { $("#qmsg").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`; ev.target.disabled = false; return; }
+    await loadAll(); qIndex = 0; track("vip_historia_enviada");
+    page(`<div class="nv-thanks"><img src="${CECI_PHOTO}" alt="Ceci"><h1>Gracias por contarme su historia.</h1>
+      <p>La voy a leer con calma. Con esto empiezo a imaginar su música, y muy pronto les presento su repertorio.</p>
+      <p style="font-style:italic;color:#7A5C34;font-size:22px;margin-top:14px">Ceci</p>
+      <a class="nv-btn solid block" style="margin-top:32px" href="#inicio">Volver a su espacio</a></div>`, { title: "Su historia" });
+  };
 }
-
 
 // ---------- Ficha para la wedding planner (sin honorarios)
-async function viewFicha() {
+async function renderFicha(box) {
   const w = state.wedding;
-  shell("ficha", `<div class="head"><div><p class="eyebrow">Ficha musical de la boda</p><h1>Para su wedding planner</h1></div></div><div id="fi"><p class="loading">Cargando…</p></div>`);
+  box.innerHTML = `<p class="loading">Cargando…</p>`;
   let st = { moments: [], songs: [] };
   try { st = await loadSoundtrack(w.id); } catch (e) {}
   const when = fmtDate(w.wedding_at, w.time_zone, true);
@@ -285,7 +414,7 @@ async function viewFicha() {
     `Importante para el protocolo: el celebrante o juez necesita micrófono, y cada entrada cambia de tema cuando la persona llega a su lugar. Coordinar las señales de entrada con ${playerOf(w)}.`,
   ].filter((l) => l !== null).join("\n");
   const phone = (w.planner_phone || "").replace(/[^\d]/g, "");
-  $("#fi").innerHTML = `
+  box.innerHTML = `
     <section class="card no-print" style="margin-bottom:20px">
       <h2>Datos de la wedding planner</h2>
       <form id="pf"><div class="row3 planner"><label class="f"><span>Nombre</span><input type="text" name="name" maxlength="120" value="${esc(w.planner_name)}"></label>
@@ -325,105 +454,11 @@ async function viewFicha() {
     if (error) { st2.className = "save-state err"; st2.textContent = errText(error); return; }
     const { data } = await sb.from("pwe_weddings").select("*").eq("id", w.id).single();
     if (data) state.wedding = data;
-    viewFicha();
+    route();
   };
   $("#sh-pdf").onclick = () => window.print();
   ["sh-wa", "sh-mail", "sh-pdf"].forEach((id) => $("#" + id)?.addEventListener("click", () => { try { window.gtag && window.gtag("event", "vip_ficha_share", { via: id }); } catch (x) {} }));
 }
-
-function viewWelcome() {
-  const w = state.wedding;
-  shell("bienvenida", `
-    <article class="letter">
-      <p class="eyebrow" style="text-align:center">Welcome Experience</p>
-      <h1>Y así comienza nuestra historia.</h1>
-      <p><b>${esc(w.partner1)} y ${esc(w.partner2)}:</b></p>
-      ${paras(state.letter)}
-      <p class="sign">${isTeam(w) ? `Con cariño, ${esc(playerOf(w))} · Orpheo` : "Con cariño, Ceci."}</p>
-      <div class="actions"><button class="btn" id="go">Comenzar nuestro journey</button></div>
-    </article>`);
-  $("#go").onclick = async () => {
-    await sb.rpc("pwe_mark_welcome_seen", { wid: w.id });
-    location.hash = "#historia";
-  };
-}
-
-// ---------- Cuestionario
-let qIndex = 0;
-function viewQuestionnaire() {
-  const w = state.wedding, sent = !!state.qstatus?.submitted_at;
-  if (sent) {
-    shell("historia", `
-      <div class="head"><div><p class="eyebrow">Before the First Note</p><h1>Nuestra historia</h1></div></div>
-      <p class="msg ok">Enviado a Ceci el ${fmtDate(state.qstatus.submitted_at, w.time_zone, true)}. Si quieren cambiar algo, pídanle a Ceci que lo reabra.</p>
-      <section class="card"><dl class="q-review">${QUESTIONS.map((q, i) => `<dt>${i + 1}. ${esc(q)}</dt><dd>${esc(state.answers[i + 1]?.answer || "")}</dd>`).join("")}</dl></section>`);
-    return;
-  }
-  if (qIndex === QUESTIONS.length) return viewQReview();
-  const i = qIndex, a = state.answers[i + 1];
-  const who = a?.updated_by ? state.members.find((m) => m.user_id === a.updated_by)?.email : "";
-  shell("historia", `
-    <div class="head"><div><p class="eyebrow">Before the First Note</p><h1>Nuestra historia</h1></div></div>
-    <section class="card">
-      <p class="muted" style="margin:0">Pregunta ${i + 1} de ${QUESTIONS.length}. Lo que escriban se guarda solo, y pueden seguir desde otro dispositivo.</p>
-      <div class="q-steps" role="tablist">${QUESTIONS.map((_, k) => `<button role="tab" aria-label="Pregunta ${k + 1}" class="${k === i ? "on" : ""} ${state.answers[k + 1]?.answer?.trim() ? "has" : ""}" data-q="${k}">${k + 1}</button>`).join("")}
-        <button role="tab" aria-label="Revisar y enviar" data-q="${QUESTIONS.length}" title="Revisar y enviar">✓</button></div>
-      <label for="ans"><h2 class="q-title">${esc(QUESTIONS[i])}</h2></label>
-      <textarea id="ans" maxlength="4000" rows="7" placeholder="Cuéntennos…">${esc(a?.answer || "")}</textarea>
-      <div class="q-nav">
-        <span class="save-state" id="ss" aria-live="polite">${a ? "Guardado" + (who ? " · última edición: " + esc(who) : "") : ""}</span>
-        <span>${i > 0 ? `<button class="btn ghost" id="prev">Anterior</button> ` : ""}<button class="btn" id="next">${i === QUESTIONS.length - 1 ? "Revisar y enviar" : "Continuar"}</button></span>
-      </div>
-    </section>`);
-  const ta = $("#ans"); let timer, dirty = false, inflight = null;
-  const doSave = async () => {
-    dirty = false;
-    $("#ss").className = "save-state"; $("#ss").textContent = "Guardando…";
-    const { data, error } = await sb.from("pwe_questionnaire")
-      .upsert({ wedding_id: w.id, question_id: i + 1, answer: ta.value }, { onConflict: "wedding_id,question_id" }).select().single();
-    if (error) { dirty = true; $("#ss").className = "save-state err"; $("#ss").textContent = "No se pudo guardar: " + errText(error); return false; }
-    state.answers[i + 1] = data; $("#ss").textContent = "Guardado como borrador";
-    return true;
-  };
-  // Encadena los guardados: nunca se avanza sin esperar el guardado en curso.
-  const save = async () => {
-    if (inflight) await inflight;
-    if (!dirty) return true;
-    inflight = doSave();
-    try { return await inflight; } finally { inflight = null; }
-  };
-  ta.oninput = () => { dirty = true; $("#ss").textContent = "Escribiendo…"; clearTimeout(timer); timer = setTimeout(save, 900); };
-  ta.onblur = save;
-  const go = async (n) => { clearTimeout(timer); if (await save()) { qIndex = n; viewQuestionnaire(); } };
-  $("#next").onclick = () => go(i + 1);
-  if ($("#prev")) $("#prev").onclick = () => go(i - 1);
-  $$("[data-q]").forEach((b) => (b.onclick = () => go(+b.dataset.q)));
-  ta.focus();
-}
-
-function viewQReview() {
-  const w = state.wedding;
-  const missing = QUESTIONS.filter((_, i) => !state.answers[i + 1]?.answer?.trim()).length;
-  shell("historia", `
-    <div class="head"><div><p class="eyebrow">Before the First Note</p><h1>Revisar y enviar</h1></div></div>
-    <section class="card">
-      <dl class="q-review">${QUESTIONS.map((q, i) => {
-        const v = state.answers[i + 1]?.answer?.trim();
-        return `<dt>${i + 1}. ${esc(q)} <button class="link" data-q="${i}">Editar</button></dt>${v ? `<dd>${esc(v)}</dd>` : `<dd class="empty">Falta responder</dd>`}`;
-      }).join("")}</dl>
-      <div id="qmsg" role="alert"></div>
-      <div class="q-nav"><span class="muted">${missing ? (missing > 1 ? `Faltan ${missing} respuestas.` : "Falta 1 respuesta.") : "Todo listo para enviarle a Ceci."}</span>
-        <button class="btn" id="send" ${missing ? "disabled" : ""}>Enviar a Ceci</button></div>
-    </section>`);
-  $$("[data-q]").forEach((b) => (b.onclick = () => { qIndex = +b.dataset.q; viewQuestionnaire(); }));
-  $("#send").onclick = async (ev) => {
-    ev.target.disabled = true;
-    const { error } = await sb.rpc("pwe_submit_questionnaire", { wid: w.id });
-    if (error) { $("#qmsg").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`; ev.target.disabled = false; return; }
-    await loadAll(); qIndex = 0; viewQuestionnaire();
-  };
-}
-
 
 // ---------- Landing Novias VIP: lo que vive una pareja de Ceci (y por qué conviene reservar)
 const BOOK_URL = "../booking/?utm_source=novias_vip&utm_medium=web&utm_campaign=fomo";

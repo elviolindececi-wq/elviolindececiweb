@@ -103,6 +103,9 @@ function weddingFields(w = {}) {
     <label class="f"><span>Estado de la reserva</span><select name="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${(w.status || "pending") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label></div>
     <div class="row2"><label class="f"><span>Lugar</span><input type="text" name="venue" maxlength="160" value="${esc(w.venue)}"></label>
     <label class="f"><span>Ciudad</span><input type="text" name="city" maxlength="80" value="${esc(w.city)}"></label></div>
+    <div class="row2"><label class="f"><span>Contrato firmado el</span><input type="date" name="contract_signed_on" value="${w.contract_signed_on || ""}"></label>
+    <label class="f"><span>Número de novia de la temporada (vacío = automático)</span><input type="number" name="vip_number" min="1" max="999" value="${w.vip_number ?? ""}" placeholder="Automático"></label></div>
+    <label class="f"><span>Nota de Ceci en su espacio (vacía = una nota automática según cómo vienen)</span><textarea name="ceci_note" rows="2" maxlength="1000" style="min-height:60px" placeholder="Ej.: Paz, Diego: ya leí su historia. El 12 de enero les presento su repertorio.">${esc(w.ceci_note || "")}</textarea></label>
     <label class="f"><span>WhatsApp de la pareja (para enviar la bienvenida)</span><input type="text" name="couple_phone" maxlength="40" inputmode="tel" placeholder="+595 981 123 456" value="${esc(w.couple_phone)}"></label>
     <div class="row2"><label class="f"><span>Instagram de ${w.partner1 ? esc(w.partner1) : "integrante 1"}</span><input type="text" name="instagram1" maxlength="40" placeholder="@usuario" value="${esc(w.instagram1)}"></label>
     <label class="f"><span>Instagram de ${w.partner2 ? esc(w.partner2) : "integrante 2"}</span><input type="text" name="instagram2" maxlength="40" placeholder="@usuario" value="${esc(w.instagram2)}"></label></div>
@@ -139,6 +142,8 @@ function readWedding(form) {
     services: fd.getAll("services"), benefits: fd.getAll("benefits"),
     package_name: fd.get("package_name").trim() || null, currency: fd.get("currency"),
     total_fee: money(fd.get("total_fee")), balance_due_on: fd.get("balance_due_on") || null,
+    contract_signed_on: fd.get("contract_signed_on") || null, ceci_note: (fd.get("ceci_note") || "").trim() || null,
+    vip_number: fd.get("vip_number") ? Math.max(1, Math.min(999, parseInt(fd.get("vip_number"), 10) || 0)) || null : null,
   };
 }
 // "5.000.000" o "1500,50" → número; vacío → null
