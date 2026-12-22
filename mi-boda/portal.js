@@ -127,7 +127,7 @@ function suDia(w) {
 function sidebar(w) {
   const team = isTeam(w), r = (location.hash || "#inicio").slice(1) || "inicio", d = daysUntil(w.wedding_at, w.time_zone);
   const on = (k) => (k === r || (k === "dia" && r === "ficha") ? ' class="on" aria-current="page"' : "");
-  const st = state.contract && Object.keys(state.contract.sigs || {}).length === 2 ? "Aceptado" : state.contract ? "Falta una aceptación" : w.contract_signed_on ? "Firmado" : "Pendiente de aceptar";
+  const st = state.contract && Object.keys(state.contract.sigs || {}).length === 2 ? "Aceptado" : state.contract ? "Falta una aceptación" : w.contract_signed_on ? "Firmado" : w.contract_sent_at ? "Pendiente de aceptar" : "En preparación";
   const sp = soundtrackProgress(state.moments || []);
   const items = [
     ["inicio", "Inicio", "Su tablero"],
@@ -228,7 +228,7 @@ function camino() {
   const days = daysUntil(w.wedding_at, w.time_zone);
   const s = [];
   s.push({ t: "Reserva confirmada", n: pays.length ? `Seña recibida · ${dDay(pays[0].paid_on)}` : ["confirmed", "completed"].includes(w.status) ? "Su fecha está asegurada" : "Se confirma con la seña", done: ["confirmed", "completed"].includes(w.status) || pays.length > 0 });
-  s.push({ t: "Contrato firmado", n: w.contract_signed_on ? `Firmado · ${dDay(w.contract_signed_on)}` : `${team ? "Les enviamos" : "Ceci les envía"} el contrato para firmar`, done: !!w.contract_signed_on, href: "#contrato" });
+  s.push({ t: "Contrato firmado", n: w.contract_signed_on ? `Firmado · ${dDay(w.contract_signed_on)}` : w.contract_sent_at || state.contract ? "Listo para leer y aceptar" : `${team ? "Lo estamos" : "Ceci lo está"} preparando`, done: !!w.contract_signed_on, href: "#contrato" });
   if (!team) {
     s.push({ t: "Su historia", n: sent ? "Ceci ya la tiene" : answered ? `${answered} de 8 respuestas` : "Cuéntenle a Ceci quiénes son", done: sent, href: "#historia" });
     const sp = soundtrackProgress(state.moments || []);
@@ -273,9 +273,10 @@ const NEXT = {
 };
 function deskHome(d) {
   const w = state.wedding, team = isTeam(w), steps = camino();
-  const cur = steps.find((s) => s.cls === "cur") || steps[steps.length - 1];
+  const waiting = (s) => s.t === "Contrato firmado" && !w.contract_sent_at && !state.contract;
+  const cur = steps.find((s) => !s.cls.includes("done") && !waiting(s)) || steps[steps.length - 1];
   const nx = NEXT[cur.t] || NEXT["El gran día"];
-  const later = steps.filter((s) => s.cls === "next").slice(0, 3);
+  const later = steps.filter((s) => s.cls !== "done" && s !== cur).slice(0, 3);
   const hr = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: w.time_zone || "America/Asuncion" }).format(new Date()));
   const hola = hr < 12 ? "Buen día" : hr < 20 ? "Buenas tardes" : "Buenas noches";
   const hoy = new Intl.DateTimeFormat("es-PY", { weekday: "long", day: "numeric", month: "long", timeZone: w.time_zone || "America/Asuncion" }).format(new Date());
@@ -328,7 +329,7 @@ function viewHome() {
     <nav class="nv-nav" aria-label="Secciones">
       ${team ? "" : `<a href="#banda-sonora" style="--img:url(${FOTO("violinista-velas")})"><span><b>Su música</b><small>Elijan sus canciones, con la guía de Ceci</small></span>${chev}</a>
       <a href="#historia" style="--img:url(${FOTO("manos-anillos")})"><span><b>Su historia</b><small>${state.qstatus?.submitted_at ? "La que le contaron a Ceci" : "Cuéntenle quiénes son"}</small></span>${chev}</a>`}
-      <a href="#contrato" style="--img:url(${FOTO("sobre-lacre-olivo")})"><span><b>Su contrato</b><small>${state.contract && Object.keys(state.contract.sigs).length === 2 ? "Aceptado por los dos · descárguenlo" : state.contract ? "Falta una aceptación" : w.contract_signed_on ? "Firmado" : "Léanlo y acéptenlo en línea"}</small></span>${chev}</a>
+      <a href="#contrato" style="--img:url(${FOTO("sobre-lacre-olivo")})"><span><b>Su contrato</b><small>${state.contract && Object.keys(state.contract.sigs).length === 2 ? "Aceptado por los dos · descárguenlo" : state.contract ? "Falta una aceptación" : w.contract_signed_on ? "Firmado" : w.contract_sent_at ? "Léanlo y acéptenlo en línea" : "Su contrato está siendo preparado"}</small></span>${chev}</a>
       <a href="#dia" style="--img:url(${FOTO("velo-novia-jardin")})"><span><b>El día y su reserva</b><small>Coordinación con su planner, pagos y ficha musical</small></span>${chev}</a>
       <a href="#biblioteca" style="--img:url(${FOTO("violin-capilla")})"><span><b>${team ? "Guías para su boda" : "La biblioteca privada"}</b><small>${team ? "Protocolo de entradas y Wedding Journal" : "Lo que Ceci aprendió en cientos de bodas"}</small></span>${chev}</a>
     </nav>
@@ -428,10 +429,101 @@ async function contractPdf(c) {
   foot();
   doc.save(`contrato-${(w.partner1 + "-" + w.partner2).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`);
 }
+// Texto del contrato en párrafos, para poder marcar los que tienen notas.
+let ctNotes = [];
+function renderBody(body) {
+  const box = $("#ct-body"); if (!box) return;
+  box.innerHTML = body.split(/\n/).map((ln, i) => (ln.trim() ? `<p data-i="${i}">${esc(ln)}</p>` : "")).join("");
+  markNotes();
+}
+function markNotes() {
+  $$("#ct-body p[data-i]").forEach((p) => p.classList.toggle("has-note", ctNotes.some((n) => n.quote && p.textContent.includes(n.quote.slice(0, 60)))));
+}
+async function initNotes(w) {
+  const box = $("#ct-notes"); if (!box) return;
+  const bar = document.createElement("div");
+  bar.className = "ct-selbar"; bar.hidden = true;
+  bar.innerHTML = `<button class="nv-btn solid" type="button">Agregar nota</button>`;
+  document.body.appendChild(bar);
+  let quote = "";
+  const onSel = () => {
+    if (!document.body.contains(box)) { document.removeEventListener("selectionchange", onSel); bar.remove(); return; }
+    const s = document.getSelection(), txt = s ? s.toString().trim() : "";
+    const inside = s && s.rangeCount && $("#ct-body").contains(s.getRangeAt(0).commonAncestorContainer);
+    if (inside && txt.length > 2) { quote = txt.slice(0, 600); bar.hidden = false; } else if (!bar.matches(":hover")) bar.hidden = true;
+  };
+  document.addEventListener("selectionchange", onSel);
+  bar.querySelector("button").onmousedown = (e) => e.preventDefault();
+  bar.querySelector("button").onclick = () => { bar.hidden = true; openForm(quote); document.getSelection()?.removeAllRanges(); };
+  const draw = async () => {
+    const { data } = await sb.from("pwe_contract_notes").select("*").eq("wedding_id", w.id).order("created_at");
+    ctNotes = data || []; markNotes();
+    box.innerHTML = `<p class="nv-eye">Sus notas para ${isTeam(w) ? "nosotros" : "Ceci"}</p>
+      <div id="ct-form-note"></div>
+      ${ctNotes.length ? ctNotes.map((n) => `<article class="ct-note${n.resolved_at ? " ok" : ""}">
+        ${n.quote ? `<blockquote>${esc(n.quote)}</blockquote>` : ""}<p>${esc(n.body)}</p>
+        ${n.reply ? `<p class="rp"><b>${isTeam(w) ? "Orpheo" : "Ceci"}:</b> ${esc(n.reply)}</p>` : ""}
+        <small>${n.resolved_at ? "Resuelta" : n.reply ? "Respondida" : "Esperando respuesta"}${!n.reply && !n.resolved_at && n.author_id === state.user.id ? ` · <button type="button" class="nv-ghost" data-del="${n.id}" style="min-height:auto;padding:0">Borrar</button>` : ""}</small></article>`).join("")
+        : `<p style="margin:10px 0 0;font-size:13px;color:#6B5D4F">Todavía no dejaron notas.</p>`}
+      <button class="nv-btn block" type="button" id="ct-add" style="margin-top:16px">Agregar una nota general</button>`;
+    $("#ct-add").onclick = () => openForm("");
+    $$("[data-del]", box).forEach((b) => b.onclick = async () => {
+      if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "¿Borrar? Tocá de nuevo"; return; }
+      await sb.from("pwe_contract_notes").delete().eq("id", b.dataset.del); draw();
+    });
+  };
+  const openForm = (q) => {
+    const f = $("#ct-form-note");
+    f.innerHTML = `<form class="ct-note new">${q ? `<blockquote>${esc(q)}</blockquote>` : ""}
+      <label class="ct-l" for="ct-nb">Su nota</label><textarea id="ct-nb" class="ct-in" rows="3" maxlength="1500" placeholder="Por ejemplo: ¿podemos cambiar el horario de llegada?"></textarea>
+      <div style="display:flex;gap:10px;margin-top:10px"><button class="nv-btn solid" type="submit">Guardar nota</button><button class="nv-btn" type="button" id="ct-nc">Cancelar</button></div><p id="ct-ne" role="alert" style="margin:8px 0 0;font-size:12px;color:#A3402A"></p></form>`;
+    f.scrollIntoView({ behavior: "smooth", block: "center" }); $("#ct-nb").focus();
+    $("#ct-nc").onclick = () => (f.innerHTML = "");
+    f.querySelector("form").onsubmit = async (e) => {
+      e.preventDefault(); const body = $("#ct-nb").value.trim(); if (!body) return;
+      const { error } = await sb.from("pwe_contract_notes").insert({ wedding_id: w.id, quote: q || null, body });
+      if (error) { $("#ct-ne").textContent = errText(error); return; }
+      track("vip_contrato_nota"); draw();
+    };
+  };
+  draw();
+}
+
 async function viewContract() {
   const w = state.wedding, c = state.contract;
   if (!c && w.contract_signed_on) {
     page(`<div class="nv-pad"><h1 class="nv-h1">Su contrato</h1><p class="nv-lead">Su contrato ya está firmado (${esc(dDay(w.contract_signed_on))}). Si necesitan una copia, pídansela a ${isTeam(w) ? "nosotros" : "Ceci"}.</p></div>`, { title: "Su contrato", view: "contrato" });
+    return;
+  }
+  if (!c && !w.contract_sent_at) {
+    const sg = w.contract_signers || {}, who = isTeam(w) ? "nosotros" : "Ceci";
+    page(`${hero("sobre-lacre-olivo", "50% 35%")}<div class="nv-pad"><h1 class="nv-h1">Su contrato</h1><p class="nv-lead">Su contrato está siendo preparado.</p></div>
+      <div class="nv-card"><p class="t" style="margin-top:0">${isTeam(w) ? "Estamos preparando" : "Ceci está preparando"} su contrato con los datos de su boda. Cuando esté listo lo van a ver acá para leerlo con calma, dejar notas si algo no les cierra y aceptarlo desde el teléfono.</p></div>
+      <form class="nv-card" id="sg-form" novalidate>
+        <p class="nv-eye">Opcional · Adelántenle sus datos</p>
+        <p style="margin:8px 0 0;font-size:13px;line-height:1.6;color:#5E5146">Si quieren, carguen el nombre completo y la cédula de los dos. ${who === "Ceci" ? "Ceci los usa" : "Los usamos"} para el contrato y después no tienen que escribirlos de nuevo.</p>
+        ${[1, 2].map((n) => `<fieldset class="ct-fs"><legend>Contratante ${n}</legend>
+          <label class="ct-l" for="sg-n${n}">Nombre y apellido</label><input class="ct-in" id="sg-n${n}" maxlength="120" autocomplete="off" value="${esc(sg["n" + n] || (n === 1 ? w.partner1 : w.partner2))}">
+          <label class="ct-l" for="sg-c${n}">Número de cédula</label><input class="ct-in" id="sg-c${n}" inputmode="numeric" maxlength="15" placeholder="Solo números" value="${esc(sg["c" + n] || "")}"></fieldset>`).join("")}
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="nv-btn solid" type="submit">Guardar mis datos</button><a class="nv-btn" id="sg-wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>
+        <p id="sg-msg" role="status" style="margin:10px 0 0;font-size:12px;color:#6B5D4F">${sg.at ? `Ya ${who === "Ceci" ? "le pasaron" : "nos pasaron"} sus datos. Pueden corregirlos cuando quieran.` : ""}</p>
+      </form>`, { title: "Su contrato", view: "contrato" });
+    const val = (id) => $(id).value.trim();
+    const waLink = () => {
+      const txt = `¡Hola${who === "Ceci" ? " Ceci" : ""}! Somos ${w.partner1} y ${w.partner2}. Estos son nuestros datos para el contrato:\n` +
+        [1, 2].map((n) => `• ${val("#sg-n" + n) || "—"} · C.I. ${val("#sg-c" + n) || "—"}`).join("\n");
+      return `https://wa.me/${CECI_PHONE}?text=${encodeURIComponent(txt)}`;
+    };
+    $("#sg-wa").onclick = (e) => { e.currentTarget.href = waLink(); track("vip_contrato_datos_whatsapp"); };
+    $("#sg-form").onsubmit = async (e) => {
+      e.preventDefault(); const b = e.submitter; b.disabled = true; const m = $("#sg-msg");
+      const { error } = await sb.rpc("pwe_set_contract_signers", { wid: w.id, n1: val("#sg-n1"), c1: val("#sg-c1"), n2: val("#sg-n2"), c2: val("#sg-c2") });
+      b.disabled = false;
+      if (error) { m.style.color = "#A3402A"; m.textContent = errText(error); return; }
+      m.style.color = "#6B5D4F"; m.textContent = `Listo, ${who === "Ceci" ? "Ceci ya tiene" : "ya tenemos"} sus datos. Pueden corregirlos cuando quieran.`;
+      state.wedding.contract_signers = { n1: val("#sg-n1"), c1: val("#sg-c1"), n2: val("#sg-n2"), c2: val("#sg-c2"), at: new Date().toISOString() };
+      track("vip_contrato_datos");
+    };
     return;
   }
   const done = c && c.sigs[1] && c.sigs[2];
@@ -439,14 +531,16 @@ async function viewContract() {
   const name = (n) => c ? (n === 1 ? c.signer1_name : c.signer2_name) : "";
   page(`<div class="nv-pad"><h1 class="nv-h1">Su contrato</h1><p class="nv-lead">${done ? "Aceptado por los dos." : c ? `Falta que acepte ${esc(name(slots[0]))}.` : "Lo preparamos con los datos de su boda. Léanlo con calma: si algo no está bien, escríbannos antes de aceptarlo."}</p></div>
     <div id="ct-miss"></div>
-    <div class="nv-card"><div class="ct-body" id="ct-body"><p class="loading">Preparando su contrato…</p></div></div>
+    <div class="nv-card"><div class="ct-body" id="ct-body"><p class="loading">Preparando su contrato…</p></div>
+      ${done ? "" : `<p class="ct-tip">¿Algo no les cierra? Seleccionen el texto y toquen <b>Agregar nota</b>. Ceci la ve y les responde acá.</p>`}</div>
+    ${done ? "" : `<section class="nv-card" id="ct-notes"></section>`}
     ${c ? `<div class="nv-card"><p class="nv-eye">Aceptaciones</p><ul class="ct-ev">${[1, 2].map((n) => `<li>${c.sigs[n] ? "✓ " : "○ "}${esc(sigLine(c, n))}</li>`).join("")}</ul>
       ${done ? `<button class="nv-btn solid block" type="button" id="ct-pdf" style="margin-top:18px">Descargar PDF</button>` : `<button class="nv-btn block" type="button" id="ct-pdf" style="margin-top:18px">Descargar copia (falta una aceptación)</button>`}<p id="ct-msg" role="status" style="margin:8px 0 0;font-size:12px;color:#6B5D4F"></p></div>` : ""}
     ${done ? "" : `<form class="nv-card" id="ct-form" novalidate>
       <p class="nv-eye">${c ? "Segunda aceptación" : "Quiénes firman"}</p>
       ${c ? "" : [1, 2].map((n) => `<fieldset class="ct-fs"><legend>Contratante ${n}</legend>
-        <label class="ct-l" for="ct-n${n}">Nombre y apellido</label><input class="ct-in" id="ct-n${n}" maxlength="120" autocomplete="off" value="${esc(n === 1 ? w.partner1 : w.partner2)}">
-        <label class="ct-l" for="ct-c${n}">Número de cédula</label><input class="ct-in" id="ct-c${n}" inputmode="numeric" maxlength="15" placeholder="Solo números"></fieldset>`).join("")}
+        <label class="ct-l" for="ct-n${n}">Nombre y apellido</label><input class="ct-in" id="ct-n${n}" maxlength="120" autocomplete="off" value="${esc((w.contract_signers || {})["n" + n] || (n === 1 ? w.partner1 : w.partner2))}">
+        <label class="ct-l" for="ct-c${n}">Número de cédula</label><input class="ct-in" id="ct-c${n}" inputmode="numeric" maxlength="15" placeholder="Solo números" value="${esc((w.contract_signers || {})["c" + n] || "")}"></fieldset>`).join("")}
       <p class="ct-l" style="margin-top:18px">¿Quién acepta ahora?</p>
       <div class="ct-who">${slots.map((n, i) => `<label class="ct-chk" style="margin-top:8px"><input type="radio" name="slot" value="${n}" ${i === 0 ? "checked" : ""}> <span id="ct-who${n}">${c ? esc(name(n)) : `Contratante ${n}`}</span></label>`).join("")}</div>
       <label class="ct-chk"><input type="checkbox" id="ct-ok"> <span>Leí el contrato completo y acepto sus términos. Entiendo que esta aceptación tiene el mismo valor que mi firma.</span></label>
@@ -456,14 +550,16 @@ async function viewContract() {
     </form>`}`, { title: "Su contrato", view: "contrato" });
   if ($("#ct-pdf")) $("#ct-pdf").onclick = async (e) => { e.target.disabled = true; try { await contractPdf(c); } catch (err) { $("#ct-msg").textContent = err.message; } e.target.disabled = false; };
   if (done) { $("#ct-body").textContent = c.body; return; }
+  initNotes(w);
   let hash = "", missing = [], t;
   const v = (id) => ($(id) ? $(id).value.trim() : "");
   const okName = (s) => s.length >= 5 && s.includes(" "), okCi = (s) => /^[0-9][0-9.]{2,14}$/.test(s);
   const preview = async () => {
     const { data, error } = await sb.rpc("pwe_contract_preview", { wid: w.id, n1: v("#ct-n1"), c1: v("#ct-c1"), n2: v("#ct-n2"), c2: v("#ct-c2") });
     if (error) { $("#ct-body").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`; return; }
+    if (data.pending) { await loadAll(); viewContract(); return; }
     hash = data.hash; missing = data.missing || [];
-    $("#ct-body").textContent = data.body;
+    renderBody(data.body);
     $("#ct-miss").innerHTML = missing.length ? `<p class="msg" style="margin:18px 24px 0">${isTeam(w) ? "Todavía tenemos" : "Ceci todavía tiene"} que completar ${esc(missing.join(", "))}. Les avisamos cuando esté listo para aceptar.</p>` : "";
     check();
   };

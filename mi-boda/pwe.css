@@ -31,7 +31,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* Formularios */
 label.f{display:block;font-size:.8rem;font-weight:500;color:var(--muted);margin:0 0 14px}
 label.f>span{display:block;margin-bottom:6px;letter-spacing:.02em}
-input[type=text],input[type=email],input[type=date],input[type=time],input[type=url],select,textarea{
+input[type=text],input[type=email],input[type=date],input[type=time],input[type=url],input[type=number],input[type=tel],select,textarea{
   width:100%;background:var(--ivory);border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;font-size:.95rem}
 textarea{resize:vertical;min-height:120px;line-height:1.6}
 .checks{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.88rem}
@@ -584,3 +584,12 @@ tr[data-q]{cursor:pointer}tr[data-q]:hover td{background:rgba(217,191,152,.12)}
 .lib-sugg details summary{cursor:pointer;font-size:.85rem;margin-top:6px;color:#7A5C34}
 .song-main .lib-play{float:left;margin-top:2px}
 .ct-pre{white-space:pre-line;font-size:.86rem;line-height:1.6;max-height:520px;overflow:auto}
+
+/* Panel de Ceci en pantallas grandes: usa todo el ancho */
+@media (min-width:1300px){.main{max-width:none;padding-right:clamp(24px,3vw,56px)}}
+@media (min-width:1300px){.k-wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important}}
+.k-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+.k-fields .full{grid-column:1/-1}
+@media (max-width:700px){.k-fields{grid-template-columns:1fr}}
+.k-wrap .ct-pre{max-height:calc(100vh - 220px)}
+@media (min-width:900px){.k-wrap>section:last-child{position:sticky;top:20px;align-self:start}}
