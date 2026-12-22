@@ -287,6 +287,7 @@ async function tabData() {
       ${cover ? `<img class="cover-prev" src="${esc(cover)}" alt="Portada actual">` : `<div class="cover-prev" role="img" aria-label="Sin portada"></div>`}
       <p class="muted">JPG, PNG o WebP de hasta 8 MB. Es privada: solo la ven la pareja y el equipo.</p>
       <label class="btn ghost sm" style="cursor:pointer">Subir portada<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
+      ${cover ? `<button class="btn ghost sm danger" type="button" id="cv-del">Quitar portada</button><p class="muted" style="font-size:.85rem;margin-top:8px">Al quitarla vuelve la portada por defecto (velo de noche para Novias VIP, atardecer para Orpheo).</p>` : ""}
       <div id="cm"></div></section></div>`;
   $("#ef").dataset.paid = w.paid; bindFees($("#ef"));
   $("#ef").onsubmit = async (e) => {
@@ -311,6 +312,16 @@ async function tabData() {
     await sb.rpc("pwe_generate_tasks", { wid: w.id }); // suma tareas de servicios nuevos, sin duplicar
     await sb.rpc("pwe_generate_moments", { wid: w.id }); // suma momentos de servicios nuevos
     st.w = nw; viewWedding(w.id).then(() => flash("Cambios guardados."));
+  };
+  const del = $("#cv-del");
+  if (del) del.onclick = async () => {
+    if (!del.dataset.armed) { del.dataset.armed = 1; del.textContent = "¿Quitar? Tocá de nuevo"; setTimeout(() => { delete del.dataset.armed; del.textContent = "Quitar portada"; }, 4000); return; }
+    del.disabled = true;
+    const old = w.cover_path;
+    const { error } = await sb.from("pwe_weddings").update({ cover_path: null }).eq("id", w.id);
+    if (error) { del.disabled = false; return ($("#cm").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`); }
+    if (old) await sb.storage.from("pwe-private").remove([old]);
+    st.w.cover_path = null; tabData();
   };
   $("#cv").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;

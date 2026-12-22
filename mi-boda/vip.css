@@ -158,3 +158,59 @@
 .nv-night.ph .frame,.nv-night.ph .in{z-index:1}
 .nv-letter-env{max-width:560px;margin:0 auto 18px;height:200px;border-radius:4px;overflow:hidden}
 .nv-letter-env img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.nv-cover .chg.del{top:auto;bottom:auto;top:66px}
+/* ---------- Escritorio (≥ 1000 px): misma experiencia, aprovechando el ancho ---------- */
+@media (min-width:1000px){
+  .nv-wrap{max-width:1180px;padding:0 40px 56px}
+  .nv-top{padding:26px 8px}
+  .nv-tag{font-size:11px}
+  /* Inicio: portada cinematográfica + dos columnas */
+  .is-home .nv-cover,.is-home .nv-night{height:540px;margin:0}
+  .is-home .nv-cover .txt{left:56px;right:56px;bottom:52px}
+  .is-home .nv-cover h1{font-size:76px}
+  .is-home .nv-cover .meta{font-size:14px}
+  .is-home .nv-night .frame{inset:20px}
+  .is-home .nv-night h1{font-size:72px}
+  .is-home .nv-night .meta{font-size:14px}
+  .is-home .nv-night.ph img.bg{object-position:70% 35%}
+  .nv-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:64px;align-items:start;margin-top:40px}
+  .nv-grid>*{grid-column:1;margin-left:0!important;margin-right:0!important}
+  .nv-grid>.nv-steps{grid-column:2;grid-row:1/span 4;position:sticky;top:24px;margin-top:0;padding:30px 28px 12px;background:var(--cr);border:1px solid var(--li);border-radius:4px}
+  .nv-grid>.nv-count{display:flex;align-items:baseline;gap:18px;padding:0;text-align:left}
+  .nv-grid>.nv-count b{font-size:88px}
+  .nv-grid>.nv-card{margin-top:28px;padding:32px 36px}
+  .nv-grid>.nv-card p.t{font-size:24px}
+  .nv-grid>.nv-nav{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;margin-top:40px}
+  .nv-grid>.nv-nav a{min-height:96px;padding-right:8px}
+  .nv-grid>.nv-nav a:nth-last-child(2):nth-child(odd){border-bottom:0}
+  .nv-grid>.nv-nav a:last-child{border-bottom:1px solid var(--li)}
+  .nv-grid>.nv-nav a:nth-last-child(-n+2){border-bottom:1px solid var(--li)}
+  .nv-grid>.nv-dark{display:flex;align-items:center;justify-content:space-between;gap:28px;margin-top:40px;padding:32px 36px;text-align:left}
+  .nv-grid>.nv-dark .nv-btn{width:auto;margin:0!important;flex-shrink:0;padding:0 32px}
+  /* Secciones: foto amplia y contenido en una columna cómoda de leer */
+  .nv-hero{height:380px;margin:0}
+  .nv-wrap:not(.is-home) main>*:not(.nv-hero){max-width:760px;margin-left:auto;margin-right:auto}
+  .nv-wrap:not(.is-home) .nv-pad{padding:40px 0 0}
+  .nv-wrap:not(.is-home) .nv-h1{font-size:56px}
+  .nv-wrap:not(.is-home) .nv-lead{font-size:22px}
+  .nv-wrap:not(.is-home) main>.nv-card,.nv-wrap:not(.is-home) main>.nv-res,.nv-wrap:not(.is-home) main>.nv-list,.nv-wrap:not(.is-home) main>.nv-dark{margin-left:auto!important;margin-right:auto!important}
+  .nv-wrap:not(.is-home) main>.nv-embed{margin-top:28px}
+  .v-historia main>.nv-q{max-width:680px;min-height:auto}
+  .v-contrato .ct-body{max-height:none}
+  .nv-foot{padding-top:56px}
+  /* Invitación: foto de Ceci a la izquierda, texto a la derecha */
+  .nv-inv img.bg{width:55%;opacity:1;object-position:30% 20%}
+  .nv-inv .sh{background:linear-gradient(90deg,rgba(31,26,22,0) 0%,rgba(31,26,22,.1) 40%,rgba(31,26,22,.92) 55%,#1F1A16 62%)}
+  .nv-inv .in{max-width:520px;margin:0 6% 0 auto;justify-content:center;padding:72px 40px}
+  .nv-inv .in>div[style*="flex-grow"]{display:none}
+  .nv-inv .k{margin-bottom:56px}
+  .nv-inv h1{font-size:72px}
+  .nv-inv .m{max-width:400px;font-size:23px}
+  .nv-inv .nv-btn{max-width:380px}
+  /* Carta: el sobre a la izquierda, la carta a la derecha */
+  .nv-letter-bg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);grid-template-rows:auto auto;column-gap:56px;align-items:start;padding:56px max(40px,calc((100% - 1100px) / 2))}
+  .nv-letter-env{grid-column:1;grid-row:1/span 2;height:auto;aspect-ratio:4/5;max-width:none;margin:0;position:sticky;top:56px}
+  .nv-letter{grid-column:2;max-width:none;padding:56px 52px 48px}
+  .nv-letter-acts{grid-column:2;max-width:none}
+}
+@media (min-width:1000px) and (max-height:760px){.is-home .nv-cover,.is-home .nv-night{height:460px}}

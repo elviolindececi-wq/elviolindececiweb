@@ -115,10 +115,10 @@ const seal = (w, size = 64, ink = "#2A2420", gold = "#B89A6A") => {
 };
 const waCeci = (w) => `https://wa.me/${CECI_PHONE}?text=${encodeURIComponent(isTeam(w) ? `¡Hola! Somos ${w.partner1} y ${w.partner2} (boda con Orpheo). Tenemos una consulta:` : `¡Hola Ceci! Somos ${w.partner1} y ${w.partner2}. `)}`;
 
-function page(html, { home = false, title = "" } = {}) {
+function page(html, { home = false, title = "", view = "" } = {}) {
   const w = state.wedding;
   document.body.classList.add("nv");
-  app.innerHTML = `<div class="nv"><div class="nv-wrap">
+  app.innerHTML = `<div class="nv"><div class="nv-wrap${home ? " is-home" : ""}${view ? " v-" + view : ""}">
     <header class="nv-top">${home ? `<a class="nv-brand" href="#inicio">${isTeam(w) ? "Orpheo" : "Ceci"}</a>` : `<a class="nv-back" href="#inicio" aria-label="Volver a su espacio">${back}</a>`}
       <span class="nv-tag">${home ? esc(vipTag(w)) : esc(title || `${w.partner1} & ${w.partner2}`)}</span>
       <button class="nv-ghost" id="out" type="button">Salir</button></header>
@@ -226,6 +226,7 @@ function viewHome() {
   page(`
     ${state.cover ? `<div class="nv-cover"><img src="${esc(state.cover)}" alt="${esc(w.partner1)} y ${esc(w.partner2)}"><div class="sh"></div>
       <label class="chg">${cam("#FBF8F3")}Cambiar foto<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <button class="chg del" type="button" id="cv-del" aria-label="Quitar la foto y volver a la portada original">Quitar</button>
       <div class="txt"><h1>${names(w)}</h1><p class="meta">${meta}</p></div></div>`
     : team ? `<div class="nv-cover"><img src="${FOTO("novios-atardecer-campo")}" alt="" fetchpriority="high" style="object-position:52% 50%"><div class="sh"></div>
       <div class="txt"><h1>${names(w)}</h1><p class="meta">${meta}</p></div></div>
@@ -239,6 +240,7 @@ function viewHome() {
     </div>
     <p style="margin:12px 0 0;text-align:center"><label class="nv-pill" style="padding:0 18px">${cam("#7A5C34")}Agregar una foto de ustedes<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label></p>`}
     <p class="msg" id="cvm" role="status" style="margin:12px 24px 0;display:none"></p>
+    <div class="nv-grid">
     <div class="nv-count"><p class="nv-eye" style="color:#6B5D4F">${d > 1 ? "Faltan" : "&nbsp;"}</p>${count}</div>
     ${team ? `<div class="nv-card"><p class="nv-eye">Quién toca en su boda</p><p class="t">${esc(playerOf(w))}, violinista de Orpheo, con la dirección musical de Ceci Lezcano.</p></div>`
       : `<div class="nv-card"><p class="nv-eye">Una nota de Ceci</p><p class="t">${esc(ceciNote())}</p>
@@ -258,8 +260,17 @@ function viewHome() {
     </nav>
     <div class="nv-dark"><p style="margin:0;font-family:var(--se);font-size:22px;line-height:1.3">${team ? "Coordinación de Orpheo" : "Su línea directa con Ceci"}</p>
       <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#D9CDBB">${team ? "Les respondemos en el día." : "Les responde personalmente, en el día."}</p>
-      <a class="nv-btn light block" style="margin-top:20px" href="${waCeci(w)}" target="_blank" rel="noopener" data-ev="vip_linea_directa">${team ? "Escribirnos" : "Escribirle a Ceci"}</a></div>`, { home: true });
+      <a class="nv-btn light block" style="margin-top:20px" href="${waCeci(w)}" target="_blank" rel="noopener" data-ev="vip_linea_directa">${team ? "Escribirnos" : "Escribirle a Ceci"}</a></div>
+    </div>`, { home: true });
   $("#cv").onchange = (e) => uploadCover(e.target.files[0]);
+  const del = $("#cv-del");
+  if (del) del.onclick = async () => {
+    if (!del.dataset.armed) { del.dataset.armed = 1; del.textContent = "¿Quitar? Tocá de nuevo"; setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "Quitar"; } }, 4000); return; }
+    del.disabled = true;
+    const { error } = await sb.rpc("pwe_set_cover", { wid: w.id, p_path: null });
+    if (error) { del.disabled = false; const m = $("#cvm"); m.style.display = "block"; m.className = "msg err"; m.textContent = errText(error); return; }
+    state.wedding.cover_path = null; state.cover = ""; track("vip_portada_quitada"); viewHome();
+  };
   $$("[data-ev]").forEach((a) => a.addEventListener("click", () => track(a.dataset.ev)));
 }
 
@@ -292,7 +303,7 @@ async function uploadCover(f) {
 // ---------- 4 · Su música (por ahora, el armado de repertorio que ya existe)
 function viewSoundtrack() {
   page(`${hero("violinista-velas", "50% 40%")}<div class="nv-pad"><h1 class="nv-h1">Su música</h1><p class="nv-lead">Ustedes eligen las canciones que los representan. Ceci sugiere donde falte algo y lo hace sonar a su manera.</p></div>
-    <div class="nv-embed" id="st"><p class="loading">Cargando…</p></div>`, { title: "Su música" });
+    <div class="nv-embed" id="st"><p class="loading">Cargando…</p></div>`, { title: "Su música", view: "musica" });
   renderSoundtrack($("#st"), { wedding: state.wedding, isAdmin: false, userId: state.user.id, members: state.members, timeZone: state.wedding.time_zone,
     onChange: async () => { try { state.moments = (await loadSoundtrack(state.wedding.id)).moments; } catch (e) {} } });
 }
@@ -310,7 +321,7 @@ function viewDia() {
       <div><dt>Contrato</dt><dd>${w.contract_signed_on ? `Firmado · ${esc(dDay(w.contract_signed_on))}` : "Pendiente de firma"} · <a href="#contrato" style="color:#D8C3A0">Ver</a></dd></div>
       ${total ? `<div><dt>Total</dt><dd>${money(total, w.currency)}</dd></div><div><dt>Saldo</dt><dd>${due ? `${money(due, w.currency)}${w.balance_due_on ? ` · hasta el ${esc(dDay(w.balance_due_on))}` : ""}` : "Pagado ✓"}</dd></div>` : ""}</dl></div>
     ${pays.length ? `<div class="nv-list"><ul>${pays.map((x) => `<li><span>${esc(x.concept)} · ${esc(dDay(x.paid_on))}</span><small>${money(x.amount, w.currency)}</small></li>`).join("")}</ul></div>` : ""}
-    <p style="margin:18px 28px 0;font-size:12px;line-height:1.6;color:#6B5D4F">¿Alguna duda con lo práctico? <a href="${waCeci(w)}" target="_blank" rel="noopener" style="color:#7A5C34">${team ? "Escríbannos" : "Escríbanle a Ceci"}</a>.</p>`, { title: "El día y su reserva" });
+    <p style="margin:18px 28px 0;font-size:12px;line-height:1.6;color:#6B5D4F">¿Alguna duda con lo práctico? <a href="${waCeci(w)}" target="_blank" rel="noopener" style="color:#7A5C34">${team ? "Escríbannos" : "Escríbanle a Ceci"}</a>.</p>`, { title: "El día y su reserva", view: "dia" });
   renderFicha($("#fi"));
 }
 
@@ -346,7 +357,7 @@ async function contractPdf(c) {
 async function viewContract() {
   const w = state.wedding, c = state.contract;
   if (!c && w.contract_signed_on) {
-    page(`<div class="nv-pad"><h1 class="nv-h1">Su contrato</h1><p class="nv-lead">Su contrato ya está firmado (${esc(dDay(w.contract_signed_on))}). Si necesitan una copia, pídansela a ${isTeam(w) ? "nosotros" : "Ceci"}.</p></div>`, { title: "Su contrato" });
+    page(`<div class="nv-pad"><h1 class="nv-h1">Su contrato</h1><p class="nv-lead">Su contrato ya está firmado (${esc(dDay(w.contract_signed_on))}). Si necesitan una copia, pídansela a ${isTeam(w) ? "nosotros" : "Ceci"}.</p></div>`, { title: "Su contrato", view: "contrato" });
     return;
   }
   const done = c && c.sigs[1] && c.sigs[2];
@@ -368,7 +379,7 @@ async function viewContract() {
       <div id="ct-err" role="alert"></div>
       <button class="nv-btn solid block" type="submit" id="ct-go" disabled style="margin-top:14px">Aceptar contrato</button>
       <p style="margin:10px 0 0;font-size:11px;line-height:1.6;color:#6B5D4F">Cada uno acepta por separado (pueden hacerlo desde el mismo teléfono). Se guarda una copia exacta del texto, la fecha y hora y la cuenta con la que ingresaron.</p>
-    </form>`}`, { title: "Su contrato" });
+    </form>`}`, { title: "Su contrato", view: "contrato" });
   if ($("#ct-pdf")) $("#ct-pdf").onclick = async (e) => { e.target.disabled = true; try { await contractPdf(c); } catch (err) { $("#ct-msg").textContent = err.message; } e.target.disabled = false; };
   if (done) { $("#ct-body").textContent = c.body; return; }
   let hash = "", missing = [], t;
@@ -409,7 +420,7 @@ function viewLibrary() {
       <button class="nv-btn solid" style="margin-top:14px" type="button" id="gift-dl">Descargar la guía</button><p id="gift-msg" style="margin:8px 0 0;font-size:12px;color:#6B5D4F"></p></div></div>`}
     <div class="nv-card"><p class="nv-eye">El protocolo de cada entrada</p>
       <ul style="margin:14px 0 0;padding-left:18px;font-size:14px;line-height:1.7;color:#3A2F27"><li>Caminen sin apuro: la música acompaña su paso.</li><li>Cada entrada tiene su tema: ${esc(p)} cambia al siguiente cuando la persona llega a su lugar.</li><li>El celebrante, juez o jueza necesita micrófono.</li><li>Acuerden con su planner quién da la señal de cada entrada.</li></ul></div>
-    <nav class="nv-nav" aria-label="Más guías"><a href="../blog/" target="_blank" rel="noopener"><span><b>Wedding Journal</b><small>Guías de Ceci para diseñar la música de su boda</small></span>${chev}</a></nav>`, { title: team ? "Guías" : "Biblioteca privada" });
+    <nav class="nv-nav" aria-label="Más guías"><a href="../blog/" target="_blank" rel="noopener"><span><b>Wedding Journal</b><small>Guías de Ceci para diseñar la música de su boda</small></span>${chev}</a></nav>`, { title: team ? "Guías" : "Biblioteca privada", view: "biblioteca" });
   const gift = $("#gift-dl");
   if (gift) gift.onclick = async () => {
     gift.disabled = true; gift.textContent = "Preparando…"; const msg = $("#gift-msg");
@@ -431,7 +442,7 @@ function viewQuestionnaire() {
   const w = state.wedding, sent = !!state.qstatus?.submitted_at;
   if (sent) {
     page(`${hero("manos-anillos", "50% 50%")}<div class="nv-pad"><h1 class="nv-h1">Su historia</h1><p class="nv-lead">Se la contaron a Ceci el ${esc(fmtDate(state.qstatus.submitted_at, w.time_zone))}. Si quieren cambiar algo, pídanle que la reabra.</p></div>
-      <div class="nv-card"><dl class="nv-review" style="margin:-22px 0 0">${QUESTIONS.map((q, i) => `<dt>${esc(q)}</dt><dd>${esc(state.answers[i + 1]?.answer || "")}</dd>`).join("")}</dl></div>`, { title: "Su historia" });
+      <div class="nv-card"><dl class="nv-review" style="margin:-22px 0 0">${QUESTIONS.map((q, i) => `<dt>${esc(q)}</dt><dd>${esc(state.answers[i + 1]?.answer || "")}</dd>`).join("")}</dl></div>`, { title: "Su historia", view: "historia" });
     return;
   }
   if (qIndex === QUESTIONS.length) return viewQReview();
@@ -445,7 +456,7 @@ function viewQuestionnaire() {
       <textarea id="ans" maxlength="4000" rows="7" aria-describedby="qt" placeholder="Escríbanlo como se lo contarían a una amiga…">${esc(a?.answer || "")}</textarea>
       <p class="ss" id="ss" aria-live="polite">${a ? "Guardado" + (who ? " · última edición: " + esc(who) : "") : "Se guarda solo. Pueden seguir desde otro teléfono."}</p>
       <div class="acts">${i > 0 ? `<button class="nv-btn" type="button" id="prev">Anterior</button>` : ""}<button class="nv-btn solid" type="button" id="next">${i === QUESTIONS.length - 1 ? "Revisar y enviar" : "Seguir"}</button></div>
-    </div>`, { title: "Su historia" });
+    </div>`, { title: "Su historia", view: "historia" });
   const ta = $("#ans"); let timer, dirty = false, inflight = null;
   const doSave = async () => {
     dirty = false;
@@ -481,7 +492,7 @@ function viewQReview() {
       return `<dt>${esc(q)} <button class="nv-ghost" type="button" data-q="${i}">Editar</button></dt>${v ? `<dd>${esc(v)}</dd>` : `<dd class="empty">Falta responder</dd>`}`;
     }).join("")}</dl></div>
     <div id="qmsg" role="alert" style="margin:0 24px"></div>
-    <div style="margin:24px 24px 0"><button class="nv-btn solid block" type="button" id="send" ${missing ? "disabled" : ""}>Enviársela a Ceci</button></div>`, { title: "Su historia" });
+    <div style="margin:24px 24px 0"><button class="nv-btn solid block" type="button" id="send" ${missing ? "disabled" : ""}>Enviársela a Ceci</button></div>`, { title: "Su historia", view: "historia" });
   $$("[data-q]").forEach((b) => (b.onclick = () => { qIndex = +b.dataset.q; viewQuestionnaire(); }));
   $("#send").onclick = async (ev) => {
     ev.target.disabled = true;
@@ -491,7 +502,7 @@ function viewQReview() {
     page(`<div class="nv-thanks"><img src="${CECI_PHOTO}" alt="Ceci"><h1>Gracias por contarme su historia.</h1>
       <p>La voy a leer con calma. Con esto empiezo a imaginar su música, y muy pronto les presento su repertorio.</p>
       <p style="font-style:italic;color:#7A5C34;font-size:22px;margin-top:14px">Ceci</p>
-      <a class="nv-btn solid block" style="margin-top:32px" href="#inicio">Volver a su espacio</a></div>`, { title: "Su historia" });
+      <a class="nv-btn solid block" style="margin-top:32px" href="#inicio">Volver a su espacio</a></div>`, { title: "Su historia", view: "historia" });
   };
 }
 
