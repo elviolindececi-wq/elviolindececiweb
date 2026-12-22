@@ -1,11 +1,11 @@
 // Panel de administración de Ceci
-import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
-import { renderSoundtrack } from "../soundtrack.js?v=13";
-import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=11";
-import { viewQuotes, viewQuote, viewCrm } from "./quotes-admin.js?v=9";
-import { viewContent } from "./content-admin.js?v=4";
-import { viewLibrary } from "./library-admin.js?v=2";
-import { renderContractTab } from "./contract-admin.js?v=5";
+import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin, calendarLinks } from "../pwe-core.js?v=9";
+import { renderSoundtrack } from "../soundtrack.js?v=14";
+import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=12";
+import { viewQuotes, viewQuote, viewCrm } from "./quotes-admin.js?v=10";
+import { viewContent } from "./content-admin.js?v=5";
+import { viewLibrary } from "./library-admin.js?v=3";
+import { renderContractTab } from "./contract-admin.js?v=6";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -219,9 +219,12 @@ async function viewWedding(id) {
   st.w = w;
   const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["pagos", "Pagos"], ["contrato", "Contrato"], ["carta", "Carta de bienvenida"], ["tarjeta", "Tarjetas y cartas"]];
   $("#main").innerHTML = `<div class="topbar"></div><p><a href="#">← Todas las bodas</a></p>
-    <div class="head"><div><p class="eyebrow">${esc(w.package_name || PACKAGES[w.package])} · ${fmtDate(w.wedding_at, w.time_zone)}</p><h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1></div><span class="st ${w.status}">${esc(STATUS[w.status])}</span></div>
+    <div class="head"><div><p class="eyebrow">${esc(w.package_name || PACKAGES[w.package])} · ${fmtDate(w.wedding_at, w.time_zone)}</p><h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px"><span class="st ${w.status}">${esc(STATUS[w.status])}</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm" id="cal-g" target="_blank" rel="noopener">Agendar en Google Calendar</a><a class="btn sm ghost" id="cal-i">Descargar .ics</a></div></div></div>
     <div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}">${v}</button>`).join("")}</div>
     <div id="tab"></div>`;
+  { const L = calendarLinks(w, { details: [w.package_name || PACKAGES[w.package], w.violinist === "equipo" ? `Orpheo · ${w.violinist_name || "equipo"}` : "Toca Ceci", w.planner_name ? `Planner: ${w.planner_name} ${w.planner_phone || ""}` : "", `Panel: ${location.origin}${location.pathname}#boda/${w.id}`].filter(Boolean).join("\n") });
+    $("#cal-g").href = L.google; $("#cal-i").href = L.icsUrl; $("#cal-i").download = L.file; }
   $$("[data-tab]").forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; $$("[data-tab]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); renderTab(); }));
   renderTab();
 }

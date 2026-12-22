@@ -136,3 +136,20 @@ export function renderLogin(root, { title, lead, redirect, adminLink }) {
   };
   $("#again").onclick = () => { $("#f-email").hidden = false; $("#f-code").hidden = true; msg(""); };
 }
+
+// Agendar una boda: enlace a Google Calendar (sin conectar cuentas) y archivo .ics para Apple / Outlook.
+export function calendarLinks(w, { title, details = "", minutes } = {}) {
+  const start = new Date(w.wedding_at), end = new Date(start.getTime() + (minutes || w.contract_minutes || 120) * 60000);
+  const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const where = [w.venue, w.city].filter(Boolean).join(", ");
+  const name = title || `Boda ${w.partner1} y ${w.partner2}`;
+  const google = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: name, dates: `${z(start)}/${z(end)}`, details, location: where, ctz: w.time_zone || "America/Asuncion" }).toString();
+  const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/[,;]/g, (m) => "\\" + m);
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//El Violin de Ceci//Bodas//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    `UID:${w.id}@elviolindececi.com`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(start)}`, `DTEND:${z(end)}`, `SUMMARY:${esc(name)}`,
+    where ? `LOCATION:${esc(where)}` : "", details ? `DESCRIPTION:${esc(details)}` : "",
+    "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:${esc(name)}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR"].filter(Boolean).join("\r\n");
+  const icsUrl = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  const file = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".ics";
+  return { google, icsUrl, file };
+}

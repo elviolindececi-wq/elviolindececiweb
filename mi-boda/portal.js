@@ -1,6 +1,6 @@
 // Portal de parejas: Novias VIP (bodas con Ceci) y Mi boda · Orpheo (bodas del equipo)
-import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin } from "./pwe-core.js?v=8";
-import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS, playerOf } from "./soundtrack.js?v=13";
+import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin, calendarLinks } from "./pwe-core.js?v=9";
+import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS, playerOf } from "./soundtrack.js?v=14";
 const isTeam = (w) => w?.violinist === "equipo";
 const CECI_PHONE = "595985689454";
 const CECI_PHOTO = "../assets/fotos/cecilia-lezcano-violinista-bodas.webp";
@@ -122,7 +122,9 @@ function suDia(w) {
   const f = new Intl.DateTimeFormat("es-PY", { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(dt);
   const h = new Intl.DateTimeFormat("es-PY", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz }).format(dt);
   const where = [w.venue, w.city].filter(Boolean).join(", ");
-  return `<div class="rl-dia"><p class="nv-eye">Su día</p><b>${esc(f.charAt(0).toUpperCase() + f.slice(1))}, ${esc(h)}</b>${where ? `<small>${esc(where)}</small>` : ""}</div>`;
+  const L = calendarLinks(w, { title: `Nuestra boda · ${w.partner1} y ${w.partner2}`, details: `Con la música de ${isTeam(w) ? "Orpheo" : "Ceci"}. Su espacio: ${location.origin}${location.pathname}`, minutes: 240 });
+  return `<div class="rl-dia"><p class="nv-eye">Su día</p><b>${esc(f.charAt(0).toUpperCase() + f.slice(1))}, ${esc(h)}</b>${where ? `<small>${esc(where)}</small>` : ""}
+    <p class="rl-cal"><a href="${L.google}" target="_blank" rel="noopener" data-ev="vip_agendar_google">Agregar a Google Calendar</a> · <a href="${L.icsUrl}" download="${L.file}" data-ev="vip_agendar_ics">Apple / Outlook</a></p></div>`;
 }
 
 // Índice lateral (solo en computadora): el portal se recorre como un tablero.
@@ -391,6 +393,7 @@ function viewDia() {
   const paid = pays.reduce((a, x) => a + Number(x.amount), 0), total = Number(w.total_fee || 0), due = Math.max(total - paid, 0);
   const ok = ["confirmed", "completed"].includes(w.status) || pays.length > 0;
   page(`${hero("velo-novia-jardin", "50% 45%")}<div class="nv-pad"><h1 class="nv-h1">El día</h1><p class="nv-lead">${team ? "Coordinamos todo con su planner para que ustedes solo lo vivan." : "Ustedes no tienen que coordinar nada: Ceci lo habla con su planner."}</p></div>
+    <div class="nv-card nv-calcard">${suDia(w)}</div>
     <div class="nv-embed" id="fi"></div>
     <div class="nv-sec"><h2>Su reserva</h2></div>
     <div class="nv-res"><h3><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#D8C3A0" stroke-width="1.2"/>${ok ? `<path d="M5.5 9.2l2.3 2.3 4.7-4.9" fill="none" stroke="#D8C3A0" stroke-width="1.2"/>` : ""}</svg>${ok ? "Su fecha está asegurada" : "Su reserva se confirma con la seña"}</h3>

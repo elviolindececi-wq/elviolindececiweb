@@ -1,6 +1,6 @@
 // Nuestra banda sonora: módulo compartido por el portal de parejas y el panel de Ceci.
-import { sb, $, $$, esc, errText, fmtShort, SERVICES } from "./pwe-core.js?v=8";
-import { loadLibrary, groupsFor, findInLibrary, playBtn, bindPlayers, norm } from "./library.js?v=2";
+import { sb, $, $$, esc, errText, fmtShort, SERVICES } from "./pwe-core.js?v=9";
+import { loadLibrary, groupsFor, findInLibrary, playBtn, bindPlayers, norm } from "./library.js?v=3";
 
 
 // Sugerencias de Ceci para el protocolo musical de cada momento.

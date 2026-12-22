@@ -1,6 +1,6 @@
 // Panel de Ceci · Contrato de cada boda: campos (se completan con la ficha y se pueden cambiar),
 // texto solo para esta boda o modelo general, vista previa y constancia de las dos aceptaciones.
-import { sb, $, $$, esc, errText } from "../pwe-core.js?v=8";
+import { sb, $, $$, esc, errText } from "../pwe-core.js?v=9";
 
 const fmtDT = (iso, tz) => new Intl.DateTimeFormat("es-PY", { dateStyle: "long", timeStyle: "short", timeZone: tz || "America/Asuncion" }).format(new Date(iso));
 const FIELDS = [

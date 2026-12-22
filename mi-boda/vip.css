@@ -352,3 +352,5 @@
 .ct-note .rp{margin-top:8px;padding:8px 10px;background:var(--cr);border-radius:3px}
 .ct-note small{display:block;margin-top:8px;font-size:11px;color:var(--mu2)}
 .ct-note textarea.ct-in{min-height:84px;padding:10px 12px;line-height:1.5}
+.rl-cal{margin:10px 0 0;font-size:11px;color:var(--mu2)}.rl-cal a{color:var(--au)}
+.nv-calcard .rl-dia{padding:0;border:0!important;background:none}.nv-calcard .rl-dia b{display:block;margin-top:8px;font-family:var(--se);font-weight:400;font-size:22px}.nv-calcard .rl-dia small{display:block;margin-top:4px;font-size:12px;color:var(--mu2)}.nv-calcard .rl-cal{font-size:13px}
