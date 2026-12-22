@@ -134,3 +134,8 @@
 .nv-night .meta{margin:16px 0 0;font-size:12px;letter-spacing:.08em;line-height:1.7;color:#E2D7C6}
 .nv-night .chg{position:absolute;z-index:2;top:24px;right:24px;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:1px solid rgba(216,195,160,.55);border-radius:999px;background:rgba(31,26,22,.4);color:#F3EADB;font:11px Poppins,sans-serif;cursor:pointer}
 @media (min-width:720px){.nv-night{height:460px}}
+/* Botones del sitio dentro de Novias VIP: el color de los links no debe tapar el texto */
+.nv a.btn{color:var(--iv)}
+.nv a.btn.ghost{color:var(--ink)}
+.nv a.nv-btn{color:var(--ink)}
+.nv a.nv-btn.solid,.nv a.nv-btn.light,.nv .nv-inv a.nv-btn,.nv .nv-letter-acts a.nv-btn{color:#FBF8F3}
