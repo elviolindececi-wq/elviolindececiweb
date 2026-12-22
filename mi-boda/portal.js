@@ -115,17 +115,50 @@ const seal = (w, size = 64, ink = "#2A2420", gold = "#B89A6A") => {
 };
 const waCeci = (w) => `https://wa.me/${CECI_PHONE}?text=${encodeURIComponent(isTeam(w) ? `¡Hola! Somos ${w.partner1} y ${w.partner2} (boda con Orpheo). Tenemos una consulta:` : `¡Hola Ceci! Somos ${w.partner1} y ${w.partner2}. `)}`;
 
+function suDia(w) {
+  const tz = w.time_zone || "America/Asuncion", dt = new Date(w.wedding_at);
+  const f = new Intl.DateTimeFormat("es-PY", { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(dt);
+  const h = new Intl.DateTimeFormat("es-PY", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz }).format(dt);
+  const where = [w.venue, w.city].filter(Boolean).join(", ");
+  return `<div class="rl-dia"><p class="nv-eye">Su día</p><b>${esc(f.charAt(0).toUpperCase() + f.slice(1))}, ${esc(h)}</b>${where ? `<small>${esc(where)}</small>` : ""}</div>`;
+}
+
+// Índice lateral (solo en computadora): el portal se recorre como un tablero.
+function sidebar(w) {
+  const team = isTeam(w), r = (location.hash || "#inicio").slice(1) || "inicio", d = daysUntil(w.wedding_at, w.time_zone);
+  const on = (k) => (k === r || (k === "dia" && r === "ficha") ? ' class="on" aria-current="page"' : "");
+  const st = state.contract && Object.keys(state.contract.sigs || {}).length === 2 ? "Aceptado" : state.contract ? "Falta una aceptación" : w.contract_signed_on ? "Firmado" : "Pendiente de aceptar";
+  const sp = soundtrackProgress(state.moments || []);
+  const items = [
+    ["inicio", "Inicio", "Su tablero"],
+    ...(team ? [] : [["banda-sonora", "Su música", sp.total ? `${sp.ok} de ${sp.total} momentos listos` : "Elijan sus canciones"], ["historia", "Su historia", state.qstatus?.submitted_at ? "Ceci ya la tiene" : "Cuéntenle quiénes son"]]),
+    ["contrato", "Su contrato", st],
+    ["dia", "El día y su reserva", "Planner, pagos y ficha"],
+    ["biblioteca", team ? "Guías" : "Biblioteca privada", team ? "Protocolo y Wedding Journal" : "Lo que Ceci aprendió"],
+  ];
+  return `<aside class="nv-side" aria-label="Índice de su espacio">
+    <a class="nv-brand" href="#inicio">${team ? "Orpheo" : "Ceci"}</a>
+    <p class="sd-tag">${esc(vipTag(w))}</p>
+    <nav class="sd-nav">${items.map(([k, t]) => `<a href="#${k}"${on(k)}>${t}</a>`).join("")}</nav>
+    <div class="sd-foot">
+      ${team ? `<p class="sd-who"><b>Coordinación Orpheo</b><small>Responde en el día</small></p>` : `<div class="sd-ceci"><img src="${CECI_PHOTO}" alt=""><p><b>Ceci Lezcano</b><small>Responde en el día</small></p></div>`}
+      <a class="nv-btn block" href="${waCeci(w)}" target="_blank" rel="noopener" data-ev="vip_linea_directa_lateral">Escribirle</a>
+      <p>${state.isAdmin ? `<a href="./admin/">Panel de Ceci</a> · ` : ""}<button class="nv-ghost" id="out2" type="button">Salir</button></p></div>
+  </aside>`;
+}
+
 function page(html, { home = false, title = "", view = "" } = {}) {
   const w = state.wedding;
   document.body.classList.add("nv");
-  app.innerHTML = `<div class="nv"><div class="nv-wrap${home ? " is-home" : ""}${view ? " v-" + view : ""}">
+  app.innerHTML = `<div class="nv"><div class="nv-shell">${sidebar(w)}<aside class="nv-rail" aria-label="Su camino">${caminoHtml(" rail")}${suDia(w)}</aside><div class="nv-wrap${home ? " is-home" : ""}${view ? " v-" + view : ""}">
     <header class="nv-top">${home ? `<a class="nv-brand" href="#inicio">${isTeam(w) ? "Orpheo" : "Ceci"}</a>` : `<a class="nv-back" href="#inicio" aria-label="Volver a su espacio">${back}</a>`}
       <span class="nv-tag">${home ? esc(vipTag(w)) : esc(title || `${w.partner1} & ${w.partner2}`)}</span>
       <button class="nv-ghost" id="out" type="button">Salir</button></header>
     <main id="main">${html}</main>
     <p class="nv-foot">${isTeam(w) ? "Orpheo · una marca de El Violín de Ceci" : "Ceci acompaña un número limitado de bodas por temporada."}${state.isAdmin ? `<br><a href="./admin/">Panel de Ceci →</a>` : ""}</p>
-  </div></div>`;
+  </div></div></div>`;
   $("#out").onclick = () => sb.auth.signOut();
+  const o2 = $("#out2"); if (o2) o2.onclick = () => sb.auth.signOut();
 }
 
 function route() {
@@ -217,13 +250,59 @@ function ceciNote() {
   return `${w.partner1}, ${w.partner2}: su música está lista. Nos vemos el gran día.`;
 }
 
+// "Su camino": en el celular va en el inicio; en computadoras grandes queda siempre a la derecha.
+function caminoHtml(extra = "") {
+  const team = isTeam(state.wedding), steps = camino();
+  return `<section class="nv-steps${extra}" aria-label="${team ? "Su camino" : "Su camino con Ceci"}">
+      <p class="nv-eye">${team ? "Su camino" : "Su camino con Ceci"}</p>
+      <p style="margin:8px 0 18px;font-family:var(--se);font-size:22px;line-height:1.3">Así va su boda, paso a paso.</p>
+      ${steps.map((s) => `<div class="nv-step ${s.cls}"><div class="rail"><span class="dot">${s.cls === "done" ? `<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#F7F2EA" stroke-width="1.4"/></svg>` : ""}</span>${s.last ? "" : `<span class="line"></span>`}</div>
+        <div class="tx"><b>${s.href ? `<a href="${s.href}" style="text-decoration:none">${esc(s.t)}</a>` : esc(s.t)}</b><small>${esc(s.n)}</small><span class="sr">${s.cls === "done" ? "Listo" : s.cls === "cur" ? "En curso" : "Próximamente"}</span></div></div>`).join("")}
+    </section>`;
+}
+
+// Tablero de computadora (versión A · Conserje): saludo, un solo próximo paso, Ceci presente y lo que viene.
+const NEXT = {
+  "Reserva confirmada": { h: "Confirmen su fecha", p: "Su fecha queda asegurada con la seña. Si ya la abonaron, Ceci la marca en el día.", img: "sobre-lacre-olivo", cta: "Escribirle a Ceci", wa: true },
+  "Contrato firmado": { h: "Lean y acepten su contrato", p: "Lo preparamos con los datos de su boda. Cada uno lo acepta desde su teléfono, en un minuto.", img: "sobre-lacre-olivo", cta: "Ver el contrato" },
+  "Su historia": { h: "Cuéntenle a Ceci su historia", p: "Ocho preguntas para que Ceci los conozca antes de elegir una sola nota. Se guarda solo: pueden seguir otro día.", img: "manos-anillos", cta: "Empezar" },
+  "Su repertorio": { h: "Elijan la música de cada momento", p: "Escuchen el repertorio de Ceci en violín y marquen lo que los emocione. Ceci sugiere donde falte algo.", img: "violinista-velas", cta: "Elegir canciones" },
+  "Coordinación con su planner": { h: "Pásenle a Ceci los datos de su planner", p: "Con eso Ceci coordina los horarios y la entrada de cada momento. Ustedes no tienen que hacer nada más.", img: "velo-novia-jardin", cta: "Cargar datos" },
+  "Saldo": { h: "Su saldo", p: "Pueden ver lo abonado y lo que falta en El día y su reserva.", img: "velo-novia-jardin", cta: "Ver detalle" },
+  "El gran día": { h: "Ya está todo listo", p: "Disfruten. Ceci llega antes, prueba el sonido y se ocupa de cada entrada.", img: "velo-novia-noche", cta: "Ver el día" },
+};
+function deskHome(d) {
+  const w = state.wedding, team = isTeam(w), steps = camino();
+  const cur = steps.find((s) => s.cls === "cur") || steps[steps.length - 1];
+  const nx = NEXT[cur.t] || NEXT["El gran día"];
+  const later = steps.filter((s) => s.cls === "next").slice(0, 3);
+  const hr = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: w.time_zone || "America/Asuncion" }).format(new Date()));
+  const hola = hr < 12 ? "Buen día" : hr < 20 ? "Buenas tardes" : "Buenas noches";
+  const hoy = new Intl.DateTimeFormat("es-PY", { weekday: "long", day: "numeric", month: "long", timeZone: w.time_zone || "America/Asuncion" }).format(new Date());
+  const href = nx.wa ? waCeci(w) : cur.href || "#dia";
+  return `<div class="nv-desk">
+    <div class="dk-head"><div><p class="nv-eye">${esc(hoy)}</p><h1>${hola},<br>${esc(w.partner1)} y ${esc(w.partner2)}.</h1></div>
+      ${d > 0 ? `<div class="dk-days"><b>${d}</b><small>${d === 1 ? "día" : "días"} para el gran día</small></div>` : ""}</div>
+    <a class="dk-next" href="${href}"${nx.wa ? ' target="_blank" rel="noopener"' : ""} data-ev="vip_proximo_paso">
+      <img src="${FOTO(nx.img)}" alt="" fetchpriority="high">
+      <div><p class="nv-eye">Su próximo paso</p><h2>${esc(nx.h)}</h2><p>${esc(nx.p)}</p>
+        <span class="go"><span class="nv-btn">${esc(nx.cta)}</span><small>${esc(cur.n)}</small></span></div></a>
+    <div class="dk-row">
+      <section class="dk-note">${team ? `<p class="nv-eye">Quién toca en su boda</p><p class="t">${esc(playerOf(w))}, violinista de Orpheo, con la dirección musical de Ceci Lezcano.</p>`
+        : `<p class="nv-eye">Una nota de Ceci</p><p class="t">“${esc(ceciNote())}”</p>
+        <div class="sig"><img src="${CECI_PHOTO}" alt=""><span>Ceci</span><a href="#bienvenida">Releer su carta</a></div>`}</section>
+      <section class="dk-later"><p class="nv-eye">Más adelante</p>
+        ${later.length ? later.map((s) => `<a href="${s.href || "#dia"}"><b>${esc(s.t)}</b><small>${esc(s.n)}</small></a>`).join("") : `<p class="t">No queda nada pendiente. Solo disfrutar.</p>`}</section>
+    </div>
+  </div>`;
+}
+
 function viewHome() {
   const w = state.wedding, team = isTeam(w), d = daysUntil(w.wedding_at, w.time_zone);
   const where = [w.venue, w.city].filter(Boolean).join(", ");
   const meta = `${fmtDate(w.wedding_at, w.time_zone)}${where ? " · " + esc(where) : ""}`;
   const count = d > 1 ? `<b>${d} <small>días</small></b>` : d === 1 ? `<b><small>Mañana es el gran día</small></b>` : d === 0 ? `<b><small>Hoy es el gran día</small></b>` : `<b><small>Ya son parte de nuestra historia</small></b>`;
-  const steps = camino();
-  page(`
+  page(`${deskHome(d)}<div class="nv-mob">
     ${state.cover ? `<div class="nv-cover"><img src="${esc(state.cover)}" alt="${esc(w.partner1)} y ${esc(w.partner2)}"><div class="sh"></div>
       <label class="chg">${cam("#FBF8F3")}Cambiar foto<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
       <button class="chg del" type="button" id="cv-del" aria-label="Quitar la foto y volver a la portada original">Quitar</button>
@@ -245,23 +324,18 @@ function viewHome() {
     ${team ? `<div class="nv-card"><p class="nv-eye">Quién toca en su boda</p><p class="t">${esc(playerOf(w))}, violinista de Orpheo, con la dirección musical de Ceci Lezcano.</p></div>`
       : `<div class="nv-card"><p class="nv-eye">Una nota de Ceci</p><p class="t">${esc(ceciNote())}</p>
       <a class="nv-pill" style="margin-top:20px" href="#bienvenida">${play}Releer su carta</a></div>`}
-    <section class="nv-steps" aria-label="${team ? "Su camino" : "Su camino con Ceci"}">
-      <p class="nv-eye">${team ? "Su camino" : "Su camino con Ceci"}</p>
-      <p style="margin:8px 0 18px;font-family:var(--se);font-size:22px;line-height:1.3">Así va su boda, paso a paso.</p>
-      ${steps.map((s) => `<div class="nv-step ${s.cls}"><div class="rail"><span class="dot">${s.cls === "done" ? `<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#F7F2EA" stroke-width="1.4"/></svg>` : ""}</span>${s.last ? "" : `<span class="line"></span>`}</div>
-        <div class="tx"><b>${s.href ? `<a href="${s.href}" style="text-decoration:none">${esc(s.t)}</a>` : esc(s.t)}</b><small>${esc(s.n)}</small><span class="sr">${s.cls === "done" ? "Listo" : s.cls === "cur" ? "En curso" : "Próximamente"}</span></div></div>`).join("")}
-    </section>
+    ${caminoHtml()}
     <nav class="nv-nav" aria-label="Secciones">
-      ${team ? "" : `<a href="#banda-sonora"><span><b>Su música</b><small>Elijan sus canciones, con la guía de Ceci</small></span>${chev}</a>
-      <a href="#historia"><span><b>Su historia</b><small>${state.qstatus?.submitted_at ? "La que le contaron a Ceci" : "Cuéntenle quiénes son"}</small></span>${chev}</a>`}
-      <a href="#contrato"><span><b>Su contrato</b><small>${state.contract && Object.keys(state.contract.sigs).length === 2 ? "Aceptado por los dos · descárguenlo" : state.contract ? "Falta una aceptación" : w.contract_signed_on ? "Firmado" : "Léanlo y acéptenlo en línea"}</small></span>${chev}</a>
-      <a href="#dia"><span><b>El día y su reserva</b><small>Coordinación con su planner, pagos y ficha musical</small></span>${chev}</a>
-      <a href="#biblioteca"><span><b>${team ? "Guías para su boda" : "La biblioteca privada"}</b><small>${team ? "Protocolo de entradas y Wedding Journal" : "Lo que Ceci aprendió en cientos de bodas"}</small></span>${chev}</a>
+      ${team ? "" : `<a href="#banda-sonora" style="--img:url(${FOTO("violinista-velas")})"><span><b>Su música</b><small>Elijan sus canciones, con la guía de Ceci</small></span>${chev}</a>
+      <a href="#historia" style="--img:url(${FOTO("manos-anillos")})"><span><b>Su historia</b><small>${state.qstatus?.submitted_at ? "La que le contaron a Ceci" : "Cuéntenle quiénes son"}</small></span>${chev}</a>`}
+      <a href="#contrato" style="--img:url(${FOTO("sobre-lacre-olivo")})"><span><b>Su contrato</b><small>${state.contract && Object.keys(state.contract.sigs).length === 2 ? "Aceptado por los dos · descárguenlo" : state.contract ? "Falta una aceptación" : w.contract_signed_on ? "Firmado" : "Léanlo y acéptenlo en línea"}</small></span>${chev}</a>
+      <a href="#dia" style="--img:url(${FOTO("velo-novia-jardin")})"><span><b>El día y su reserva</b><small>Coordinación con su planner, pagos y ficha musical</small></span>${chev}</a>
+      <a href="#biblioteca" style="--img:url(${FOTO("violin-capilla")})"><span><b>${team ? "Guías para su boda" : "La biblioteca privada"}</b><small>${team ? "Protocolo de entradas y Wedding Journal" : "Lo que Ceci aprendió en cientos de bodas"}</small></span>${chev}</a>
     </nav>
     <div class="nv-dark"><p style="margin:0;font-family:var(--se);font-size:22px;line-height:1.3">${team ? "Coordinación de Orpheo" : "Su línea directa con Ceci"}</p>
       <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#D9CDBB">${team ? "Les respondemos en el día." : "Les responde personalmente, en el día."}</p>
       <a class="nv-btn light block" style="margin-top:20px" href="${waCeci(w)}" target="_blank" rel="noopener" data-ev="vip_linea_directa">${team ? "Escribirnos" : "Escribirle a Ceci"}</a></div>
-    </div>`, { home: true });
+    </div></div>`, { home: true });
   $("#cv").onchange = (e) => uploadCover(e.target.files[0]);
   const del = $("#cv-del");
   if (del) del.onclick = async () => {
