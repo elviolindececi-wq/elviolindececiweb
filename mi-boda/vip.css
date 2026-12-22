@@ -214,3 +214,20 @@
   .nv-letter-acts{grid-column:2;max-width:none}
 }
 @media (min-width:1000px) and (max-height:760px){.is-home .nv-cover,.is-home .nv-night{height:460px}}
+/* Escritorio · pantalla completa: portada y fotos de borde a borde, contenido más ancho */
+@media (min-width:1000px){
+  .nv-wrap{max-width:none;padding:0 0 56px}
+  .nv-top{max-width:1400px;margin:0 auto;padding:26px 56px}
+  .is-home .nv-cover,.is-home .nv-night{height:min(72vh,680px);border-radius:0}
+  .is-home .nv-night .frame{inset:28px}
+  .is-home .nv-cover .txt{left:max(56px,calc((100% - 1400px) / 2 + 56px));right:56px;bottom:64px}
+  .is-home .nv-cover .chg{top:28px;right:max(28px,calc((100% - 1400px) / 2 + 56px))}
+  .is-home .nv-cover .chg.del{top:84px}
+  .nv-grid{max-width:1400px;margin:48px auto 0;padding:0 56px;grid-template-columns:minmax(0,1fr) 420px;column-gap:80px}
+  .nv-grid>.nv-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nv-grid>.nv-nav a{border-bottom:1px solid var(--li)}
+  .nv-hero{height:min(52vh,520px);border-radius:0}
+  .nv-wrap:not(.is-home) main>*:not(.nv-hero){max-width:820px}
+  .nv-foot{max-width:1400px;margin:0 auto}
+}
+@media (min-width:1000px) and (max-height:760px){.is-home .nv-cover,.is-home .nv-night{height:500px}}
