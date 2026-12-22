@@ -1,6 +1,6 @@
 // Panel de Ceci · Tarjeta de bienvenida (dentro de la ficha de cada pareja)
-import { sb, $, $$, esc, errText, fmtDate, signedUrl } from "../pwe-core.js?v=9";
-import * as WC from "../welcome-card.js?v=10";
+import { sb, $, $$, esc, errText, fmtDate, signedUrl } from "../pwe-core.js?v=11";
+import * as WC from "../welcome-card.js?v=12";
 
 const STATE = { pending: ["Pendiente", "vigente"], generated: ["Generada", "done"], sent: ["Envío confirmado", "done"] };
 let KIND = "bienvenida";
@@ -78,7 +78,7 @@ export async function renderWelcomeTab(el, { wedding: w, user, onPhoneMissing, n
       return `<button type="button" role="tab" data-kind="${k}" aria-selected="${k === KIND}" class="${k === KIND ? "on" : ""}"><b>${esc(p.label)}</b><small>${d ? esc(d.label) : esc(p.when)}</small><span class="st ${STATE[stt][1]}">${STATE[stt][0]}</span>${d?.today && stt !== "sent" ? `<em>Hoy toca enviarla</em>` : ""}</button>`; }).join("")}</div>
     <div class="grid g2 wc-grid">
     <section class="card wc-controls"><h2>${esc(P.label)}</h2>
-      <p>${WC.tierOf(w).team ? `<span class="st vigente">Orpheo · toca ${esc(WC.tierOf(w).player)}</span> <span class="muted">Las piezas y mensajes van firmados por ${esc(WC.tierOf(w).player)} como Orpheo, sin el sello Novios VIP.</span>` : `<span class="st done">✦ Novios VIP · toca Ceci</span>`}</p>
+      <p>${WC.tierOf(w).team ? `<span class="st vigente">Orpheo · toca ${esc(WC.tierOf(w).player)}</span> <span class="muted">Las piezas y mensajes van firmados por ${esc(WC.tierOf(w).player)} como Orpheo, sin el sello Novios de Ceci.</span>` : `<span class="st done">✦ Novios de Ceci · toca Ceci</span>`}</p>
       <p class="muted">${esc(P.when)}${sd ? ` · <b>${esc(sd.label)}</b>` : ""}. WhatsApp no permite programar envíos desde la web: ese día abrí esta pestaña y tocá “Enviar por WhatsApp”.</p>
       <p class="muted">Los nombres salen de la ficha. Podés cambiarlos solo para esta pieza: los datos de la pareja no se modifican.</p>
       <p>Estado: <span class="st ${STATE[status][1]}" id="wc-status">${STATE[status][0]}</span></p>

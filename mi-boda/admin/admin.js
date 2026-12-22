@@ -1,11 +1,11 @@
 // Panel de administración de Ceci
-import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin, calendarLinks } from "../pwe-core.js?v=9";
-import { renderSoundtrack } from "../soundtrack.js?v=14";
-import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=12";
-import { viewQuotes, viewQuote, viewCrm } from "./quotes-admin.js?v=10";
-import { viewContent } from "./content-admin.js?v=5";
-import { viewLibrary } from "./library-admin.js?v=3";
-import { renderContractTab } from "./contract-admin.js?v=6";
+import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin, calendarLinks } from "../pwe-core.js?v=11";
+import { renderSoundtrack } from "../soundtrack.js?v=16";
+import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=14";
+import { viewQuotes, viewQuote, viewCrm } from "./quotes-admin.js?v=12";
+import { viewContent } from "./content-admin.js?v=6";
+import { viewLibrary } from "./library-admin.js?v=5";
+import { renderContractTab } from "./contract-admin.js?v=7";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -31,7 +31,7 @@ async function boot() {
 function shell(html) {
   app.innerHTML = `<div class="shell">
     <aside class="side"><a class="brand" href="#">El Violín de Ceci</a><div class="status">Panel · Private Wedding Experience</div>
-      <nav><a href="#" class="${location.hash.startsWith("#boda") || location.hash.startsWith("#presupuesto") || location.hash === "#crm" || location.hash === "#contenido" || location.hash === "#catalogo" ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="#presupuestos" class="${location.hash.startsWith("#presupuesto") ? "on" : ""}">Presupuestos</a><a href="#contenido" class="${location.hash === "#contenido" ? "on" : ""}">Contenido de propuestas</a><a href="#catalogo" class="${location.hash === "#catalogo" ? "on" : ""}">Catálogo de temas</a><a href="#crm" class="${location.hash === "#crm" ? "on" : ""}">Tablero</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver Novias VIP ↗</a></nav>
+      <nav><a href="#" class="${location.hash.startsWith("#boda") || location.hash.startsWith("#presupuesto") || location.hash === "#crm" || location.hash === "#contenido" || location.hash === "#catalogo" ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="#presupuestos" class="${location.hash.startsWith("#presupuesto") ? "on" : ""}">Presupuestos</a><a href="#contenido" class="${location.hash === "#contenido" ? "on" : ""}">Contenido de propuestas</a><a href="#catalogo" class="${location.hash === "#catalogo" ? "on" : ""}">Catálogo de temas</a><a href="#crm" class="${location.hash === "#crm" ? "on" : ""}">Tablero</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver Novias de Ceci ↗</a></nav>
       <div class="foot"><div>${esc(st.user.email)}</div><button class="link" id="out">Cerrar sesión</button></div></aside>
     <main class="main" id="main"><div class="topbar"><button class="link" id="out2">Cerrar sesión</button></div>${html}</main></div>`;
   for (const id of ["out", "out2"]) { const b = $("#" + id); if (b) b.onclick = () => sb.auth.signOut().then(() => location.reload()); }
@@ -83,7 +83,7 @@ async function viewList() {
     <div class="card" style="padding:8px 16px;overflow-x:auto">
     ${rows.length ? `<table class="table"><thead><tr><th>Pareja</th><th>Paquete</th><th>Fecha</th><th>Estado</th><th>Avance</th><th>Próximo paso</th></tr></thead><tbody>
       ${rows.map((x) => `<tr class="click" data-id="${x.id}" tabindex="0"><td><b>${esc(x.partner1)} &amp; ${esc(x.partner2)}</b><br><span class="muted">${s.data.find((q) => q.wedding_id === x.id)?.submitted_at ? "Cuestionario enviado" : ""}</span></td>
-        <td>${x.violinist === "equipo" ? `<span class="chip">Orpheo · ${esc(x.violinist_name || "a asignar")}</span>` : `<span class="chip ok">✦ VIP · Ceci</span>`}<br>${esc(x.package_name || PACKAGES[x.package])}${x.total_fee != null ? `<br><span class="muted">Saldo ${fmtMoney(Math.max(x.total_fee - paid(x.id), 0), x.currency)}</span>` : ""}</td><td>${fmtShort(x.wedding_at, x.time_zone)}<br><span class="muted">${daysUntil(x.wedding_at, x.time_zone)} días</span></td>
+        <td>${x.violinist === "equipo" ? `<span class="chip">Orpheo · ${esc(x.violinist_name || "a asignar")}</span>` : `<span class="chip ok">✦ Ceci</span>`}<br>${esc(x.package_name || PACKAGES[x.package])}${x.total_fee != null ? `<br><span class="muted">Saldo ${fmtMoney(Math.max(x.total_fee - paid(x.id), 0), x.currency)}</span>` : ""}</td><td>${fmtShort(x.wedding_at, x.time_zone)}<br><span class="muted">${daysUntil(x.wedding_at, x.time_zone)} días</span></td>
         <td><span class="st ${x.status}">${esc(STATUS[x.status])}</span></td><td>${prog(x.id)}</td><td>${esc(nextStep(x.id))}</td></tr>`).join("")}
     </tbody></table>` : `<p class="muted" style="padding:20px 4px">${w.data.length ? "Ninguna boda coincide con el filtro." : "Todavía no hay bodas. Creá la primera con “Nueva pareja”."}</p>`}</div>`;
   $("#new").onclick = () => openWeddingForm();
@@ -114,10 +114,10 @@ function weddingFields(w = {}) {
     <label class="f"><span>Instagram de ${w.partner2 ? esc(w.partner2) : "integrante 2"}</span><input type="text" name="instagram2" maxlength="40" placeholder="@usuario" value="${esc(w.instagram2)}"></label></div>
     <label class="f check-line"><input type="checkbox" name="social_ok" ${w.social_ok ? "checked" : ""}> La pareja autoriza que Ceci comparta fotos de su boda en redes</label>
     <div class="row2"><label class="f"><span>¿Quién toca?</span><select name="violinist">
-      <option value="ceci" ${w.violinist !== "equipo" ? "selected" : ""}>Ceci · experiencia Novios VIP</option>
+      <option value="ceci" ${w.violinist !== "equipo" ? "selected" : ""}>Ceci · experiencia Novios de Ceci</option>
       <option value="equipo" ${w.violinist === "equipo" ? "selected" : ""}>Violinista de Orpheo</option></select></label>
     <label class="f"><span>Nombre de la violinista de Orpheo</span><input type="text" name="violinist_name" maxlength="60" placeholder="Ej.: Ana" value="${esc(w.violinist_name)}"></label></div>
-    <p class="muted" style="margin:-4px 0 14px">Novios VIP es exclusivo de las bodas con Ceci. Si toca una violinista de Orpheo, la pareja tiene el mismo espacio para armar su repertorio, y las piezas y mensajes van firmados por ella como Orpheo (una marca de El Violín de Ceci), sin el sello VIP.</p>
+    <p class="muted" style="margin:-4px 0 14px">La experiencia Novios de Ceci es exclusiva de las bodas con ella. Si toca una violinista de Orpheo, la pareja tiene el mismo espacio para armar su repertorio, y las piezas y mensajes van firmados por ella como Orpheo (una marca de El Violín de Ceci), sin el sello de Ceci.</p>
     <label class="f"><span>Paquete (lo ve la pareja)</span><input type="text" name="package_name" required maxlength="80" list="pkg-list" placeholder="Ej.: Signature · Ceremonia y cóctel" value="${esc(w.package_name)}">
       <datalist id="pkg-list">${[...new Set(st.weddings.map((x) => x.package_name).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join("")}</datalist></label>
     <fieldset class="f fees" style="border:0;padding:0;margin:0 0 6px"><legend class="muted" style="margin-bottom:6px">Honorarios (los ve la pareja)</legend>
@@ -237,7 +237,7 @@ async function tabPayments() {
   const pct = total ? Math.min(100, Math.round(paid / total * 100)) : 0;
   el.innerHTML = `<div class="grid g2">
     <section class="card"><h2>Pagos de la pareja</h2>
-      <p class="muted">La pareja ve esta información en su espacio Novias VIP: lo que ya pagó y el saldo pendiente.</p>
+      <p class="muted">La pareja ve esta información en su espacio Novias de Ceci: lo que ya pagó y el saldo pendiente.</p>
       <dl class="fees-dl"><dt>Total</dt><dd>${total == null ? "Sin cargar" : fmtMoney(total, cur)}</dd><dt>Pagado</dt><dd>${fmtMoney(paid, cur)}</dd>
         <dt class="due">Saldo pendiente</dt><dd class="due">${total == null ? "—" : fmtMoney(Math.max(total - paid, 0), cur)}</dd></dl>
       ${total ? `<div class="bar" style="margin-top:14px"><i style="width:${pct}%"></i></div><p class="muted">${pct}% pagado${w.balance_due_on ? ` · saldo hasta el ${fmtDate(w.balance_due_on + "T12:00:00Z", "UTC")}` : ""}</p>` : `<p class="msg">Cargá el total en “Datos y portada” para calcular el saldo.</p>`}
@@ -290,7 +290,7 @@ async function tabData() {
       ${cover ? `<img class="cover-prev" src="${esc(cover)}" alt="Portada actual">` : `<div class="cover-prev" role="img" aria-label="Sin portada"></div>`}
       <p class="muted">JPG, PNG o WebP de hasta 8 MB. Es privada: solo la ven la pareja y el equipo.</p>
       <label class="btn ghost sm" style="cursor:pointer">Subir portada<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
-      ${cover ? `<button class="btn ghost sm danger" type="button" id="cv-del">Quitar portada</button><p class="muted" style="font-size:.85rem;margin-top:8px">Al quitarla vuelve la portada por defecto (velo de noche para Novias VIP, atardecer para Orpheo).</p>` : ""}
+      ${cover ? `<button class="btn ghost sm danger" type="button" id="cv-del">Quitar portada</button><p class="muted" style="font-size:.85rem;margin-top:8px">Al quitarla vuelve la portada por defecto (velo de noche para Novias de Ceci, atardecer para Orpheo).</p>` : ""}
       <div id="cm"></div></section></div>`;
   $("#ef").dataset.paid = w.paid; bindFees($("#ef"));
   $("#ef").onsubmit = async (e) => {
@@ -351,9 +351,9 @@ async function tabAccess() {
   if (inv.error || mem.error) return (el.innerHTML = `<p class="msg err">${esc(errText(inv.error || mem.error))}</p>`);
   const state = (i) => i.accepted_at ? ["Ya entró", "done"] : i.revoked_at ? ["Revocado", "revocada"] : new Date(i.expires_at) < new Date() ? ["Venció sin entrar", "vencida"] : ["Habilitado", "vigente"];
   el.innerHTML = `<div class="grid g2">
-    <section class="card"><h2>Dar acceso a Novias VIP</h2>
+    <section class="card"><h2>Dar acceso a Novias de Ceci</h2>
       ${w.status !== "confirmed" ? `<p class="msg">La reserva no está confirmada: podés habilitar los correos, pero no van a poder entrar hasta que confirmes la reserva en “Datos”.</p>` : ""}
-      <p class="muted">Cargá el Gmail de cada integrante. Cuando entre en elviolindececi.com → Novias VIP con “Ingresar con Google”, queda dentro de esta boda. Solo funciona con ese correo.</p>
+      <p class="muted">Cargá el Gmail de cada integrante. Cuando entre en elviolindececi.com → Novias de Ceci con “Ingresar con Google”, queda dentro de esta boda. Solo funciona con ese correo.</p>
       <form id="if"><label class="f"><span>Gmail del integrante</span><input type="email" name="email" required placeholder="nombre@gmail.com"></label>
       <label class="f"><span>Tiene que entrar dentro de</span><select name="days"><option value="14">14 días</option><option value="30">30 días</option><option value="60" selected>60 días</option></select></label>
       <button class="btn" type="submit">Dar acceso</button></form><div id="im"></div></section>
@@ -373,10 +373,10 @@ async function tabAccess() {
     b.disabled = false;
     if (error) return ($("#im").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`);
     const link = `${PORTAL_URL}?invitacion=${tok}`;
-    const text = `¡Hola! Ya tienen habilitado su espacio Novias VIP de El Violín de Ceci, donde vamos a diseñar juntos la música de su boda 🤍\n\nEntrá a ${PORTAL_URL} y tocá “Ingresar con Google” con tu cuenta ${email}.`;
-    $("#im").innerHTML = `<div class="msg ok"><b>Listo.</b> ${esc(email)} ya puede entrar en elviolindececi.com → <b>Novias VIP</b> con “Ingresar con Google”.
+    const text = `¡Hola! Ya tienen habilitado su espacio privado de El Violín de Ceci, donde vamos a diseñar juntos la música de su boda 🤍\n\nEntrá a ${PORTAL_URL} y tocá “Ingresar con Google” con tu cuenta ${email}.`;
+    $("#im").innerHTML = `<div class="msg ok"><b>Listo.</b> ${esc(email)} ya puede entrar en elviolindececi.com → <b>Novias de Ceci</b> con “Ingresar con Google”.
       <p style="margin:10px 0 0"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">Avisarle por WhatsApp</a>
-      <a class="btn sm ghost" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Tu acceso a Novias VIP · El Violín de Ceci")}&body=${encodeURIComponent(text)}">Avisarle por correo</a></p>
+      <a class="btn sm ghost" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Tu acceso a Novias de Ceci · El Violín de Ceci")}&body=${encodeURIComponent(text)}">Avisarle por correo</a></p>
       <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Enlace directo (si no usa Gmail)</summary>
       <p class="muted" style="margin:6px 0 0">Se muestra una sola vez. Con este enlace puede entrar con su correo en lugar de Google.</p>
       <div class="copy-box"><input type="text" readonly value="${esc(link)}" id="lnk" aria-label="Enlace directo"><button class="btn sm" type="button" id="cp">Copiar</button></div></details></div>`;

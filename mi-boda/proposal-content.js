@@ -16,7 +16,7 @@ export const SECTIONS = [
   ["amedida", "A medida", "Texto e instrumentos para combinar"],
   ["equipos", "Equipos de sonido", "Foto, nombre, descripción y cantidad"],
   ["testimonios", "Testimonios", "Texto y nombre de cada pareja"],
-  ["vip", "Primicia Novios VIP", "Solo bodas en las que toca Ceci"],
+  ["vip", "Primicia Novios de Ceci", "Solo bodas en las que toca Ceci"],
   ["pasos", "Cómo seguimos e Importante", "Los pasos para reservar y las condiciones"],
   ["cierre", "Cierre", "Título, texto y botones"],
 ];
@@ -26,7 +26,7 @@ export const INSTRUMENTS = ["Violín", "Piano", "Cello", "Voz", "Saxo", "Guitarr
 const INC_BODA = (rel, civ, piano, salon) => [
   { t: `${rel} momentos de la ceremonia religiosa`, on: true }, { t: "4 momentos del civil", on: civ },
   { t: piano ? "Violín y piano en vivo" : "Violín en vivo con pista", on: true }, { t: "Vals y salón de eventos", on: salon },
-  { t: "Reunión de planificación, sonido y traslado", on: true }, { t: "Espacio Novios VIP", on: true },
+  { t: "Reunión de planificación, sonido y traslado", on: true }, { t: "Espacio Novios de Ceci", on: true },
 ];
 const PACKS = {
   boda: [
@@ -80,12 +80,12 @@ export function defaultContent(type = "boda") {
     amedida: { eyebrow: xv ? "¿Soñás con otra combinación?" : "¿Sueñan con otra combinación?", title: "Armamos su formato a medida: dúo, trío o cuarteto, con los instrumentos que imaginen.", instruments: [...INSTRUMENTS], cta: "Pedir una a medida" },
     equipos: { eyebrow: "Incluido en todas", title: "Sonido de primer nivel.", text: "Llevamos nuestro propio equipo, con operador, para que se escuche perfecto en la iglesia, al aire libre o en el salón.", items: EQUIPOS },
     testimonios: { eyebrow: "Lo que dicen las parejas", title: "Ellos ya lo vivieron.", items: TESTIMONIOS },
-    vip: { eyebrow: "Una primicia", title: "Al reservar, son Novios VIP.", text: "Se abre su espacio privado para diseñar la banda sonora canción por canción, con Ceci a su lado hasta el gran día.",
+    vip: { eyebrow: "Una primicia", title: "Al reservar, son Novios de Ceci.", text: "Se abre su espacio privado para diseñar la banda sonora canción por canción, con Ceci a su lado hasta el gran día.",
       bullets: ["Su banda sonora, momento por momento", "Una carta de Ceci y las piezas del gran día", "Regalo: la guía “Nos comprometimos, ¿y ahora qué?”"] },
     pasos: { eyebrow: "Cómo seguimos", items: [
       { title: xv ? "Elegís tu experiencia" : "Eligen su experiencia", text: "y nos escriben por WhatsApp." },
       { title: "Firman el contrato y abonan la seña:", text: "la fecha queda reservada." },
-      { title: wed ? "Se abre su espacio Novios VIP" : "Armamos juntos el repertorio", text: wed ? "y empezamos a armar su banda sonora." : "para cada momento del evento." },
+      { title: wed ? "Se abre su espacio Novios de Ceci" : "Armamos juntos el repertorio", text: wed ? "y empezamos a armar su banda sonora." : "para cada momento del evento." },
     ] },
     cierre: { eyebrow: wed ? "Una sola boda por día" : "Fechas limitadas", title: "El {fecha} todavía está libre.", text: wed ? "Cuando una fecha se reserva, deja de estar disponible. Escríbannos y la apartamos para ustedes." : "Cuando una fecha se reserva, deja de estar disponible. Escribinos y la apartamos." },
   };

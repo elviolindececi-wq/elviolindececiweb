@@ -1,4 +1,4 @@
-/* Propuesta pública · estilo beige (clásico Novios VIP). Todo bajo .pp-beige */
+/* Propuesta pública · estilo beige (clásico Novios de Ceci). Todo bajo .pp-beige */
 .pp-beige{background:var(--ivory)}
 .pp-beige .pp-preview{background:var(--ink);color:var(--gold-light);text-align:center;font-size:.78rem;letter-spacing:.06em;padding:6px}
 .pp-beige .pp-top{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(20px,5vw,56px);position:absolute;left:0;right:0;z-index:3}

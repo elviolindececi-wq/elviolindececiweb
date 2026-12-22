@@ -1,8 +1,8 @@
 // PDF de la propuesta con la estética actual (v3): beige cálido, Cormorant Garamond + Poppins, A4 vertical.
 // Usa el mismo contenido que la página (lo que Ceci edita en "Contenido de propuestas") + los datos del presupuesto.
-import * as WC from "./welcome-card.js?v=10";
-import * as Q from "./quote.js?v=8";
-import { fetchContent, contentTypeOf, fill } from "./proposal-content.js?v=2";
+import * as WC from "./welcome-card.js?v=12";
+import * as Q from "./quote.js?v=10";
+import { fetchContent, contentTypeOf, fill } from "./proposal-content.js?v=4";
 
 const SB = "https://otpuehfoxrlhjskncebz.supabase.co", KEY = "sb_publishable_lSkLpUm7iNYkW0iuf-8u2g_oCL1ya9t";
 const FONTS = { se: "V3-Cormorant-Medium.ttf", seB: "V3-Cormorant-SemiBold.ttf", seI: "V3-Cormorant-MediumItalic.ttf", sa: "V3-Poppins-Regular.ttf", saM: "V3-Poppins-Medium.ttf", saI: "V3-Poppins-Italic.ttf" };
@@ -197,13 +197,13 @@ export async function quotePdfV3(q, { url, content } = {}) {
     foot();
   }
 
-  // 6 · Novios VIP + cómo seguimos + cierre
+  // 6 · Novios de Ceci + cómo seguimos + cierre
   page(); let yy = 70;
   if (show("vip") && wed && !team) {
     eye(c.vip.eyebrow, M, yy); yy = P(F(c.vip.title), M, yy + 32, 300, "se", 26, C.ink, { lh: 1 });
     yy = P(F(c.vip.text), M, yy + 2, 300, "sa", 8.8, C.mu) + 8;
     for (const b of c.vip.bullets || []) yy = P("·  " + b, M, yy, 300, "sa", 8.8, C.ink) + 2;
-    doc.setFillColor(C.ink); doc.roundedRect(380, 64, 170, 150, 10, 10, "F"); eye("Novios VIP · Mi boda", 396, 150, C.gold);
+    doc.setFillColor(C.ink); doc.roundedRect(380, 64, 170, 150, 10, 10, "F"); eye("Novios de Ceci · Mi boda", 396, 150, C.gold);
     P(names, 396, 172, 140, "se", 17, C.cr, { lh: 1.05 }); if (count) T(count.replace(" para su para siempre", ""), 396, 202, "sa", 7.5, C.soft);
     yy = Math.max(yy, 230) + 26;
   }

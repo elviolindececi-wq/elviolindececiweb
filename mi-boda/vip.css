@@ -1,4 +1,4 @@
-/* Novias VIP · experiencia exclusiva (marfil, Cormorant Garamond + Poppins) */
+/* Novias de Ceci · experiencia exclusiva (marfil, Cormorant Garamond + Poppins) */
 .nv{--iv:#F7F2EA;--cr:#FFFDF9;--pa:#FBF7F0;--ink:#2A2420;--dk:#1F1A16;--au:#7A5C34;--au2:#D8C3A0;--li:#E6DCCB;--mu:#5E5146;--mu2:#6B5D4F;--se:'Cormorant Garamond',Georgia,serif;
   background:var(--iv);color:var(--ink);font-family:Poppins,system-ui,sans-serif;min-height:100vh}
 .nv *{box-sizing:border-box}
@@ -123,7 +123,7 @@
 .nv .nv-embed{margin:22px 16px 0}
 @media (min-width:720px){.nv-wrap{padding-top:12px}.nv-cover{height:440px}}
 @media (prefers-reduced-motion:reduce){.nv *{transition:none!important;animation:none!important}}
-/* Portada por defecto de Novias VIP (sin foto) */
+/* Portada por defecto de Novias de Ceci (sin foto) */
 .nv-night{position:relative;height:420px;margin:0 16px;border-radius:4px;overflow:hidden;background:radial-gradient(120% 80% at 50% 35%,#3A3029 0%,#221C18 55%,#171310 100%)}
 .nv-night .deco{position:absolute;inset:0;width:100%;height:100%}
 .nv-night .frame{position:absolute;inset:14px;border:1px solid rgba(184,154,106,.5);border-radius:2px;pointer-events:none}
@@ -134,7 +134,7 @@
 .nv-night .meta{margin:16px 0 0;font-size:12px;letter-spacing:.08em;line-height:1.7;color:#E2D7C6}
 .nv-night .chg{position:absolute;z-index:2;top:24px;right:24px;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:1px solid rgba(216,195,160,.55);border-radius:999px;background:rgba(31,26,22,.4);color:#F3EADB;font:11px Poppins,sans-serif;cursor:pointer}
 @media (min-width:720px){.nv-night{height:460px}}
-/* Botones del sitio dentro de Novias VIP: el color de los links no debe tapar el texto */
+/* Botones del sitio dentro de Novias de Ceci: el color de los links no debe tapar el texto */
 .nv a.btn{color:var(--iv)}
 .nv a.btn.ghost{color:var(--ink)}
 .nv a.nv-btn{color:var(--ink)}

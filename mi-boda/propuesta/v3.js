@@ -1,6 +1,6 @@
 // Propuesta musical v3: arma la página con el contenido que Ceci edita en el panel + los datos del presupuesto.
-import * as Q from "../quote.js?v=8";
-import { fill, embedUrl, isAudio } from "../proposal-content.js?v=2";
+import * as Q from "../quote.js?v=10";
+import { fill, embedUrl, isAudio } from "../proposal-content.js?v=4";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const PLAY = `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#2B211A"/></svg>`;
@@ -77,7 +77,7 @@ export function renderV3(q, c, { app, token, preview, track, sessionToken }) {
 
     vip: () => wed && !team ? `<section class="v-wrap v-vip"><div><p class="v-eye">${esc(c.vip.eyebrow)}</p><h2 class="v-h2">${F(c.vip.title)}</h2><p class="v-lead">${F(c.vip.text)}</p>
       <ul>${(c.vip.bullets || []).map((b) => `<li>· ${esc(b)}</li>`).join("")}</ul></div>
-      <div class="v-vip-m"><div class="v-mk1"><span>Novios VIP · Mi boda</span><b>${esc(names)}</b><small>${esc(count)}</small></div>
+      <div class="v-vip-m"><div class="v-mk1"><span>Novios de Ceci · Mi boda</span><b>${esc(names)}</b><small>${esc(count)}</small></div>
       <div class="v-mk2"><div><span>Entrada de la novia</span><b>Canon in D</b></div><div><span>Salida</span><b>Viva la Vida</b></div><div><span>Primer baile</span><b>¿Cuál sueñan?</b></div></div>
       <img class="v-mk3" src="../img/guia-completa-portada.jpg" alt="Portada de la guía Nos comprometimos, ¿y ahora qué?" loading="lazy"></div></section>` : "",
 

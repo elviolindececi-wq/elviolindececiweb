@@ -1,6 +1,6 @@
-// Portal de parejas: Novias VIP (bodas con Ceci) y Mi boda · Orpheo (bodas del equipo)
-import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin, calendarLinks } from "./pwe-core.js?v=9";
-import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS, playerOf } from "./soundtrack.js?v=14";
+// Portal de parejas: Novias de Ceci (bodas con Ceci) y Mi boda · Orpheo (bodas del equipo)
+import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin, calendarLinks } from "./pwe-core.js?v=11";
+import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS, playerOf } from "./soundtrack.js?v=16";
 const isTeam = (w) => w?.violinist === "equipo";
 const CECI_PHONE = "595985689454";
 const CECI_PHOTO = "../assets/fotos/cecilia-lezcano-violinista-bodas.webp";
@@ -104,7 +104,7 @@ async function loadAll() {
 const names = (w) => `${esc(w.partner1)} &amp; ${esc(w.partner2)}`;
 const initials = (w) => [w.partner1, w.partner2].map((x) => String(x || "").trim().charAt(0).toUpperCase() || "·");
 const season = (w) => new Intl.DateTimeFormat("es-PY", { year: "numeric", timeZone: w.time_zone || "America/Asuncion" }).format(new Date(w.wedding_at));
-const vipTag = (w) => isTeam(w) ? "Mi boda · Orpheo" : state.vipNumber ? `Novias VIP · N.º ${String(state.vipNumber).padStart(2, "0")}` : "Novias VIP";
+const vipTag = (w) => isTeam(w) ? "Mi boda · Orpheo" : state.vipNumber ? `Novia N.º ${String(state.vipNumber).padStart(2, "0")} · Temporada ${season(w)}` : "Novias de Ceci";
 const dDay = (x) => new Intl.DateTimeFormat("es-PY", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(String(x).slice(0, 10) + "T12:00:00Z"));
 const chev = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3l6 6-6 6" fill="none" stroke="#7A5C34" stroke-width="1.2"/></svg>`;
 const back = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M12 3L6 9l6 6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`;
@@ -189,7 +189,7 @@ function viewInvitation() {
     <div class="in">
       <p class="k">El Violín de Ceci</p>
       <div style="flex-grow:1"></div>
-      ${state.vipNumber ? `<p class="n">Novia N.º ${String(state.vipNumber).padStart(2, "0")} · Temporada ${esc(season(w))}</p>` : `<p class="n">Novias VIP · Temporada ${esc(season(w))}</p>`}
+      ${state.vipNumber ? `<p class="n">Novia N.º ${String(state.vipNumber).padStart(2, "0")} · Temporada ${esc(season(w))}</p>` : `<p class="n">Novias de Ceci · Temporada ${esc(season(w))}</p>`}
       <h1>${names(w)}</h1>
       <p class="m">Este espacio existe solo para ustedes. Desde hoy, cada nota de su boda la pensamos juntos.</p>
       <p class="s">— Ceci</p>
@@ -318,7 +318,7 @@ function viewHome() {
     : `<div class="nv-night ph">
       <img class="bg" src="${FOTO("velo-novia-noche")}" alt="" fetchpriority="high"><div class="sh"></div>
       <div class="frame"></div>
-      <div class="in"><p class="k">${state.vipNumber ? `Novia N.º ${String(state.vipNumber).padStart(2, "0")} · ` : "Novias VIP · "}Temporada ${esc(season(w))}</p>
+      <div class="in"><p class="k">${state.vipNumber ? `Novia N.º ${String(state.vipNumber).padStart(2, "0")} · ` : "Novias de Ceci · "}Temporada ${esc(season(w))}</p>
         ${seal(w, 96, "#F3EADB", "#D8C3A0")}
         <h1>${names(w)}</h1><div class="rule"></div><p class="meta">${meta}</p></div>
     </div>
@@ -429,7 +429,7 @@ async function contractPdf(c) {
   y += 6; doc.setDrawColor(184, 154, 106); doc.line(M, y, M + W, y); y += 7;
   doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text("Constancia de aceptación electrónica", M, y); y += 6;
   doc.setFont("helvetica", "normal"); doc.setFontSize(9);
-  [sigLine(c, 1), sigLine(c, 2), `Huella del texto (SHA-256): ${c.body_sha256}`, "Aceptado en la plataforma privada de El Violín de Ceci (Novias VIP), conforme a la Ley N.º 6822/2021."]
+  [sigLine(c, 1), sigLine(c, 2), `Huella del texto (SHA-256): ${c.body_sha256}`, "Aceptado en la plataforma privada de El Violín de Ceci (Novias de Ceci), conforme a la Ley N.º 6822/2021."]
     .forEach((s) => { doc.splitTextToSize(s, W).forEach((p) => { doc.text(p, M, y); y += 4.8; }); y += 1; });
   foot();
   doc.save(`contrato-${(w.partner1 + "-" + w.partner2).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`);
@@ -752,9 +752,9 @@ async function renderFicha(box) {
   ["sh-wa", "sh-mail", "sh-pdf"].forEach((id) => $("#" + id)?.addEventListener("click", () => { try { window.gtag && window.gtag("event", "vip_ficha_share", { via: id }); } catch (x) {} }));
 }
 
-// ---------- Landing Novias VIP: lo que vive una pareja de Ceci (y por qué conviene reservar)
+// ---------- Landing Novias de Ceci: lo que vive una pareja de Ceci (y por qué conviene reservar)
 const BOOK_URL = "../booking/?utm_source=novias_vip&utm_medium=web&utm_campaign=fomo";
-const WA_URL = "https://wa.me/595985689454?text=" + encodeURIComponent("¡Hola Ceci! Vi Novias VIP y quiero consultar disponibilidad para mi boda.");
+const WA_URL = "https://wa.me/595985689454?text=" + encodeURIComponent("¡Hola Ceci! Vi Novias de Ceci y quiero consultar disponibilidad para mi boda.");
 function track(name, extra = {}) { try { window.gtag && window.gtag("event", name, extra); } catch (e) {} }
 
 async function seasonCount(el) {
@@ -775,15 +775,14 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
     <section class="vip-hero">
       <div class="vip-hero-art" role="img" aria-label="Novios bajo el velo, a punto de besarse, el día de su boda"><a class="photo-credit" href="https://www.instagram.com/javiverafotografia/" target="_blank" rel="noopener">Foto: @javiverafotografia</a></div>
       <div class="vip-hero-copy">
-        <p class="eyebrow">Novias VIP · Temporada 2027</p>
+        <p class="eyebrow">Novias de Ceci · Temporada 2027 · Por consulta</p>
         <h1>Después de más de 200 bodas, elegimos menos.</h1>
-        <p class="lead">Desde 2027, Ceci acompaña un número limitado de bodas por temporada. Así cada pareja tiene su banda sonora diseñada a medida, el protocolo de cada entrada, su camino paso a paso y una carta de Ceci esperándolas.</p>
-        <p class="vip-season" id="vip-season" hidden></p>
+        <p class="lead">Desde 2027, Ceci acompaña pocas bodas por temporada. Para que la suya se escuche como ninguna otra.</p>
         ${notEnabledEmail ? `<p class="msg" role="status">Ingresaste como <b>${esc(notEnabledEmail)}</b>. Este espacio se habilita al reservar: si ya reservaste, pedile a Ceci que active tu acceso.</p>` : ""}
         ${inviteError ? `<p class="msg err" role="alert">${esc(inviteError)}</p>` : ""}
         <div class="vip-ctas">
-          <a class="btn" href="${BOOK_URL}" data-track="vip_cta_reservar">Quiero ser Novia VIP</a>
-          <a class="btn ghost" href="${WA_URL}" target="_blank" rel="noopener" data-track="vip_cta_whatsapp">Consultar por WhatsApp</a>
+          <a class="btn" href="${BOOK_URL}" data-track="vip_cta_reservar">Consultar disponibilidad</a>
+          <a class="link-plain vip-wa" href="${WA_URL}" target="_blank" rel="noopener" data-track="vip_cta_whatsapp">o escribile a Ceci por WhatsApp</a>
         </div>
         <p class="vip-scarcity">Ceci toca en una sola boda por día. Cuando una fecha se reserva, deja de estar disponible.</p>
         <div class="vip-login">
@@ -800,7 +799,7 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
     </section>
 
     <section class="vip-inside">
-      <p class="eyebrow">Adentro de Novias VIP</p>
+      <p class="eyebrow">Adentro de Novias de Ceci</p>
       <h2>Lo que las parejas de Ceci tienen y vos todavía no</h2>
       <div class="vip-grid">
         <article class="vip-card">
@@ -847,7 +846,7 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
           <span class="vip-lock">${lock} Regalo</span>
           <h3>La guía completa, de regalo</h3>
           <div class="vip-mock gift-mock"><img src="img/guia-completa-portada.jpg" alt="Portada de la guía Nos comprometimos, ¿y ahora qué?" loading="lazy" width="440" height="621"></div>
-          <p>“Nos comprometimos, ¿y ahora qué?”: la guía de Ceci para organizar la boda paso a paso, incluida para las parejas Novios VIP.</p>
+          <p>“Nos comprometimos, ¿y ahora qué?”: la guía de Ceci para organizar la boda paso a paso, incluida para las parejas Novios de Ceci.</p>
         </article>
       </div>
     </section>
@@ -859,7 +858,7 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
     </section>
 
     <section class="vip-final">
-      <h2>Tu lugar en Novias VIP empieza con tu fecha.</h2>
+      <h2>Tu lugar en Novias de Ceci empieza con tu fecha.</h2>
       <p>Consultá si tu día está libre y recibí una propuesta a medida.</p>
       <div class="vip-ctas center"><a class="btn" href="${BOOK_URL}" data-track="vip_cta_reservar_final">Consultar disponibilidad</a>
         <a class="btn ghost" href="${WA_URL}" target="_blank" rel="noopener" data-track="vip_cta_whatsapp_final">Escribir a Ceci</a></div>
@@ -868,7 +867,6 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
     </section>
   </div>`;
   track("vip_landing_view", { logged_in: !!notEnabledEmail });
-  seasonCount($("#vip-season"));
   $$("[data-track]").forEach((a) => a.addEventListener("click", () => track("vip_cta_click", { cta: a.dataset.track })));
   const msg = (t) => ($("#auth-msg").innerHTML = t ? `<p class="msg err">${esc(t)}</p>` : "");
   const g = $("#g-login");
@@ -878,7 +876,7 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
     if (error) { g.disabled = false; msg(errText(error)); }
   };
   const em = $("#email-login");
-  if (em) em.onclick = () => renderLogin(app, { title: "Novias VIP", lead: "Ingresá con el correo que le diste a Ceci.", redirect: location.origin + location.pathname, adminLink: "./admin/" });
+  if (em) em.onclick = () => renderLogin(app, { title: "Novias de Ceci", lead: "Ingresá con el correo que le diste a Ceci.", redirect: location.origin + location.pathname, adminLink: "./admin/" });
   const out = $("#vip-out");
   if (out) out.onclick = () => sb.auth.signOut();
 }

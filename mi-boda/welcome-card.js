@@ -1,4 +1,4 @@
-// El Violín de Ceci · Novias VIP · Tarjeta de bienvenida
+// El Violín de Ceci · Novias de Ceci · Tarjeta de bienvenida
 // Plantilla determinística: el mismo diseño, medido una sola vez, se dibuja en canvas (PNG) y en PDF.
 export const TEMPLATE_VERSION = "2026-12-v9";
 export const PORTAL = "https://elviolindececi.com/mi-boda/";
@@ -90,9 +90,9 @@ function namesLine(ops, n1, n2, y, { f = "serifI", max = 820, big = 66, min = 40
 }
 
 // 1 · Bienvenida: se envía al confirmar la reserva.
-// Nivel de la boda: Novios VIP (toca Ceci) o equipo (toca otra violinista).
+// Nivel de la boda: Novios de Ceci (toca Ceci) o equipo (toca otra violinista).
 let CUR = { team: false, player: "Ceci" };
-const EYEBROW = () => (CUR.team ? "ORPHEO · MÚSICA EN VIVO" : "NOVIOS VIP · EL VIOLÍN DE CECI");
+const EYEBROW = () => (CUR.team ? "ORPHEO · MÚSICA EN VIVO" : "NOVIOS DE CECI · EL VIOLÍN DE CECI");
 const SIGN = () => (CUR.team ? `${CUR.player} · Orpheo` : "Ceci.");
 const T = (vip, team) => (CUR.team ? team : vip);
 function layoutBienvenida(n1, n2) {
@@ -103,7 +103,7 @@ function layoutBienvenida(n1, n2) {
   let y = namesLine(ops, n1, n2, 412);
   ops.push({ k: "diamond", x: W / 2, y: y + 30, r: 8, fill: C.gold2 });
   y = para(ops, T("Hay fechas que, incluso antes de llegar, ya tienen su propia magia. La de ustedes es una de ellas. Gracias por elegirme para acompañar musicalmente uno de los días más importantes de sus vidas…", `Hay fechas que, incluso antes de llegar, ya tienen su propia magia. La de ustedes es una de ellas. Gracias por elegir a Orpheo: soy ${CUR.player} y voy a tocar en su boda. Juntos vamos a diseñar cada momento…`), "serifI", 36, C.ink, y + 92, { max: 780, lh: 42 });
-  center(ops, T("La carta completa los espera en su espacio Novios VIP.", "La carta completa los espera en su espacio privado."), "sans", 20, C.gold, y + 16);
+  center(ops, T("La carta completa los espera en su espacio Novios de Ceci.", "La carta completa los espera en su espacio privado."), "sans", 20, C.gold, y + 16);
   // Parte inferior anclada al pie; el QR toma el espacio que queda (máx. 300).
   const bh = 214, by = H - 120 - 118 - bh;
   const qTop = y + 60, q = Math.max(200, Math.min(300, by - 84 - qTop)), qy = qTop + (by - 84 - qTop - q) / 2;
@@ -230,7 +230,7 @@ export function pdfBlob(ops, meta = {}) {
   const doc = new jsPDF({ unit: "mm", format: [TW + 2 * bleed, TH + 2 * bleed], orientation: "portrait", compress: true, putOnlyUsedFonts: true });
   const k = TW / W, ox = bleed, oy = bleed + (TH - H * k) / 2, X = (v) => ox + v * k, Y = (v) => oy + v * k, PT = (px) => px * k * 72 / 25.4;
   for (const [key, [file]] of Object.entries(FONTS)) { doc.addFileToVFS(file, B64(fontBin[file])); doc.addFont(file, "evdc-" + key, "normal"); }
-  doc.setProperties({ title: meta.title || "Tarjeta de bienvenida · Novias VIP", subject: "El Violín de Ceci · Novias VIP", author: "El Violín de Ceci", creator: "Panel de Ceci · plantilla " + TEMPLATE_VERSION });
+  doc.setProperties({ title: meta.title || "Tarjeta de bienvenida · Novias de Ceci", subject: "El Violín de Ceci · Novias de Ceci", author: "El Violín de Ceci", creator: "Panel de Ceci · plantilla " + TEMPLATE_VERSION });
   const mm2pt = 72 / 25.4, ph = (TH + 2 * bleed) * mm2pt, ctx = doc.getPageInfo(1).pageContext;
   ctx.bleedBox = { bottomLeftX: 0, bottomLeftY: 0, topRightX: (TW + 2 * bleed) * mm2pt, topRightY: ph };
   ctx.trimBox = { bottomLeftX: bleed * mm2pt, bottomLeftY: bleed * mm2pt, topRightX: (TW + bleed) * mm2pt, topRightY: (TH + bleed) * mm2pt };
@@ -307,7 +307,7 @@ Orpheo, una marca de El Violín de Ceci` : `Hola, ${a} y ${b} 🤍
 
 Preparé un espacio exclusivo para ustedes, donde vamos a construir la banda sonora de su boda y compartir todo lo que nos acompañará camino al gran día.
 
-Su experiencia Novios VIP comienza acá:
+Su experiencia Novios de Ceci comienza acá:
 
 ${PORTAL}
 
@@ -395,7 +395,7 @@ export function drawStory(canvas, img, n1, n2, dateLabel, view = { zoom: 1, x: 5
   const fit = (t, f, px, max, min) => { while (px > min && tw(t, f, px) > max) px--; return px; };
   const date = (dateLabel || "").replace(/\s·\s/g, ".");
   const team = !!opts.team;
-  const eb = (ceci ? (team ? "BODA ORPHEO" : "BODA NOVIOS VIP") : "RECIÉN CASADOS") + (date ? " · " + date : "");
+  const eb = (ceci ? (team ? "BODA ORPHEO" : "BODA CON CECI") : "RECIÉN CASADOS") + (date ? " · " + date : "");
   text(eb, "sansB", fit(eb, "sansB", 30, 860, 20), CREAM, 792, 0.06);
   const t1 = ceci ? "Ayer sonó" : "La bridal era", t2 = ceci ? "su para siempre." : "terminó.";
   text(t1, "serifB", 116, CREAM, 916); text(t2, "serifI", fit(t2, "serifI", 124, 900, 80), C.gold2, 1040);
@@ -406,7 +406,7 @@ export function drawStory(canvas, img, n1, n2, dateLabel, view = { zoom: 1, x: 5
     const h = (opts.handles || []).map((x) => String(x || "").trim().replace(/^@+/, "")).filter(Boolean).map((x) => "@" + x).join(" · ");
     if (h) text(h, "sansB", fit(h, "sansB", 27, 860, 18), CREAM, 1512, 0.02);
   } else text("y qué banda sonora tuvo.", "serifI", 30, CREAM, 1512);
-  const foot = team ? (ceci ? "MÚSICA EN VIVO · ORPHEO by @ELVIOLINDECECI" : "MÚSICA EN VIVO · ORPHEO") : ceci ? "MÚSICA EN VIVO · @ELVIOLINDECECI" : "FUIMOS NOVIOS VIP · EL VIOLÍN DE CECI";
+  const foot = team ? (ceci ? "MÚSICA EN VIVO · ORPHEO by @ELVIOLINDECECI" : "MÚSICA EN VIVO · ORPHEO") : ceci ? "MÚSICA EN VIVO · @ELVIOLINDECECI" : "FUIMOS NOVIOS DE CECI · EL VIOLÍN DE CECI";
   text(foot, "sansB", fit(foot, "sansB", 29, 860, 20), CREAM, 1652, 0.06);
   return canvas;
 }

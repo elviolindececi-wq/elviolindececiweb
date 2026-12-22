@@ -1,6 +1,6 @@
-// Panel de Ceci · Catálogo de temas: cada grabación se sube una vez y se usa en Novias VIP (y en las propuestas).
-import { sb, $, $$, esc, errText } from "../pwe-core.js?v=9";
-import { LIB_MOMENTS, playBtn, bindPlayers, norm, clearLibraryCache } from "../library.js?v=3";
+// Panel de Ceci · Catálogo de temas: cada grabación se sube una vez y se usa en Novias de Ceci (y en las propuestas).
+import { sb, $, $$, esc, errText } from "../pwe-core.js?v=11";
+import { LIB_MOMENTS, playBtn, bindPlayers, norm, clearLibraryCache } from "../library.js?v=4";
 
 const SB_URL = "https://otpuehfoxrlhjskncebz.supabase.co";
 const publicUrl = (path) => `${SB_URL}/storage/v1/object/public/pwe-public/${path}`;
@@ -23,11 +23,11 @@ export async function viewLibrary(shell, flash) {
     <label style="display:inline-flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" name="recommended" ${x.recommended ? "checked" : ""}> Recomendación de Ceci (aparece primero, con ★)</label>
     <p class="form-act"><button class="btn sm" type="submit">${x.id ? "Guardar" : "Sumar al catálogo"}</button> <button class="link" type="button" data-cancel>Cancelar</button></p></form>`;
   shell(`<div class="head"><div><p class="eyebrow">Repertorio de Ceci</p><h1>Catálogo de temas</h1></div><p style="display:flex;gap:10px;flex-wrap:wrap;margin:0"><label class="btn ghost" style="cursor:pointer">Subir varios audios<input type="file" id="lib-bulk" accept="audio/*" multiple hidden></label><button class="btn" id="lib-new">+ Sumar tema</button></p></div>
-    <p class="muted" style="margin:-6px 0 16px">Cada tema que tenga audio se puede escuchar en “Su música” de Novias VIP. Las parejas ven las sugerencias de cada momento y pueden elegirlas con un toque.</p>
+    <p class="muted" style="margin:-6px 0 16px">Cada tema que tenga audio se puede escuchar en “Su música” de Novias de Ceci. Las parejas ven las sugerencias de cada momento y pueden elegirlas con un toque.</p>
     <details class="card" style="margin:0 0 16px;padding:12px 16px"><summary style="cursor:pointer"><b>¿Cómo actualizar el catálogo?</b></summary>
       <ol style="margin:10px 0 0;padding-left:20px;line-height:1.7"><li><b>Varios a la vez:</b> tocá “Subir varios audios” y elegí los MP3 desde el teléfono o la compu. Si el nombre del archivo coincide con un tema del catálogo, se le pone ese audio; si no, se crea un tema nuevo.</li>
       <li><b>Uno por uno:</b> “+ Sumar tema”, o “Editar” en un tema para cambiarle el audio, el nombre o los momentos.</li>
-      <li>Marcá con ★ las recomendaciones de Ceci: salen primero en “Su música”.</li><li>Los cambios se ven al instante en Novias VIP.</li></ol></details>
+      <li>Marcá con ★ las recomendaciones de Ceci: salen primero en “Su música”.</li><li>Los cambios se ven al instante en Novias de Ceci.</li></ol></details>
     <div id="lib-bulk-log"></div>
     <div id="lib-add"></div>
     <p style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px">${[["", "Todos"], ...Object.entries(LIB_MOMENTS)].map(([k, v]) => `<button class="chip ${filter === k ? "ok" : ""}" type="button" data-f="${k}" style="cursor:pointer;border:0">${esc(v)}</button>`).join("")}</p>

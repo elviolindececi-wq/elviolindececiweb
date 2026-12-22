@@ -1,6 +1,6 @@
 // Presupuestos de El Violín de Ceci / Orpheo: catálogo, textos, totales y PDF (panel + propuesta pública).
 // Estilo de la presentación "BODAS · El violín de Ceci": azul noche, cintas doradas, títulos con serif.
-import * as WC from "./welcome-card.js?v=10";
+import * as WC from "./welcome-card.js?v=12";
 
 export const QUOTE_URL = "https://elviolindececi.com/mi-boda/propuesta/?t=";
 export const CECI_PHONE = "595985689454";
@@ -141,7 +141,7 @@ export function includes(q) {
     "Sugerencias de protocolo para cada entrada y ficha musical para su wedding planner.",
   ] : [
     "Ceci en persona: toca en una sola boda por día.",
-    "Novios VIP: su espacio privado para diseñar la banda sonora, canción por canción.",
+    "Novios de Ceci: su espacio privado para diseñar la banda sonora, canción por canción.",
     "Protocolo de cada entrada y ficha musical para su wedding planner.",
     "Carta de bienvenida y las piezas de “Hoy es el día” y “Ayer se casaron”.",
     "Regalo: la guía completa “Nos comprometimos, ¿y ahora qué?”.",
@@ -157,7 +157,7 @@ ${evType(q) === "xv" ? `Te comparto la propuesta para la música de tus XV${q.ev
 
 ${QUOTE_URL}${q.token}
 
-${!t && isWedding(q) ? "Adentro también pueden ver cómo se vive la experiencia Novios VIP. " : ""}Cualquier duda, estoy acá.
+${!t && isWedding(q) ? "Adentro también pueden ver cómo se vive la experiencia Novios de Ceci. " : ""}Cualquier duda, estoy acá.
 
 Con cariño,
 ${t ? `${playerName(q)} · Orpheo` : "Ceci"}`;
@@ -311,7 +311,7 @@ export async function quotePdf(q, { url, base = new URL("./", import.meta.url).h
   await page("bg10.jpg");
   { title("Importante", 62); let y = 112; const notes = notesList(q); if (q.valid_until) notes.push(`Esta propuesta es válida hasta el ${fmtDay(q.valid_until)}.`);
     for (const n of notes) { doc.setFillColor(C.ink); doc.circle(82, y - 3, 1.6, "F"); y = para(n, 92, y, 540, 10, C.ink, "left", 1.4) + 6; }
-    if (wed && !team) { y += 14; T("Lo que incluye ser Novios VIP", 82, y, "serifI", 15, C.gold); y += 20;
+    if (wed && !team) { y += 14; T("Lo que incluye ser Novios de Ceci", 82, y, "serifI", 15, C.gold); y += 20;
       for (const n of includes(q)) { doc.setFillColor(C.gold); doc.circle(84, y - 3, 1.4, "F"); y = para(n, 92, y, 540, 9.5, C.soft, "left", 1.35) + 4; } }
     if (obsList(q).length) { y += 14; T("Observaciones", 82, y, "serifI", 15, C.gold); y += 20;
       for (const o of obsList(q)) y = para(o, 82, y, 550, 10, C.ink, "left", 1.4) + 5; } }
@@ -335,7 +335,7 @@ export async function quotePdf(q, { url, base = new URL("./", import.meta.url).h
     if (q.valid_until) T(`Propuesta válida hasta el ${fmtDay(q.valid_until)}.`, 306, 372, "sans", 8.5, C.muted); }
   return doc.output("blob");
 }
-// ---------- PDF beige (carta clásica A4, el diseño original de Novios VIP)
+// ---------- PDF beige (carta clásica A4, el diseño original de Novios de Ceci)
 export async function quotePdfBeige(q, { url } = {}) {
   await WC.loadDeps();
   const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4", compress: true, putOnlyUsedFonts: true });
@@ -351,7 +351,7 @@ export async function quotePdfBeige(q, { url } = {}) {
   const need = (h) => { if (y + h > PH - 22) { doc.addPage(); page(); y = 26; } };
   page();
   // Encabezado
-  tracked(team && wed ? "ORPHEO · PROPUESTA MUSICAL" : wed ? "NOVIOS VIP · PROPUESTA MUSICAL" : "EL VIOLÍN DE CECI · PROPUESTA MUSICAL", PW / 2, 26, 7.5);
+  tracked(team && wed ? "ORPHEO · PROPUESTA MUSICAL" : wed ? "NOVIOS DE CECI · PROPUESTA MUSICAL" : "EL VIOLÍN DE CECI · PROPUESTA MUSICAL", PW / 2, 26, 7.5);
   font("serif", 28); doc.text("La banda sonora", PW / 2, 40, { align: "center" }); doc.text(wed ? "de su boda." : xv ? "de tus XV." : "de su evento.", PW / 2, 50, { align: "center" });
   font("serifI", 19, C.gold); doc.text(couple(q) || " ", PW / 2, 62, { align: "center" });
   const meta = [q.event_date && fmtDay(q.event_date), q.venue, q.city].filter(Boolean).join(" · ");
@@ -393,7 +393,7 @@ export async function quotePdfBeige(q, { url } = {}) {
   const boxH = 16 + incLines.reduce((a, l) => a + l.length * 4.6 + 1.6, 0);
   need(boxH + 6);
   doc.setFillColor(C.detail); doc.roundedRect(M, y, CW, boxH, 3, 3, "F");
-  font("serifI", 14); doc.text(wed && !team ? "Qué incluye ser Novios VIP" : wed ? "Así trabajamos" : "Qué incluye", M + 8, y + 10);
+  font("serifI", 14); doc.text(wed && !team ? "Qué incluye ser Novios de Ceci" : wed ? "Así trabajamos" : "Qué incluye", M + 8, y + 10);
   let iy = y + 17;
   incLines.forEach((l) => { diamond(M + 9, iy - 1.4, 1, C.gold); font("sans", 9.5); doc.text(l, M + 14, iy, { lineHeightFactor: 1.3 }); iy += l.length * 4.6 + 1.6; });
   y += boxH + 8;
@@ -417,7 +417,7 @@ export async function pdfFor(q, opt = {}) {
   const st = styleOf(q);
   if (st === "beige") return quotePdfBeige(q, opt);
   if (st === "deck") return quotePdf(q, opt);
-  const m = await import("./pdf-v3.js?v=3"); return m.quotePdfV3(q, opt);
+  const m = await import("./pdf-v3.js?v=5"); return m.quotePdfV3(q, opt);
 }
 
 export function pdfName(q) {

@@ -1,5 +1,5 @@
-// Propuesta pública en estilo beige (el diseño clásico de Novios VIP). La carga propuesta.js cuando el presupuesto tiene pdf_style = "beige".
-import * as Q from "../quote.js?v=8";
+// Propuesta pública en estilo beige (el diseño clásico de Novios de Ceci). La carga propuesta.js cuando el presupuesto tiene pdf_style = "beige".
+import * as Q from "../quote.js?v=10";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export function renderBeige(q, { app, token, preview, paras, track, sessionToken }) {
@@ -17,7 +17,7 @@ export function renderBeige(q, { app, token, preview, paras, track, sessionToken
   <section class="pp-hero">
     ${wed ? `<div class="pp-hero-art" role="img" aria-label="Novios bajo el velo el día de su boda"><a class="photo-credit" href="https://www.instagram.com/javiverafotografia/" target="_blank" rel="noopener">Foto: @javiverafotografia</a></div>` : `<div class="pp-hero-art" role="img" aria-label="Violinista tocando en vivo" style="background-image:url(../img/propuesta/ceci-violin.jpg);background-position:center 30%"></div>`}
     <div class="pp-hero-copy">
-      <p class="eyebrow">${orph ? "Orpheo · Propuesta musical" : wed ? "Propuesta musical · Novios VIP" : "El Violín de Ceci · Propuesta musical"}</p>
+      <p class="eyebrow">${orph ? "Orpheo · Propuesta musical" : wed ? "Propuesta musical · Novios de Ceci" : "El Violín de Ceci · Propuesta musical"}</p>
       <h1>La banda sonora<br>${wed ? "de su boda." : xv ? "de tus XV." : "de su evento."}</h1>
       <p class="pp-names">${esc(names)}</p>
       <p class="pp-meta">${[q.event_date && Q.fmtDay(q.event_date), q.venue, q.city].filter(Boolean).map(esc).join(" · ")}</p>
@@ -54,7 +54,7 @@ export function renderBeige(q, { app, token, preview, paras, track, sessionToken
   ${orph ? teamPeek(q) : wed ? vipPeek(q, count) : ""}
 
   <section class="pp-includes"><div class="pp-wrap">
-    <p class="eyebrow">${wed && !team ? "Qué incluye ser Novios VIP" : orph ? "Así trabajamos" : "Qué incluye"}</p>
+    <p class="eyebrow">${wed && !team ? "Qué incluye ser Novios de Ceci" : orph ? "Así trabajamos" : "Qué incluye"}</p>
     <ul>${Q.includes(q).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
   </div></section>
 
@@ -78,17 +78,17 @@ export function renderBeige(q, { app, token, preview, paras, track, sessionToken
   };
 }
 
-// Primicia personalizada de la experiencia Novios VIP
+// Primicia personalizada de la experiencia Novios de Ceci
 function vipPeek(q, count) {
   const names = Q.couple(q), date = q.event_date ? Q.fmtDay(q.event_date) : "Su fecha";
   return `<section class="pp-peek">
     <div class="pp-wrap">
       <p class="eyebrow">Una primicia</p>
-      <h2>Así se va a ver su espacio Novios VIP.</h2>
+      <h2>Así se va a ver su espacio Novios de Ceci.</h2>
       <p class="pp-lead">Al reservar, se abre su espacio privado. Esto es lo que los espera, con sus nombres.</p>
       <div class="pp-cards">
         <article class="pp-card dark">
-          <div class="mock-portal"><span class="mk-eyebrow">Novios VIP · Mi boda</span><b>${esc(names)}</b><small>${esc(date)}</small>${count ? `<em>${esc(count)}</em>` : ""}</div>
+          <div class="mock-portal"><span class="mk-eyebrow">Novios de Ceci · Mi boda</span><b>${esc(names)}</b><small>${esc(date)}</small>${count ? `<em>${esc(count)}</em>` : ""}</div>
           <h3>Su espacio privado</h3><p>Todo lo de su boda en un solo lugar, con la cuenta regresiva a su gran día.</p>
         </article>
         <article class="pp-card">
@@ -100,12 +100,12 @@ function vipPeek(q, count) {
           <h3>Una carta de Ceci para ustedes</h3><p>Escrita para su historia: es lo primero que leen al entrar.</p>
         </article>
         <article class="pp-card">
-          <div class="mock-piece"><small>NOVIOS VIP · EL VIOLÍN DE CECI</small><b>Hoy es el día.</b><i>El comienzo de todos sus para siempre.</i></div>
+          <div class="mock-piece"><small>NOVIOS DE CECI · EL VIOLÍN DE CECI</small><b>Hoy es el día.</b><i>El comienzo de todos sus para siempre.</i></div>
           <h3>El gran día</h3><p>La mañana de la boda les llegan unas palabras para leer antes de empezar.</p>
         </article>
         <article class="pp-card">
           <div class="mock-story"><small>RECIÉN CASADOS</small><b>La bridal era</b><i>terminó.</i><span>${esc(names)}</span></div>
-          <h3>El día después</h3><p>Una carta y una historia lista para Instagram: “Fuimos Novios VIP”.</p>
+          <h3>El día después</h3><p>Una carta y una historia lista para Instagram: “Fuimos Novios de Ceci”.</p>
         </article>
         <article class="pp-card gift">
           <img src="../img/guia-completa-portada.jpg" alt="Portada de la guía Nos comprometimos, ¿y ahora qué?" loading="lazy" width="440" height="621">

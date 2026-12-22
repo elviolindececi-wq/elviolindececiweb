@@ -1,5 +1,5 @@
 // Catálogo de temas de Ceci: momentos, reproductor mínimo y coincidencias por título.
-import { sb, esc } from "./pwe-core.js?v=9";
+import { sb, esc } from "./pwe-core.js?v=11";
 
 export const LIB_MOMENTS = { entrada: "Entradas", anillos: "Anillos", firma: "Firma de libro", salida: "Salida", aleluya: "Aleluya", comunion: "Comunión", ambientacion: "Ambientación" };
 

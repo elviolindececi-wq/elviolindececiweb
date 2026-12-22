@@ -1,6 +1,6 @@
 // Nuestra banda sonora: módulo compartido por el portal de parejas y el panel de Ceci.
-import { sb, $, $$, esc, errText, fmtShort, SERVICES } from "./pwe-core.js?v=9";
-import { loadLibrary, groupsFor, findInLibrary, playBtn, bindPlayers, norm } from "./library.js?v=3";
+import { sb, $, $$, esc, errText, fmtShort, SERVICES } from "./pwe-core.js?v=11";
+import { loadLibrary, groupsFor, findInLibrary, playBtn, bindPlayers, norm } from "./library.js?v=4";
 
 
 // Sugerencias de Ceci para el protocolo musical de cada momento.
@@ -53,7 +53,7 @@ export function soundtrackProgress(moments) {
 const safeLink = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
 
 // el: contenedor · ctx: { wedding, isAdmin, userId, members, timeZone }
-// Quién toca: Ceci (Novios VIP) o la violinista del equipo asignada.
+// Quién toca: Ceci (Novios de Ceci) o la violinista del equipo asignada.
 export const playerOf = (w) => (w?.violinist === "equipo" ? (w.violinist_name || "la violinista") : "Ceci");
 export async function renderSoundtrack(el, ctx) {
   const V = (t) => t.replaceAll("{V}", playerOf(ctx.wedding));
@@ -163,7 +163,7 @@ export async function renderSoundtrack(el, ctx) {
       e.preventDefault();
       const extras = new FormData(e.target).getAll("extra");
       const w = ctx.wedding;
-      const txt = `¡Hola Ceci! Somos ${w.partner1} y ${w.partner2} (${w.violinist === "equipo" ? "boda Orpheo con " + playerOf(w) : "Novios VIP"}). Nos gustaría agrandar nuestro paquete${extras.length ? " para sumar: " + extras.join(", ") : ""}. ¿Qué opciones tenemos?`;
+      const txt = `¡Hola Ceci! Somos ${w.partner1} y ${w.partner2} (${w.violinist === "equipo" ? "boda Orpheo con " + playerOf(w) : "Novios de Ceci"}). Nos gustaría agrandar nuestro paquete${extras.length ? " para sumar: " + extras.join(", ") : ""}. ¿Qué opciones tenemos?`;
       try { window.gtag && window.gtag("event", "vip_upsell_whatsapp", { extras: extras.join("|") }); } catch (x) {}
       window.open("https://wa.me/595985689454?text=" + encodeURIComponent(txt), "_blank", "noopener");
     };

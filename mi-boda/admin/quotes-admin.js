@@ -1,8 +1,8 @@
 // Panel de Ceci · Presupuestos (bodas, XV años, corporativos) + CRM de seguimiento
-import { sb, $, $$, esc, errText } from "../pwe-core.js?v=9";
-import * as Q from "../quote.js?v=8";
-import { mergeContent, contentTypeOf, packagesAsOptions, INSTRUMENTS, fill } from "../proposal-content.js?v=2";
-import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=5";
+import { sb, $, $$, esc, errText } from "../pwe-core.js?v=11";
+import * as Q from "../quote.js?v=10";
+import { mergeContent, contentTypeOf, packagesAsOptions, INSTRUMENTS, fill } from "../proposal-content.js?v=4";
+import { pkgCard, bindPkgs, readPkgs, newCustom, linesDatalist } from "./pkg-editor.js?v=6";
 
 export async function contentFor(eventType) {
   const t = contentTypeOf(eventType), r = await sb.from("pwe_content").select("data").eq("event_type", t).maybeSingle();
@@ -168,7 +168,7 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
       <div class="row2"><label class="f"><span>Fecha del evento</span><input name="event_date" type="date" value="${esc(q.event_date || "")}"></label>
       <label class="f"><span>Ciudad</span><input name="city" maxlength="80" value="${esc(q.city)}"></label></div>
       <label class="f"><span>Lugar</span><input name="venue" maxlength="120" value="${esc(q.venue)}"></label>
-      <div class="row2"><label class="f"><span>¿Quién toca?</span><select name="violinist"><option value="ceci" ${q.violinist !== "equipo" ? "selected" : ""}>Ceci${ty === "boda" ? " · Novios VIP" : ""}</option><option value="equipo" ${q.violinist === "equipo" ? "selected" : ""}>Violinista del equipo${ty === "boda" ? " (Orpheo)" : ""}</option></select></label>
+      <div class="row2"><label class="f"><span>¿Quién toca?</span><select name="violinist"><option value="ceci" ${q.violinist !== "equipo" ? "selected" : ""}>Ceci${ty === "boda" ? " · Novios de Ceci" : ""}</option><option value="equipo" ${q.violinist === "equipo" ? "selected" : ""}>Violinista del equipo${ty === "boda" ? " (Orpheo)" : ""}</option></select></label>
       <label class="f"><span>Nombre de la violinista (equipo)</span><input name="violinist_name" maxlength="60" value="${esc(q.violinist_name)}"></label></div>
       <label class="f"><span>¿Cómo llegó?</span><input name="source" maxlength="40" list="qsrc" value="${esc(q.source)}" placeholder="Instagram, referido…"></label><datalist id="qsrc">${Q.SOURCES.map((s) => `<option value="${esc(s)}">`).join("")}</datalist>
 
@@ -232,7 +232,7 @@ export async function viewQuote(id, shell, flash, { onConvert } = {}) {
             <datalist id="qcp"><option value="Seña"><option value="Cuota"><option value="Saldo"></datalist><datalist id="qmt"><option value="Transferencia"><option value="Efectivo"><option value="Tarjeta"></datalist>
             <button class="btn sm" type="submit">Registrar cobro</button></form>`}` : ""}
         ${ty === "boda" ? (q.wedding_id ? `<p style="margin-top:14px"><a class="btn ghost sm" href="#boda/${q.wedding_id}">Ver la ficha de la boda →</a></p>`
-          : q.status === "accepted" ? `<p style="margin-top:14px"><button class="btn" type="button" id="qconv">Crear la ficha de la boda</button></p><p class="muted">Se completa con los datos del presupuesto; después das acceso a Novios VIP como siempre.</p>` : "") : ""}
+          : q.status === "accepted" ? `<p style="margin-top:14px"><button class="btn" type="button" id="qconv">Crear la ficha de la boda</button></p><p class="muted">Se completa con los datos del presupuesto; después das acceso a Novios de Ceci como siempre.</p>` : "") : ""}
         ${q.status === "draft" ? `<p class="msg" style="margin-top:14px">Es un borrador: el cliente todavía no puede abrir el link. Se activa al enviarlo por WhatsApp o al copiar el mensaje.</p>` : ""}`
       : `<p class="muted">Guardá el presupuesto para generar el link privado, el PDF y el mensaje de WhatsApp.</p>`}
     </section></div>`);

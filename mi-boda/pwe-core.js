@@ -84,7 +84,7 @@ export function renderLogin(root, { title, lead, redirect, adminLink }) {
     <div class="auth-art" role="img" aria-label="Violín en una ceremonia de boda"><p>From the first note to forever.</p></div>
     <div class="auth-box">
       <a class="brand" href="../">El Violín de Ceci</a>
-      <p class="eyebrow">Novias VIP · Private Wedding Experience</p>
+      <p class="eyebrow">Novias de Ceci · Private Wedding Experience</p>
       <h1>${esc(title)}</h1>
       <p class="lead">${esc(lead)}</p>
       <button class="btn google" type="button" id="g-login">

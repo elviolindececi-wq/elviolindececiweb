@@ -1,8 +1,8 @@
 // Propuesta musical pública (link privado con token). Estilo presentación: azul noche y dorado.
-import * as Q from "../quote.js?v=8";
-import { fetchContent, contentTypeOf, packagesAsOptions } from "../proposal-content.js?v=2";
-import { renderV3 } from "./v3.js?v=5";
-import { MONO_D, MONO_W, MONO_H } from "../welcome-card.js?v=10";
+import * as Q from "../quote.js?v=10";
+import { fetchContent, contentTypeOf, packagesAsOptions } from "../proposal-content.js?v=4";
+import { renderV3 } from "./v3.js?v=7";
+import { MONO_D, MONO_W, MONO_H } from "../welcome-card.js?v=12";
 
 const SB = "https://otpuehfoxrlhjskncebz.supabase.co", KEY = "sb_publishable_lSkLpUm7iNYkW0iuf-8u2g_oCL1ya9t";
 const app = document.getElementById("app");
@@ -167,24 +167,24 @@ function render(q) {
   };
 }
 
-// Primicia personalizada de Novios VIP (solo bodas con Ceci)
+// Primicia personalizada de Novios de Ceci (solo bodas con Ceci)
 function vipPeek(q, count) {
   const names = Q.couple(q), date = q.event_date ? Q.fmtDay(q.event_date) : "Su fecha";
   return `<section class="pp-sec">${ribbons(4)}<div class="pp-wrap">
       <p class="eyebrow pp-center">Una primicia</p>
-      <h2 class="pp-title pp-center">Así se va a ver su espacio Novios VIP.</h2>
+      <h2 class="pp-title pp-center">Así se va a ver su espacio Novios de Ceci.</h2>
       <p class="pp-tag pp-center">Al reservar, se abre su espacio privado. Esto es lo que los espera, con sus nombres.</p>
       <div class="pp-cards">
-        <article class="pp-card"><div class="mock-portal"><span class="mk-eyebrow">Novios VIP · Mi boda</span><b>${esc(names)}</b><small>${esc(date)}</small>${count ? `<em>${esc(count)}</em>` : ""}</div>
+        <article class="pp-card"><div class="mock-portal"><span class="mk-eyebrow">Novios de Ceci · Mi boda</span><b>${esc(names)}</b><small>${esc(date)}</small>${count ? `<em>${esc(count)}</em>` : ""}</div>
           <h3>Su espacio privado</h3><p>Todo lo de su boda en un solo lugar, con la cuenta regresiva a su gran día.</p></article>
         <article class="pp-card"><div class="mock-list"><div><span>Entrada de la novia</span><b>Canon in D</b><i>Propuesta de Ceci</i></div><div><span>Salida de los novios</span><b>A Thousand Years</b><i>Elegida</i></div><div><span>Primer baile</span><b>¿Cuál sueñan?</b><i>A definir</i></div></div>
           <h3>Su banda sonora, canción por canción</h3><p>Proponen sus canciones, Ceci sugiere y aprueba la versión final de cada momento.</p></article>
         <article class="pp-card"><div class="mock-letter"><p>${esc(q.partner1 || "")}${q.partner2 ? " y " + esc(q.partner2) : ""}:</p><span></span><span></span><span class="s"></span><span></span><div class="lock">Se abre al reservar</div></div>
           <h3>Una carta de Ceci para ustedes</h3><p>Escrita para su historia: es lo primero que leen al entrar.</p></article>
-        <article class="pp-card"><div class="mock-piece"><small>NOVIOS VIP · EL VIOLÍN DE CECI</small><b>Hoy es el día.</b><i>El comienzo de todos sus para siempre.</i></div>
+        <article class="pp-card"><div class="mock-piece"><small>NOVIOS DE CECI · EL VIOLÍN DE CECI</small><b>Hoy es el día.</b><i>El comienzo de todos sus para siempre.</i></div>
           <h3>El gran día</h3><p>La mañana de la boda les llegan unas palabras para leer antes de empezar.</p></article>
         <article class="pp-card"><div class="mock-story"><small>RECIÉN CASADOS</small><b>La bridal era</b><i>terminó.</i><span>${esc(names)}</span></div>
-          <h3>El día después</h3><p>Una carta y una historia lista para Instagram: “Fuimos Novios VIP”.</p></article>
+          <h3>El día después</h3><p>Una carta y una historia lista para Instagram: “Fuimos Novios de Ceci”.</p></article>
         <article class="pp-card gift"><img src="../img/guia-completa-portada.jpg" alt="Portada de la guía Nos comprometimos, ¿y ahora qué?" loading="lazy" width="440" height="621">
           <h3>Regalo: la guía completa</h3><p>“Nos comprometimos, ¿y ahora qué?”: la guía de Ceci para organizar la boda paso a paso.</p></article>
       </div></div></section>`;
