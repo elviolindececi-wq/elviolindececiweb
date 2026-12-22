@@ -569,3 +569,6 @@ textarea{resize:vertical;min-height:120px;line-height:1.6}
 @media (max-width:900px){.q-style{grid-template-columns:1fr}}
 tr[data-q]{cursor:pointer}tr[data-q]:hover td{background:rgba(217,191,152,.12)}
 .q-name{color:inherit;text-decoration:none}.q-name:hover b{text-decoration:underline}
+.advice{margin-top:14px;padding:16px 18px;border-radius:12px;background:rgba(184,154,106,.10);border:1px solid rgba(184,154,106,.25)}
+.advice-t{margin:0;font-weight:500}
+.advice ul{margin:10px 0 0;padding-left:18px;line-height:1.6}

@@ -58,6 +58,7 @@ export async function renderSoundtrack(el, ctx) {
   try { data = await loadSoundtrack(ctx.wedding.id); } catch (e) { el.innerHTML = `<p class="msg err">${esc(errText(e))}</p>`; return; }
   const who = (uid, byAdmin) => byAdmin ? "Ceci" : (uid === ctx.userId ? "Vos" : (ctx.members?.find((m) => m.user_id === uid)?.email?.split("@")[0] || "La pareja"));
   const p = soundtrackProgress(data.moments);
+  const ADV = ctx.wedding.protocol_advice ?? null;
   const tz = ctx.timeZone;
 
   const songHtml = (s, m) => {
@@ -86,12 +87,18 @@ export async function renderSoundtrack(el, ctx) {
 
   el.innerHTML = `
     <section class="card" style="margin-bottom:22px">
-      <p style="margin:0"><b>${p.ok} de ${p.total} momentos aprobados</b>${p.total ? ` · ${p.pct}%` : ""}</p>
+      ${ctx.isAdmin ? `<p style="margin:0"><b>${p.ok} de ${p.total} momentos aprobados</b>${p.total ? ` · ${p.pct}%` : ""}</p>
       <div class="bar"><i style="width:${p.pct}%"></i></div>
-      <p class="muted" style="margin:0">${ctx.isAdmin
-        ? "Podés proponer alternativas, editar cualquier canción, marcar la elegida, dejar observaciones y aprobar cada momento."
-        : "Propongan las canciones que sueñan para cada momento, con un link de referencia si lo tienen. Ceci las revisa, sugiere alternativas según la ceremonia y aprueba la versión final."}</p>
-      <details class="protocol"><summary>Sugerencias de Ceci para el protocolo de entrada</summary><ul>${PROTOCOL_GENERAL.map((t) => `<li>${esc(V(t))}</li>`).join("")}</ul></details>
+      <p class="muted" style="margin:0">Podés proponer alternativas, editar cualquier canción, marcar la elegida, dejar observaciones y aprobar cada momento.</p>
+      <p class="muted" style="margin:8px 0 0">Asesoramiento de protocolo: <b>${ADV === true ? "lo quieren" : ADV === false ? "no lo necesitan" : "todavía no eligieron"}</b>.</p>
+      <details class="protocol"><summary>Recomendaciones de protocolo para las entradas</summary><ul>${PROTOCOL_GENERAL.map((t) => `<li>${esc(V(t))}</li>`).join("")}</ul></details>`
+      : `<p style="margin:0">${p.total ? `<b>${p.ok} de ${p.total} momentos confirmados por Ceci.</b> ` : ""}Propongan las canciones que sueñan para cada momento, con un link de referencia si lo tienen. Ceci las revisa, les sugiere alternativas y confirma la versión final.</p>
+      ${ADV === true ? `<div class="advice on"><p class="advice-t">Asesoramiento de Ceci para las entradas</p><ul>${PROTOCOL_GENERAL.map((t) => `<li>${esc(V(t))}</li>`).join("")}</ul>
+        <p class="muted" style="margin:8px 0 0">En cada momento van a ver los consejos de Ceci. <button class="link" type="button" data-adv="0">Ya no lo necesitamos</button></p></div>`
+      : ADV === false ? `<p class="muted" style="margin:12px 0 0">¿Cambiaron de idea? <button class="link" type="button" data-adv="1">Quiero que Ceci me asesore con las entradas</button></p>`
+      : `<div class="advice"><p class="advice-t">¿Quieren que Ceci los asesore con el protocolo de las entradas?</p>
+        <p class="muted" style="margin:4px 0 12px">Cómo caminar, cuándo cambia la música, quién da la señal de cada entrada. Es opcional.</p>
+        <p style="margin:0;display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" type="button" data-adv="1">Sí, quiero su asesoramiento</button><button class="btn sm ghost" type="button" data-adv="0">No, gracias</button></p></div>`}`}
       ${ctx.isAdmin ? `<div class="st-admin"><button class="btn sm ghost" id="gen-moments">Agregar momentos según servicios contratados</button>
         <form id="opt-form" class="inline-form"><input type="text" name="label" maxlength="80" placeholder="Momento opcional (ej.: Cocktail)" required aria-label="Nombre del momento opcional"><button class="btn sm" type="submit">Agregar opcional</button></form></div>` : ""}
     </section>
@@ -105,7 +112,7 @@ export async function renderSoundtrack(el, ctx) {
         ${ctx.isAdmin
           ? `<details class="note-box" ${m.ceci_note ? "open" : ""}><summary>${m.ceci_note ? "Observación para la pareja" : "+ Agregar observación para la pareja"}</summary><form class="note-form"><label class="sr" for="n-${m.id}">Observación de Ceci</label><textarea id="n-${m.id}" name="ceci_note" rows="2" maxlength="2000" style="min-height:60px">${esc(m.ceci_note || "")}</textarea><button class="btn sm ghost" type="submit">Guardar observación</button> <span class="save-state"></span></form></details>`
           : m.ceci_note ? `<div class="ceci-note"><span class="eyebrow">Observación de Ceci</span><p>${esc(m.ceci_note)}</p></div>` : ""}
-        ${PROTOCOL_TIPS[m.key] ? `<details class="tips"><summary>Sugerencias para este momento</summary><ul>${PROTOCOL_TIPS[m.key].map((t) => `<li>${esc(V(t))}</li>`).join("")}</ul></details>` : ""}
+        ${PROTOCOL_TIPS[m.key] && (ctx.isAdmin || ADV === true) ? `<details class="tips"><summary>Sugerencias para este momento</summary><ul>${PROTOCOL_TIPS[m.key].map((t) => `<li>${esc(V(t))}</li>`).join("")}</ul></details>` : ""}
         ${songs.length ? `<ul class="songs">${songs.map((s) => songHtml(s, m)).join("")}</ul>` : `<p class="muted">${locked ? "" : "Todavía no hay canciones para este momento."}</p>`}
         ${locked ? "" : `<div class="add-wrap"><button class="link" data-add>+ Sumar canción</button></div>`}
         <details class="comments" ${comments.length ? "open" : ""}><summary>Comentarios${comments.length ? ` (${comments.length})` : ""}</summary>
@@ -145,6 +152,13 @@ export async function renderSoundtrack(el, ctx) {
   }
 
   const refresh = () => { renderSoundtrack(el, ctx); ctx.onChange?.(); };
+  $$("[data-adv]", el).forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    const v = b.dataset.adv === "1";
+    const { error } = await sb.rpc("pwe_set_protocol_advice", { wid: ctx.wedding.id, p_value: v });
+    if (error) { b.disabled = false; b.insertAdjacentHTML("afterend", `<span class="msg err" role="alert">${esc(errText(error))}</span>`); return; }
+    ctx.wedding.protocol_advice = v; refresh();
+  }));
   const momentOf = (node) => data.moments.find((m) => m.id === node.closest("[data-moment]").dataset.moment);
   const fail = (node, e) => { const box = node.closest("[data-moment]")?.querySelector(".moment-msg") || node.querySelector(".form-msg"); if (box) box.innerHTML = `<span class="err-text">${esc(errText(e))}</span>`; };
   const readSong = (f) => { const d = Object.fromEntries(new FormData(f)); return { title: d.title.trim(), artist: d.artist.trim() || null, link: d.link.trim() || null, note: d.note.trim() || null }; };
