@@ -28,6 +28,13 @@ if (qs.get("invitacion")) {
   history.replaceState(null, "", location.pathname + location.hash);
 }
 
+// Guías exclusivas del blog: al ingresar, la pareja vuelve directo a la guía que estaba leyendo.
+const GUIA_KEY = "pwe_guia";
+if (/^[a-z0-9-]{3,90}$/.test(qs.get("guia") || "")) {
+  try { localStorage.setItem(GUIA_KEY, qs.get("guia")); } catch (e) {}
+  history.replaceState(null, "", location.pathname + location.hash);
+}
+
 boot().catch((e) => fatal(errText(e)));
 sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") location.reload(); });
 window.addEventListener("hashchange", () => state.wedding && route());
@@ -61,6 +68,8 @@ async function boot() {
   if (error) return fatal(errText(error));
   if (!weddings.length) return noAccess(inviteError);
   state.wedding = weddings[0];
+  const guia = safeGet(GUIA_KEY);
+  if (guia) { safeDel(GUIA_KEY); location.href = `../blog/${guia}/`; return; }
   await loadAll();
   const me = state.members.find((m) => m.user_id === state.user.id);
   state.me = me;
@@ -595,6 +604,8 @@ function viewLibrary() {
       <button class="nv-btn solid" style="margin-top:14px" type="button" id="gift-dl">Descargar la guía</button><p id="gift-msg" style="margin:8px 0 0;font-size:12px;color:#6B5D4F"></p></div></div>`}
     <div class="nv-card"><p class="nv-eye">El protocolo de cada entrada</p>
       <ul style="margin:14px 0 0;padding-left:18px;font-size:14px;line-height:1.7;color:#3A2F27"><li>Caminen sin apuro: la música acompaña su paso.</li><li>Cada entrada tiene su tema: ${esc(p)} cambia al siguiente cuando la persona llega a su lugar.</li><li>El celebrante, juez o jueza necesita micrófono.</li><li>Acuerden con su planner quién da la señal de cada entrada.</li></ul></div>
+    ${team ? "" : `<div class="nv-sec"><h2>Guías exclusivas</h2><p style="margin:6px 0 0;font-size:13px;color:#6B5D4F">Lo que Ceci solo comparte con sus novias.</p></div>
+    <nav class="nv-nav" aria-label="Guías exclusivas"><a href="../blog/el-protocolo-musical/"><span><b>El protocolo musical</b><small>Guía exclusiva</small></span>${chev}</a><a href="../blog/como-armar-el-timing-de-tu-boda/"><span><b>Cómo armar el timing de tu boda sin convertirla en una carrera contra el reloj</b><small>Guía exclusiva</small></span>${chev}</a><a href="../blog/el-ensayo-de-boda/"><span><b>El ensayo de boda</b><small>Guía exclusiva</small></span>${chev}</a><a href="../blog/como-disenar-el-momento-wow-de-una-boda/"><span><b>Cómo diseñar el momento WOW de una boda sin caer en una producción forzada</b><small>Guía exclusiva</small></span>${chev}</a><a href="../blog/lo-que-una-violinista-necesita-de-una-wedding-planner/"><span><b>Lo que una violinista necesita de una wedding planner para crear una ceremonia inolvidable</b><small>Guía exclusiva</small></span>${chev}</a><a href="../blog/segundos-antes-de-que-se-abran-las-puertas/"><span><b>Lo que sucede segundos antes de que se abran las puertas</b><small>Guía exclusiva</small></span>${chev}</a></nav>`}
     <nav class="nv-nav" aria-label="Más guías"><a href="../blog/" target="_blank" rel="noopener"><span><b>Wedding Journal</b><small>Guías de Ceci para diseñar la música de su boda</small></span>${chev}</a></nav>`, { title: team ? "Guías" : "Biblioteca privada", view: "biblioteca" });
   const gift = $("#gift-dl");
   if (gift) gift.onclick = async () => {

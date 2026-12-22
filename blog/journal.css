@@ -285,3 +285,13 @@ body.wj.home-v3 .wj-journey-link b{color:var(--brown)}
 /* Novias de Ceci */
 body.wj .nav-vip{display:inline-flex;align-items:center;gap:6px;letter-spacing:.12em;text-transform:uppercase;font-size:.76rem;color:var(--gold,#7a5a35)}
 body.wj .nav-vip::before{content:"";width:6px;height:6px;border:1px solid currentColor;transform:rotate(45deg)}
+/* Guías exclusivas · Novias de Ceci */
+.wj-lock{position:relative;margin:28px 0 8px;padding:34px 32px 30px;border:1px solid #E6DCCB;border-radius:6px;background:linear-gradient(180deg,#FFFDF9,#F7F2EA);text-align:center}
+.wj-lock::before{content:"";position:absolute;left:0;right:0;top:-90px;height:90px;background:linear-gradient(180deg,rgba(247,242,234,0),#F7F2EA);pointer-events:none}
+.wj-lock .eyebrow{margin:0 0 10px}
+.wj-lock h2{margin:0;font-size:1.7rem;line-height:1.2}
+.wj-lock p{max-width:520px;margin:12px auto 0}
+.wj-lock-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.wj-exclusive-tag{display:inline-block;margin:0 0 18px;padding:4px 12px;border:1px solid #D8C3A0;border-radius:999px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#7A5C34}
+a.wj-card[href*="el-protocolo-musical"],a.wj-card[href*="como-armar-el-timing-de-tu-boda"],a.wj-card[href*="el-ensayo-de-boda"],a.wj-card[href*="como-disenar-el-momento-wow-de-una-boda"],a.wj-card[href*="lo-que-una-violinista-necesita-de-una-wedding-planner"],a.wj-card[href*="segundos-antes-de-que-se-abran-las-puertas"]{position:relative}
+a.wj-card[href*="el-protocolo-musical"]::after,a.wj-card[href*="como-armar-el-timing-de-tu-boda"]::after,a.wj-card[href*="el-ensayo-de-boda"]::after,a.wj-card[href*="como-disenar-el-momento-wow-de-una-boda"]::after,a.wj-card[href*="lo-que-una-violinista-necesita-de-una-wedding-planner"]::after,a.wj-card[href*="segundos-antes-de-que-se-abran-las-puertas"]::after{content:"Novias de Ceci";position:absolute;top:12px;right:12px;padding:3px 10px;border-radius:999px;background:#2A2420;color:#F7F2EA;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
