@@ -147,3 +147,6 @@
 .ct-chk input{width:20px;height:20px;margin-top:1px;flex-shrink:0;accent-color:#2A2420}
 .ct-ev{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7;color:#3A2F27}
 .ct-ev code{font-size:12px}
+.ct-fs{border:0;margin:22px 0 0;padding:0}
+.ct-fs:first-of-type{margin-top:6px}
+.ct-fs legend{font-family:var(--se);font-size:20px;padding:0}

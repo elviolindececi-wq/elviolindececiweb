@@ -84,7 +84,14 @@ async function loadAll() {
   state.letter = state.wedding.welcome_letter || l.data?.value || "";
   try { state.moments = (await loadSoundtrack(w)).moments; } catch (e) { state.moments = []; }
   try { const p = await sb.from("pwe_payments").select("amount,paid_on,concept").eq("wedding_id", w).order("paid_on"); state.payments = p.error ? [] : p.data; } catch (e) { state.payments = []; }
-  try { const c = await sb.from("pwe_contracts").select("*").eq("wedding_id", w).maybeSingle(); state.contract = c.error ? null : c.data; } catch (e) { state.contract = null; }
+  try {
+    const c = await sb.from("pwe_contracts").select("*").eq("wedding_id", w).maybeSingle();
+    state.contract = c.error ? null : c.data;
+    if (state.contract) {
+      const s = await sb.from("pwe_contract_signatures").select("*").eq("contract_id", state.contract.id);
+      state.contract.sigs = Object.fromEntries((s.data || []).map((x) => [x.slot, x]));
+    }
+  } catch (e) { state.contract = null; }
   if (state.cover === null) state.cover = (await signedUrl(state.wedding.cover_path)) || "";
   if (!isTeam(state.wedding)) { try { const r = await sb.rpc("pwe_vip_number", { wid: w }); state.vipNumber = r.error ? null : r.data; } catch (e) { state.vipNumber = null; } }
 }
@@ -245,7 +252,7 @@ function viewHome() {
     <nav class="nv-nav" aria-label="Secciones">
       ${team ? "" : `<a href="#banda-sonora"><span><b>Su música</b><small>Elijan sus canciones, con la guía de Ceci</small></span>${chev}</a>
       <a href="#historia"><span><b>Su historia</b><small>${state.qstatus?.submitted_at ? "La que le contaron a Ceci" : "Cuéntenle quiénes son"}</small></span>${chev}</a>`}
-      <a href="#contrato"><span><b>Su contrato</b><small>${state.contract ? "Aceptado · descárguenlo cuando quieran" : w.contract_signed_on ? "Firmado" : "Léanlo y acéptenlo en línea"}</small></span>${chev}</a>
+      <a href="#contrato"><span><b>Su contrato</b><small>${state.contract && Object.keys(state.contract.sigs).length === 2 ? "Aceptado por los dos · descárguenlo" : state.contract ? "Falta una aceptación" : w.contract_signed_on ? "Firmado" : "Léanlo y acéptenlo en línea"}</small></span>${chev}</a>
       <a href="#dia"><span><b>El día y su reserva</b><small>Coordinación con su planner, pagos y ficha musical</small></span>${chev}</a>
       <a href="#biblioteca"><span><b>${team ? "Guías para su boda" : "La biblioteca privada"}</b><small>${team ? "Protocolo de entradas y Wedding Journal" : "Lo que Ceci aprendió en cientos de bodas"}</small></span>${chev}</a>
     </nav>
@@ -313,72 +320,82 @@ function loadJsPdf() {
   if (window.jspdf) return Promise.resolve();
   return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "./vendor/jspdf.umd.min.js"; s.onload = ok; s.onerror = () => ko(new Error("No se pudo preparar el PDF.")); document.head.appendChild(s); });
 }
+const sigLine = (c, n) => { const s = c.sigs[n]; const name = n === 1 ? c.signer1_name : c.signer2_name, ci = n === 1 ? c.signer1_ci : c.signer2_ci; return s ? `${name} (C.I. ${ci}) aceptó el ${fmtDT(s.accepted_at, state.wedding.time_zone)} · ${s.accepted_email || ""}${s.ip ? " · IP " + s.ip : ""}` : `${name} (C.I. ${ci}): pendiente de aceptar`; };
 async function contractPdf(c) {
   await loadJsPdf();
   const w = state.wedding, { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   const M = 20, W = 210 - 2 * M; let y = 22;
-  const foot = () => { doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(120); doc.text(`Aceptado electrónicamente por ${c.signer_name} (C.I. ${c.signer_ci}) el ${fmtDT(c.accepted_at, w.time_zone)} · Huella ${c.body_sha256.slice(0, 16)}…`, M, 289); doc.setTextColor(30); };
-  const lines = c.body.split("\n");
-  lines.forEach((ln, i) => {
+  const foot = () => { doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(120); doc.text(`Contrato aceptado electrónicamente · Huella ${c.body_sha256.slice(0, 16)}…`, M, 289); doc.setTextColor(30); };
+  c.body.split("\n").forEach((ln, i) => {
     const title = i === 0, head = /^[A-ZÁÉÍÓÚÑ]+\.\s/.test(ln) && ln === ln.toUpperCase();
-    doc.setFont("helvetica", title || head ? "bold" : "normal"); doc.setFontSize(title ? 13 : 10);
+    const set = () => { doc.setFont("helvetica", title || head ? "bold" : "normal"); doc.setFontSize(title ? 13 : 10); };
+    set();
     const parts = ln.trim() ? doc.splitTextToSize(ln, W) : [""];
-    for (const p of parts) { if (y > 278) { foot(); doc.addPage(); y = 22; doc.setFont("helvetica", title || head ? "bold" : "normal"); doc.setFontSize(title ? 13 : 10); } if (title) doc.text(p, 105, y, { align: "center" }); else doc.text(p, M, y); y += title ? 8 : 5; }
+    for (const p of parts) { if (y > 278) { foot(); doc.addPage(); y = 22; set(); } if (title) doc.text(p, 105, y, { align: "center" }); else doc.text(p, M, y); y += title ? 8 : 5; }
     if (!ln.trim()) y += 1;
   });
-  if (y > 230) { foot(); doc.addPage(); y = 22; }
+  if (y > 225) { foot(); doc.addPage(); y = 22; }
   y += 6; doc.setDrawColor(184, 154, 106); doc.line(M, y, M + W, y); y += 7;
   doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text("Constancia de aceptación electrónica", M, y); y += 6;
   doc.setFont("helvetica", "normal"); doc.setFontSize(9);
-  [`Contratante: ${c.signer_name} · C.I. ${c.signer_ci}`, `Cuenta con la que aceptó: ${c.accepted_email || "—"}`, `Fecha y hora: ${fmtDT(c.accepted_at, w.time_zone)}`, `Dirección IP: ${c.ip || "—"}`, `Huella del texto (SHA-256): ${c.body_sha256}`,
-    "La aceptación se realizó en la plataforma privada de El Violín de Ceci (Novias VIP) conforme a la Ley N.º 6822/2021."].forEach((s) => { doc.splitTextToSize(s, W).forEach((p) => { doc.text(p, M, y); y += 4.8; }); });
+  [sigLine(c, 1), sigLine(c, 2), `Huella del texto (SHA-256): ${c.body_sha256}`, "Aceptado en la plataforma privada de El Violín de Ceci (Novias VIP), conforme a la Ley N.º 6822/2021."]
+    .forEach((s) => { doc.splitTextToSize(s, W).forEach((p) => { doc.text(p, M, y); y += 4.8; }); y += 1; });
   foot();
   doc.save(`contrato-${(w.partner1 + "-" + w.partner2).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`);
 }
 async function viewContract() {
   const w = state.wedding, c = state.contract;
-  if (c) {
-    page(`<div class="nv-pad"><h1 class="nv-h1">Su contrato</h1><p class="nv-lead">Aceptado el ${esc(fmtDT(c.accepted_at, w.time_zone))} por ${esc(c.signer_name)}.</p></div>
-      <div class="nv-card"><div class="ct-body">${esc(c.body)}</div></div>
-      <div class="nv-card"><p class="nv-eye">Constancia de aceptación</p><ul class="ct-ev"><li>Contratante: ${esc(c.signer_name)} · C.I. ${esc(c.signer_ci)}</li><li>Cuenta: ${esc(c.accepted_email || "")}</li><li>Fecha y hora: ${esc(fmtDT(c.accepted_at, w.time_zone))}</li><li>Huella del texto: <code>${esc(c.body_sha256.slice(0, 24))}…</code></li></ul>
-      <button class="nv-btn solid block" type="button" id="ct-pdf" style="margin-top:18px">Descargar PDF</button><p id="ct-msg" role="status" style="margin:8px 0 0;font-size:12px;color:#6B5D4F"></p></div>`, { title: "Su contrato" });
-    $("#ct-pdf").onclick = async (e) => { e.target.disabled = true; try { await contractPdf(c); } catch (err) { $("#ct-msg").textContent = err.message; } e.target.disabled = false; };
-    return;
-  }
-  if (w.contract_signed_on) {
+  if (!c && w.contract_signed_on) {
     page(`<div class="nv-pad"><h1 class="nv-h1">Su contrato</h1><p class="nv-lead">Su contrato ya está firmado (${esc(dDay(w.contract_signed_on))}). Si necesitan una copia, pídansela a ${isTeam(w) ? "nosotros" : "Ceci"}.</p></div>`, { title: "Su contrato" });
     return;
   }
-  page(`<div class="nv-pad"><h1 class="nv-h1">Su contrato</h1><p class="nv-lead">Lo preparamos con los datos de su boda. Léanlo con calma: si algo no está bien, escríbannos antes de aceptarlo.</p></div>
+  const done = c && c.sigs[1] && c.sigs[2];
+  const slots = c ? [1, 2].filter((n) => !c.sigs[n]) : [1, 2];
+  const name = (n) => c ? (n === 1 ? c.signer1_name : c.signer2_name) : "";
+  page(`<div class="nv-pad"><h1 class="nv-h1">Su contrato</h1><p class="nv-lead">${done ? "Aceptado por los dos." : c ? `Falta que acepte ${esc(name(slots[0]))}.` : "Lo preparamos con los datos de su boda. Léanlo con calma: si algo no está bien, escríbannos antes de aceptarlo."}</p></div>
     <div id="ct-miss"></div>
     <div class="nv-card"><div class="ct-body" id="ct-body"><p class="loading">Preparando su contrato…</p></div></div>
-    <form class="nv-card" id="ct-form" novalidate>
-      <p class="nv-eye">Aceptación</p>
-      <label class="ct-l" for="ct-name">Nombre y apellido de quien firma</label><input class="ct-in" id="ct-name" name="name" autocomplete="name" maxlength="120" required>
-      <label class="ct-l" for="ct-ci">Número de cédula</label><input class="ct-in" id="ct-ci" name="ci" inputmode="numeric" maxlength="15" required placeholder="Solo números">
+    ${c ? `<div class="nv-card"><p class="nv-eye">Aceptaciones</p><ul class="ct-ev">${[1, 2].map((n) => `<li>${c.sigs[n] ? "✓ " : "○ "}${esc(sigLine(c, n))}</li>`).join("")}</ul>
+      ${done ? `<button class="nv-btn solid block" type="button" id="ct-pdf" style="margin-top:18px">Descargar PDF</button>` : `<button class="nv-btn block" type="button" id="ct-pdf" style="margin-top:18px">Descargar copia (falta una aceptación)</button>`}<p id="ct-msg" role="status" style="margin:8px 0 0;font-size:12px;color:#6B5D4F"></p></div>` : ""}
+    ${done ? "" : `<form class="nv-card" id="ct-form" novalidate>
+      <p class="nv-eye">${c ? "Segunda aceptación" : "Quiénes firman"}</p>
+      ${c ? "" : [1, 2].map((n) => `<fieldset class="ct-fs"><legend>Contratante ${n}</legend>
+        <label class="ct-l" for="ct-n${n}">Nombre y apellido</label><input class="ct-in" id="ct-n${n}" maxlength="120" autocomplete="off" value="${esc(n === 1 ? w.partner1 : w.partner2)}">
+        <label class="ct-l" for="ct-c${n}">Número de cédula</label><input class="ct-in" id="ct-c${n}" inputmode="numeric" maxlength="15" placeholder="Solo números"></fieldset>`).join("")}
+      <p class="ct-l" style="margin-top:18px">¿Quién acepta ahora?</p>
+      <div class="ct-who">${slots.map((n, i) => `<label class="ct-chk" style="margin-top:8px"><input type="radio" name="slot" value="${n}" ${i === 0 ? "checked" : ""}> <span id="ct-who${n}">${c ? esc(name(n)) : `Contratante ${n}`}</span></label>`).join("")}</div>
       <label class="ct-chk"><input type="checkbox" id="ct-ok"> <span>Leí el contrato completo y acepto sus términos. Entiendo que esta aceptación tiene el mismo valor que mi firma.</span></label>
       <div id="ct-err" role="alert"></div>
       <button class="nv-btn solid block" type="submit" id="ct-go" disabled style="margin-top:14px">Aceptar contrato</button>
-      <p style="margin:10px 0 0;font-size:11px;line-height:1.6;color:#6B5D4F">Al aceptar se guarda una copia exacta del texto, la fecha y hora, y la cuenta con la que ingresaron. Van a poder descargarlo en PDF.</p>
-    </form>`, { title: "Su contrato" });
+      <p style="margin:10px 0 0;font-size:11px;line-height:1.6;color:#6B5D4F">Cada uno acepta por separado (pueden hacerlo desde el mismo teléfono). Se guarda una copia exacta del texto, la fecha y hora y la cuenta con la que ingresaron.</p>
+    </form>`}`, { title: "Su contrato" });
+  if ($("#ct-pdf")) $("#ct-pdf").onclick = async (e) => { e.target.disabled = true; try { await contractPdf(c); } catch (err) { $("#ct-msg").textContent = err.message; } e.target.disabled = false; };
+  if (done) { $("#ct-body").textContent = c.body; return; }
   let hash = "", missing = [], t;
+  const v = (id) => ($(id) ? $(id).value.trim() : "");
+  const okName = (s) => s.length >= 5 && s.includes(" "), okCi = (s) => /^[0-9][0-9.]{2,14}$/.test(s);
   const preview = async () => {
-    const { data, error } = await sb.rpc("pwe_contract_preview", { wid: w.id, p_name: $("#ct-name").value, p_ci: $("#ct-ci").value });
+    const { data, error } = await sb.rpc("pwe_contract_preview", { wid: w.id, n1: v("#ct-n1"), c1: v("#ct-c1"), n2: v("#ct-n2"), c2: v("#ct-c2") });
     if (error) { $("#ct-body").innerHTML = `<p class="msg err">${esc(errText(error))}</p>`; return; }
     hash = data.hash; missing = data.missing || [];
     $("#ct-body").textContent = data.body;
     $("#ct-miss").innerHTML = missing.length ? `<p class="msg" style="margin:18px 24px 0">${isTeam(w) ? "Todavía tenemos" : "Ceci todavía tiene"} que completar ${esc(missing.join(", "))}. Les avisamos cuando esté listo para aceptar.</p>` : "";
     check();
   };
-  const check = () => { $("#ct-go").disabled = !(hash && !missing.length && $("#ct-ok").checked && $("#ct-name").value.trim().length >= 5 && /^[0-9][0-9.]{2,14}$/.test($("#ct-ci").value.trim())); };
-  ["ct-name", "ct-ci"].forEach((id) => $("#" + id).addEventListener("input", () => { hash = ""; check(); clearTimeout(t); t = setTimeout(preview, 500); }));
+  const check = () => {
+    const filled = c || (okName(v("#ct-n1")) && okName(v("#ct-n2")) && okCi(v("#ct-c1")) && okCi(v("#ct-c2")));
+    if (!c) [1, 2].forEach((n) => { const s = $("#ct-who" + n); if (s) s.textContent = v("#ct-n" + n) || `Contratante ${n}`; });
+    $("#ct-go").disabled = !(hash && !missing.length && $("#ct-ok").checked && filled);
+  };
+  ["#ct-n1", "#ct-c1", "#ct-n2", "#ct-c2"].forEach((id) => $(id) && $(id).addEventListener("input", () => { hash = ""; check(); clearTimeout(t); t = setTimeout(preview, 500); }));
   $("#ct-ok").onchange = check;
   $("#ct-form").onsubmit = async (e) => {
     e.preventDefault(); const b = $("#ct-go"); b.disabled = true; b.textContent = "Guardando…"; $("#ct-err").innerHTML = "";
-    const { error } = await sb.rpc("pwe_accept_contract", { wid: w.id, p_name: $("#ct-name").value, p_ci: $("#ct-ci").value.trim(), p_hash: hash, p_ua: navigator.userAgent });
+    const slot = +($("#ct-form").querySelector("[name=slot]:checked")?.value || slots[0]);
+    const { error } = await sb.rpc("pwe_accept_contract", { wid: w.id, p_slot: slot, n1: v("#ct-n1"), c1: v("#ct-c1"), n2: v("#ct-n2"), c2: v("#ct-c2"), p_hash: hash, p_ua: navigator.userAgent });
     if (error) { $("#ct-err").innerHTML = `<p class="msg err" style="margin:12px 0 0">${esc(errText(error))}</p>`; b.textContent = "Aceptar contrato"; await preview(); return; }
-    await loadAll(); state.wedding = (await sb.from("pwe_weddings").select("*").eq("id", w.id).single()).data || state.wedding;
-    track("vip_contrato_aceptado"); viewContract();
+    state.wedding = (await sb.from("pwe_weddings").select("*").eq("id", w.id).single()).data || state.wedding;
+    await loadAll(); track("vip_contrato_aceptado"); viewContract();
   };
   preview();
 }
