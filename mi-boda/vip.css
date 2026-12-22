@@ -150,3 +150,11 @@
 .ct-fs{border:0;margin:22px 0 0;padding:0}
 .ct-fs:first-of-type{margin-top:6px}
 .ct-fs legend{font-family:var(--se);font-size:20px;padding:0}
+/* Fotos de ambientación */
+.nv-hero{height:220px;margin:0 16px;border-radius:4px;overflow:hidden;background:var(--dk)}
+.nv-hero img{display:block;width:100%;height:100%;object-fit:cover}
+.nv-night.ph img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 30%}
+.nv-night.ph .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,19,16,.55) 0%,rgba(23,19,16,.35) 35%,rgba(23,19,16,.8) 75%,rgba(23,19,16,.92) 100%)}
+.nv-night.ph .frame,.nv-night.ph .in{z-index:1}
+.nv-letter-env{max-width:560px;margin:0 auto 18px;height:200px;border-radius:4px;overflow:hidden}
+.nv-letter-env img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%}

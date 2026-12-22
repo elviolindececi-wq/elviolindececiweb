@@ -4,6 +4,8 @@ import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS, pl
 const isTeam = (w) => w?.violinist === "equipo";
 const CECI_PHONE = "595985689454";
 const CECI_PHOTO = "../assets/fotos/cecilia-lezcano-violinista-bodas.webp";
+const FOTO = (n) => `../assets/fotos/vip/${n}.webp`;
+const hero = (n, pos = "50% 50%") => `<div class="nv-hero"><img src="${FOTO(n)}" alt="" loading="lazy" style="object-position:${pos}"></div>`;
 const HINTS = [
   "Con detalles: dónde, cuándo, qué pensaron la primera vez.",
   "La que ponen en el auto, la de su primer viaje, la que los hace mirarse.",
@@ -166,6 +168,7 @@ function viewWelcome() {
   document.body.classList.add("nv");
   const letter = state.letter ? paras(state.letter) : `<p>Gracias por elegirme para estar en uno de los días más importantes de su vida.</p><p>Desde hoy, este espacio es suyo.</p>`;
   app.innerHTML = `<div class="nv"><div class="nv-letter-bg">
+    <div class="nv-letter-env"><img src="${FOTO("sobre-lacre-olivo")}" alt="" fetchpriority="high"></div>
     <article class="nv-letter">
       <div class="seal"><svg width="64" height="64" viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="72" fill="none" stroke="#B89A6A" stroke-width="1.4"/><circle cx="74" cy="74" r="64" fill="none" stroke="#B89A6A" stroke-width="0.8"/><text x="74" y="96" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="64" fill="#2A2420">C</text></svg></div>
       <p class="nv-eye" style="margin-top:18px;text-align:center">Una carta para ustedes</p>
@@ -224,14 +227,11 @@ function viewHome() {
     ${state.cover ? `<div class="nv-cover"><img src="${esc(state.cover)}" alt="${esc(w.partner1)} y ${esc(w.partner2)}"><div class="sh"></div>
       <label class="chg">${cam("#FBF8F3")}Cambiar foto<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
       <div class="txt"><h1>${names(w)}</h1><p class="meta">${meta}</p></div></div>`
-    : team ? `<div class="nv-mono">${seal(w, 120)}<h1 style="margin-top:28px">${names(w)}</h1><div class="rule"></div><p class="meta">${meta}</p>
-      <label class="nv-pill add" style="padding:0 18px">${cam("#7A5C34")}Agregar una foto de ustedes<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
-      <p style="margin:10px 0 0;font-size:11px;color:#6B5D4F">Opcional. Solo la ven ustedes y el equipo.</p></div>`
-    : `<div class="nv-night">
-      <svg class="deco" viewBox="0 0 358 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g stroke="#B89A6A" stroke-width="0.6" opacity="0.35" fill="none"><path d="M165 0 L167 62"/><path d="M173 0 L174 62"/><path d="M184 0 L183 62"/><path d="M192 0 L190 62"/><path d="M167 372 L168 420"/><path d="M174 372 L174 420"/><path d="M183 372 L183 420"/><path d="M190 372 L189 420"/></g>
-        <g stroke="#B89A6A" stroke-width="1" opacity="0.45" fill="none"><path d="M92 120 C 70 150, 110 175, 88 205 C 72 228, 98 248, 90 270"/><circle cx="92" cy="116" r="4"/><circle cx="90" cy="274" r="4"/><path d="M266 120 C 288 150, 248 175, 270 205 C 286 228, 260 248, 268 270"/><circle cx="266" cy="116" r="4"/><circle cx="268" cy="274" r="4"/></g>
-      </svg>
+    : team ? `<div class="nv-cover"><img src="${FOTO("novios-atardecer-campo")}" alt="" fetchpriority="high" style="object-position:52% 50%"><div class="sh"></div>
+      <div class="txt"><h1>${names(w)}</h1><p class="meta">${meta}</p></div></div>
+      <p style="margin:12px 0 0;text-align:center"><label class="nv-pill" style="padding:0 18px">${cam("#7A5C34")}Agregar una foto de ustedes<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label></p>`
+    : `<div class="nv-night ph">
+      <img class="bg" src="${FOTO("velo-novia-noche")}" alt="" fetchpriority="high"><div class="sh"></div>
       <div class="frame"></div>
       <div class="in"><p class="k">${state.vipNumber ? `Novia N.º ${String(state.vipNumber).padStart(2, "0")} · ` : "Novias VIP · "}Temporada ${esc(season(w))}</p>
         ${seal(w, 96, "#F3EADB", "#D8C3A0")}
@@ -291,7 +291,7 @@ async function uploadCover(f) {
 
 // ---------- 4 · Su música (por ahora, el armado de repertorio que ya existe)
 function viewSoundtrack() {
-  page(`<div class="nv-pad"><h1 class="nv-h1">Su música</h1><p class="nv-lead">Ustedes eligen las canciones que los representan. Ceci sugiere donde falte algo y lo hace sonar a su manera.</p></div>
+  page(`${hero("violinista-velas", "50% 40%")}<div class="nv-pad"><h1 class="nv-h1">Su música</h1><p class="nv-lead">Ustedes eligen las canciones que los representan. Ceci sugiere donde falte algo y lo hace sonar a su manera.</p></div>
     <div class="nv-embed" id="st"><p class="loading">Cargando…</p></div>`, { title: "Su música" });
   renderSoundtrack($("#st"), { wedding: state.wedding, isAdmin: false, userId: state.user.id, members: state.members, timeZone: state.wedding.time_zone,
     onChange: async () => { try { state.moments = (await loadSoundtrack(state.wedding.id)).moments; } catch (e) {} } });
@@ -302,7 +302,7 @@ function viewDia() {
   const w = state.wedding, team = isTeam(w), pays = state.payments || [];
   const paid = pays.reduce((a, x) => a + Number(x.amount), 0), total = Number(w.total_fee || 0), due = Math.max(total - paid, 0);
   const ok = ["confirmed", "completed"].includes(w.status) || pays.length > 0;
-  page(`<div class="nv-pad"><h1 class="nv-h1">El día</h1><p class="nv-lead">${team ? "Coordinamos todo con su planner para que ustedes solo lo vivan." : "Ustedes no tienen que coordinar nada: Ceci lo habla con su planner."}</p></div>
+  page(`${hero("velo-novia-jardin", "50% 45%")}<div class="nv-pad"><h1 class="nv-h1">El día</h1><p class="nv-lead">${team ? "Coordinamos todo con su planner para que ustedes solo lo vivan." : "Ustedes no tienen que coordinar nada: Ceci lo habla con su planner."}</p></div>
     <div class="nv-embed" id="fi"></div>
     <div class="nv-sec"><h2>Su reserva</h2></div>
     <div class="nv-res"><h3><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#D8C3A0" stroke-width="1.2"/>${ok ? `<path d="M5.5 9.2l2.3 2.3 4.7-4.9" fill="none" stroke="#D8C3A0" stroke-width="1.2"/>` : ""}</svg>${ok ? "Su fecha está asegurada" : "Su reserva se confirma con la seña"}</h3>
@@ -403,7 +403,7 @@ async function viewContract() {
 // ---------- 6 · La biblioteca privada
 function viewLibrary() {
   const w = state.wedding, team = isTeam(w), p = playerOf(w);
-  page(`<div class="nv-pad"><h1 class="nv-h1">${team ? "Guías para su boda" : "La biblioteca privada"}</h1><p class="nv-lead">${team ? "Lo esencial para que cada entrada salga perfecta." : "Lo que Ceci aprendió en cientos de bodas, para ustedes."}</p></div>
+  page(`${hero("violin-capilla", "40% 50%")}<div class="nv-pad"><h1 class="nv-h1">${team ? "Guías para su boda" : "La biblioteca privada"}</h1><p class="nv-lead">${team ? "Lo esencial para que cada entrada salga perfecta." : "Lo que Ceci aprendió en cientos de bodas, para ustedes."}</p></div>
     ${team ? "" : `<div class="nv-card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><img src="img/guia-completa-portada.jpg" alt="" width="110" height="155" loading="lazy" style="border-radius:3px;box-shadow:0 8px 18px rgba(0,0,0,.15)">
       <div style="flex:1 1 200px"><p class="nv-eye">De regalo</p><p class="t" style="margin-top:6px">Nos comprometimos, ¿y ahora qué?</p><p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#5E5146">La guía completa de Ceci para organizar su boda paso a paso.</p>
       <button class="nv-btn solid" style="margin-top:14px" type="button" id="gift-dl">Descargar la guía</button><p id="gift-msg" style="margin:8px 0 0;font-size:12px;color:#6B5D4F"></p></div></div>`}
@@ -430,14 +430,14 @@ let qIndex = 0;
 function viewQuestionnaire() {
   const w = state.wedding, sent = !!state.qstatus?.submitted_at;
   if (sent) {
-    page(`<div class="nv-pad"><h1 class="nv-h1">Su historia</h1><p class="nv-lead">Se la contaron a Ceci el ${esc(fmtDate(state.qstatus.submitted_at, w.time_zone))}. Si quieren cambiar algo, pídanle que la reabra.</p></div>
+    page(`${hero("manos-anillos", "50% 50%")}<div class="nv-pad"><h1 class="nv-h1">Su historia</h1><p class="nv-lead">Se la contaron a Ceci el ${esc(fmtDate(state.qstatus.submitted_at, w.time_zone))}. Si quieren cambiar algo, pídanle que la reabra.</p></div>
       <div class="nv-card"><dl class="nv-review" style="margin:-22px 0 0">${QUESTIONS.map((q, i) => `<dt>${esc(q)}</dt><dd>${esc(state.answers[i + 1]?.answer || "")}</dd>`).join("")}</dl></div>`, { title: "Su historia" });
     return;
   }
   if (qIndex === QUESTIONS.length) return viewQReview();
   const i = qIndex, a = state.answers[i + 1];
   const who = a?.updated_by ? state.members.find((m) => m.user_id === a.updated_by)?.email : "";
-  page(`<div class="nv-q">
+  page(`${i === 0 && !a?.answer ? hero("manos-anillos", "50% 50%") : ""}<div class="nv-q">
       <div class="nv-dots" role="tablist" aria-label="Preguntas">${QUESTIONS.map((_, k) => `<button role="tab" type="button" aria-label="Pregunta ${k + 1}" aria-selected="${k === i}" class="${k <= i ? "on" : ""} ${state.answers[k + 1]?.answer?.trim() ? "has" : ""}" data-q="${k}"></button>`).join("")}</div>
       <p style="margin:10px 0 0;text-align:center;font-size:11px;color:#6B5D4F">Pregunta ${i + 1} de ${QUESTIONS.length}</p>
       <div class="nv-bubble"><img src="${CECI_PHOTO}" alt="Ceci"><div><h2 id="qt">${esc(QUESTIONS[i])}</h2><p>${esc(HINTS[i] || "")}</p></div></div>
