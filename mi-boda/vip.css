@@ -123,3 +123,14 @@
 .nv .nv-embed{margin:22px 16px 0}
 @media (min-width:720px){.nv-wrap{padding-top:12px}.nv-cover{height:440px}}
 @media (prefers-reduced-motion:reduce){.nv *{transition:none!important;animation:none!important}}
+/* Portada por defecto de Novias VIP (sin foto) */
+.nv-night{position:relative;height:420px;margin:0 16px;border-radius:4px;overflow:hidden;background:radial-gradient(120% 80% at 50% 35%,#3A3029 0%,#221C18 55%,#171310 100%)}
+.nv-night .deco{position:absolute;inset:0;width:100%;height:100%}
+.nv-night .frame{position:absolute;inset:14px;border:1px solid rgba(184,154,106,.5);border-radius:2px;pointer-events:none}
+.nv-night .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 32px}
+.nv-night .k{margin:0 0 22px;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#D8C3A0}
+.nv-night h1{margin:22px 0 0;font-family:var(--se);font-weight:400;font-style:italic;font-size:44px;line-height:1;color:#FBF8F3}
+.nv-night .rule{width:40px;height:1px;margin:18px auto 0;background:#B89A6A}
+.nv-night .meta{margin:16px 0 0;font-size:12px;letter-spacing:.08em;line-height:1.7;color:#E2D7C6}
+.nv-night .chg{position:absolute;z-index:2;top:24px;right:24px;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:1px solid rgba(216,195,160,.55);border-radius:999px;background:rgba(31,26,22,.4);color:#F3EADB;font:11px Poppins,sans-serif;cursor:pointer}
+@media (min-width:720px){.nv-night{height:460px}}

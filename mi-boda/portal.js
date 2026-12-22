@@ -216,9 +216,20 @@ function viewHome() {
     ${state.cover ? `<div class="nv-cover"><img src="${esc(state.cover)}" alt="${esc(w.partner1)} y ${esc(w.partner2)}"><div class="sh"></div>
       <label class="chg">${cam("#FBF8F3")}Cambiar foto<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
       <div class="txt"><h1>${names(w)}</h1><p class="meta">${meta}</p></div></div>`
-    : `<div class="nv-mono">${seal(w, 120)}<h1 style="margin-top:28px">${names(w)}</h1><div class="rule"></div><p class="meta">${meta}</p>
+    : team ? `<div class="nv-mono">${seal(w, 120)}<h1 style="margin-top:28px">${names(w)}</h1><div class="rule"></div><p class="meta">${meta}</p>
       <label class="nv-pill add" style="padding:0 18px">${cam("#7A5C34")}Agregar una foto de ustedes<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label>
-      <p style="margin:10px 0 0;font-size:11px;color:#6B5D4F">Opcional. Solo la ven ustedes y ${team ? "el equipo" : "Ceci"}.</p></div>`}
+      <p style="margin:10px 0 0;font-size:11px;color:#6B5D4F">Opcional. Solo la ven ustedes y el equipo.</p></div>`
+    : `<div class="nv-night">
+      <svg class="deco" viewBox="0 0 358 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g stroke="#B89A6A" stroke-width="0.6" opacity="0.35" fill="none"><path d="M165 0 L167 62"/><path d="M173 0 L174 62"/><path d="M184 0 L183 62"/><path d="M192 0 L190 62"/><path d="M167 372 L168 420"/><path d="M174 372 L174 420"/><path d="M183 372 L183 420"/><path d="M190 372 L189 420"/></g>
+        <g stroke="#B89A6A" stroke-width="1" opacity="0.45" fill="none"><path d="M92 120 C 70 150, 110 175, 88 205 C 72 228, 98 248, 90 270"/><circle cx="92" cy="116" r="4"/><circle cx="90" cy="274" r="4"/><path d="M266 120 C 288 150, 248 175, 270 205 C 286 228, 260 248, 268 270"/><circle cx="266" cy="116" r="4"/><circle cx="268" cy="274" r="4"/></g>
+      </svg>
+      <div class="frame"></div>
+      <div class="in"><p class="k">${state.vipNumber ? `Novia N.º ${String(state.vipNumber).padStart(2, "0")} · ` : "Novias VIP · "}Temporada ${esc(season(w))}</p>
+        ${seal(w, 96, "#F3EADB", "#D8C3A0")}
+        <h1>${names(w)}</h1><div class="rule"></div><p class="meta">${meta}</p></div>
+    </div>
+    <p style="margin:12px 0 0;text-align:center"><label class="nv-pill" style="padding:0 18px">${cam("#7A5C34")}Agregar una foto de ustedes<input type="file" id="cv" accept="image/jpeg,image/png,image/webp" hidden></label></p>`}
     <p class="msg" id="cvm" role="status" style="margin:12px 24px 0;display:none"></p>
     <div class="nv-count"><p class="nv-eye" style="color:#6B5D4F">${d > 1 ? "Faltan" : "&nbsp;"}</p>${count}</div>
     ${team ? `<div class="nv-card"><p class="nv-eye">Quién toca en su boda</p><p class="t">${esc(playerOf(w))}, violinista de Orpheo, con la dirección musical de Ceci Lezcano.</p></div>`
