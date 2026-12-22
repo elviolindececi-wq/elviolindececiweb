@@ -1,10 +1,10 @@
 // Panel de administración de Ceci
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
-import { renderSoundtrack } from "../soundtrack.js?v=12";
+import { renderSoundtrack } from "../soundtrack.js?v=13";
 import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=11";
 import { viewQuotes, viewQuote, viewCrm } from "./quotes-admin.js?v=9";
 import { viewContent } from "./content-admin.js?v=4";
-import { viewLibrary } from "./library-admin.js?v=1";
+import { viewLibrary } from "./library-admin.js?v=2";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
