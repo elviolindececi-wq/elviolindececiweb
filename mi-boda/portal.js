@@ -45,7 +45,7 @@ async function boot() {
     });
   }
   state.user = session.user;
-  state.isAdmin = !!(await sb.rpc("pwe_is_admin")).data;
+  const adminQ = sb.rpc("pwe_is_admin");
   const tok = safeGet(INVITE_KEY);
   let inviteError = "";
   if (tok) {
@@ -54,7 +54,8 @@ async function boot() {
     if (error) inviteError = errText(error);
   }
   // Acceso con Google: si Ceci habilitó este correo, queda asociado a su boda.
-  const claim = await sb.rpc("pwe_claim_access");
+  const [claim, adm] = await Promise.all([sb.rpc("pwe_claim_access"), adminQ]);
+  state.isAdmin = !!adm.data;
   if (claim.error && !inviteError) inviteError = errText(claim.error);
   const { data: weddings, error } = await sb.from("pwe_weddings").select("*").order("wedding_at");
   if (error) return fatal(errText(error));
@@ -71,31 +72,32 @@ async function boot() {
 }
 
 async function loadAll() {
-  const w = state.wedding.id;
-  const [m, t, q, s, l] = await Promise.all([
+  // Todo en paralelo: antes eran varias consultas una detrás de otra y el portal tardaba varios segundos en abrir.
+  const w = state.wedding.id, safe = (p) => Promise.resolve(p).catch((e) => ({ error: e }));
+  const [m, t, q, s, l, st, p, c, sg, cv, vn] = await Promise.all([
     sb.from("pwe_members").select("*").eq("wedding_id", w),
     sb.from("pwe_tasks").select("*").eq("wedding_id", w).order("sort"),
     sb.from("pwe_questionnaire").select("*").eq("wedding_id", w),
     sb.from("pwe_questionnaire_status").select("*").eq("wedding_id", w).maybeSingle(),
     sb.from("pwe_settings").select("value").eq("key", "welcome_letter").maybeSingle(),
+    safe(loadSoundtrack(w)),
+    safe(sb.from("pwe_payments").select("amount,paid_on,concept").eq("wedding_id", w).order("paid_on")),
+    safe(sb.from("pwe_contracts").select("*").eq("wedding_id", w).maybeSingle()),
+    safe(sb.from("pwe_contract_signatures").select("*")),
+    state.cover === null ? safe(signedUrl(state.wedding.cover_path)) : Promise.resolve(state.cover),
+    isTeam(state.wedding) ? Promise.resolve({ data: null }) : safe(sb.rpc("pwe_vip_number", { wid: w })),
   ]);
   const err = [m, t, q, s, l].find((r) => r.error);
   if (err) throw err.error;
   state.members = m.data; state.tasks = t.data; state.qstatus = s.data;
   state.answers = Object.fromEntries(q.data.map((a) => [a.question_id, a]));
   state.letter = state.wedding.welcome_letter || l.data?.value || "";
-  try { state.moments = (await loadSoundtrack(w)).moments; } catch (e) { state.moments = []; }
-  try { const p = await sb.from("pwe_payments").select("amount,paid_on,concept").eq("wedding_id", w).order("paid_on"); state.payments = p.error ? [] : p.data; } catch (e) { state.payments = []; }
-  try {
-    const c = await sb.from("pwe_contracts").select("*").eq("wedding_id", w).maybeSingle();
-    state.contract = c.error ? null : c.data;
-    if (state.contract) {
-      const s = await sb.from("pwe_contract_signatures").select("*").eq("contract_id", state.contract.id);
-      state.contract.sigs = Object.fromEntries((s.data || []).map((x) => [x.slot, x]));
-    }
-  } catch (e) { state.contract = null; }
-  if (state.cover === null) state.cover = (await signedUrl(state.wedding.cover_path)) || "";
-  if (!isTeam(state.wedding)) { try { const r = await sb.rpc("pwe_vip_number", { wid: w }); state.vipNumber = r.error ? null : r.data; } catch (e) { state.vipNumber = null; } }
+  state.moments = st && !st.error && st.moments ? st.moments : [];
+  state.payments = p.error ? [] : p.data || [];
+  state.contract = c.error ? null : c.data;
+  if (state.contract) state.contract.sigs = Object.fromEntries(((sg.error ? [] : sg.data) || []).filter((x) => x.contract_id === state.contract.id).map((x) => [x.slot, x]));
+  if (state.cover === null) state.cover = (cv && !cv.error && typeof cv === "string" ? cv : "") || "";
+  state.vipNumber = vn && !vn.error ? vn.data : null;
 }
 
 // ---------- Estructura
