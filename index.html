@@ -184,41 +184,6 @@
      }
     }
    ],
-   "review": [
-    {
-     "@type": "Review",
-     "author": {
-      "@type": "Person",
-      "name": "Laura & Andrés"
-     },
-     "reviewBody": "La música convirtió nuestra ceremonia en un momento mágico. No era solo música: era emoción pura.",
-     "itemReviewed": {
-      "@id": "https://elviolindececi.com/#organizacion"
-     }
-    },
-    {
-     "@type": "Review",
-     "author": {
-      "@type": "Person",
-      "name": "Sofía & Martín"
-     },
-     "reviewBody": "Desde la primera reunión entendimos que Ceci no solo tocaba el violín. Diseñó la experiencia completa.",
-     "itemReviewed": {
-      "@id": "https://elviolindececi.com/#organizacion"
-     }
-    },
-    {
-     "@type": "Review",
-     "author": {
-      "@type": "Person",
-      "name": "Mariana & Felipe"
-     },
-     "reviewBody": "El momento de la entrada fue simplemente inolvidable. Se sintió elegante, íntimo y profundamente nuestro.",
-     "itemReviewed": {
-      "@id": "https://elviolindececi.com/#organizacion"
-     }
-    }
-   ],
    "hasOfferCatalog": {
     "@type": "OfferCatalog",
     "name": "Experiencias musicales de alta gama",
@@ -378,7 +343,22 @@
    "@type": "FAQPage",
    "@id": "https://elviolindececi.com/#preguntas-frecuentes",
    "mainEntity": [
-    {"@type": "Question", "name": "¿Por qué El Violín de Ceci acompaña pocas bodas por temporada?", "acceptedAnswer": {"@type": "Answer", "text": "Después de más de 200 bodas, Ceci eligió menos. Toca en una sola boda por día y, desde 2027, acompaña un número limitado de bodas por temporada. Cada pareja, las Novias de Ceci, tiene un espacio privado con su banda sonora diseñada a medida, el protocolo de cada entrada, su camino paso a paso, su contrato digital y una carta personal de Ceci. Es una propuesta premium y exclusiva: cuando una fecha se reserva, deja de estar disponible."}}, {"@type": "Question", "name": "¿Qué pasa si Ceci ya no tiene disponible nuestra fecha?", "acceptedAnswer": {"@type": "Answer", "text": "Para esas fechas existe Orpheo, el equipo de violinistas formado y dirigido musicalmente por Ceci, con el mismo método de trabajo y el mismo espacio para armar el repertorio."}},
+    {
+     "@type": "Question",
+     "name": "¿Por qué El Violín de Ceci acompaña pocas bodas por temporada?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Después de más de 200 bodas, Ceci eligió menos. Toca en una sola boda por día y, desde 2027, acompaña un número limitado de bodas por temporada. Cada pareja, las Novias de Ceci, tiene un espacio privado con su banda sonora diseñada a medida, el protocolo de cada entrada, su camino paso a paso, su contrato digital y una carta personal de Ceci. Es una propuesta premium y exclusiva: cuando una fecha se reserva, deja de estar disponible."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "¿Qué pasa si Ceci ya no tiene disponible nuestra fecha?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Para esas fechas existe Orpheo, el equipo de violinistas formado y dirigido musicalmente por Ceci, con el mismo método de trabajo y el mismo espacio para armar el repertorio."
+     }
+    },
     {
      "@type": "Question",
      "name": "¿Qué diferencia a El Violín de Ceci de otros servicios musicales en Paraguay?",
@@ -432,25 +412,59 @@
  ]
 }</script>
 
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Product",
-  "name": "Sistema Banda Sonora de tu Boda",
-  "description": "Sistema digital para parejas que quieren diseñar la banda sonora de su boda: test musical, playlist personalizada, plantilla de canciones, guía de momentos y checklist de coordinación.",
-  "brand": {
-    "@type": "Brand",
-    "name": "El Violín de Ceci"
+  <script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "Product",
+ "name": "Sistema Banda Sonora de tu Boda",
+ "description": "Sistema digital para parejas que quieren diseñar la banda sonora de su boda: test musical, playlist personalizada, plantilla de canciones, guía de momentos y checklist de coordinación.",
+ "brand": {
+  "@type": "Brand",
+  "name": "El Violín de Ceci"
+ },
+ "offers": {
+  "@type": "Offer",
+  "url": "https://tu-boda-organizada.vercel.app/?utm_source=web&utm_medium=schema",
+  "price": "37",
+  "priceCurrency": "USD",
+  "availability": "https://schema.org/InStock",
+  "hasMerchantReturnPolicy": {
+   "@type": "MerchantReturnPolicy",
+   "applicableCountry": "PY",
+   "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+   "merchantReturnDays": 7,
+   "returnMethod": "https://schema.org/ReturnByMail",
+   "returnFees": "https://schema.org/FreeReturn"
   },
-  "offers": {
-    "@type": "Offer",
-    "url": "https://pay.hotmart.com/W106077396L?checkoutMode=0&bid=1782328955549&utm_source=instagram&utm_medium=dm_manychat&utm_campaign=kit_musical_novias&utm_content=reel_kit_musical_01&sck=ig_dm_reel_kit_musical_01",
-    "price": "37",
-    "priceCurrency": "USD",
-    "availability": "https://schema.org/InStock"
+  "shippingDetails": {
+   "@type": "OfferShippingDetails",
+   "shippingRate": {
+    "@type": "MonetaryAmount",
+    "value": "0",
+    "currency": "USD"
+   },
+   "shippingDestination": {
+    "@type": "DefinedRegion",
+    "addressCountry": "PY"
+   },
+   "deliveryTime": {
+    "@type": "ShippingDeliveryTime",
+    "handlingTime": {
+     "@type": "QuantitativeValue",
+     "minValue": 0,
+     "maxValue": 0,
+     "unitCode": "DAY"
+    },
+    "transitTime": {
+     "@type": "QuantitativeValue",
+     "minValue": 0,
+     "maxValue": 0,
+     "unitCode": "DAY"
+    }
+   }
   }
-}
-  </script>
+ },
+ "image": "https://elviolindececi.com/assets/fotos/votos-boda-musica-en-vivo.webp"
+}</script>
 <script type="speculationrules">{"prefetch":[{"source":"list","urls":["/blog/"],"eagerness":"moderate"},{"source":"document","where":{"href_matches":"/blog/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
