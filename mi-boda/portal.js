@@ -5,6 +5,12 @@ const isTeam = (w) => w?.violinist === "equipo";
 const CECI_PHONE = "595985689454";
 const CECI_PHOTO = "../assets/fotos/cecilia-lezcano-violinista-bodas.webp";
 const FOTO = (n) => `../assets/fotos/vip/${n}.webp`;
+// Espera elegante: un anillo dorado y frases que acompañan mientras algo carga (solo aparece si tarda).
+const nvLoader = (first = "Un momento…") => {
+  const w = state.wedding, team = w && isTeam(w);
+  const msgs = [first, ...(team ? ["Cada nota de su boda se elige con cuidado.", "Su música, en buenas manos.", "Afinando el violín…"] : ["Ustedes son una de las pocas parejas que Ceci acompaña en 2027.", "Cada nota de su boda se elige a mano.", "Una sola boda por día. Ese día es el suyo."])];
+  return `<div class="nv-loader sm" role="status" aria-live="polite"><svg class="nl-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#E6DCCB" stroke-width="1.5"/><path d="M32 4a28 28 0 0 1 28 28" fill="none" stroke="#B89A6A" stroke-width="1.5" stroke-linecap="round"/></svg><p class="nl-msg">${msgs.map((m) => `<span>${esc(m)}</span>`).join("")}</p></div>`;
+};
 const hero = (n, pos = "50% 50%") => `<div class="nv-hero"><img src="${FOTO(n)}" alt="" loading="lazy" style="object-position:${pos}"></div>`;
 const HINTS = [
   "Con detalles: dónde, cuándo, qué pensaron la primera vez.",
@@ -391,7 +397,7 @@ async function uploadCover(f) {
 // ---------- 4 · Su música (por ahora, el armado de repertorio que ya existe)
 function viewSoundtrack() {
   page(`${hero("violinista-velas", "50% 40%")}<div class="nv-pad"><h1 class="nv-h1">Su música</h1><p class="nv-lead">Ustedes eligen las canciones que los representan. Ceci sugiere donde falte algo y lo hace sonar a su manera.</p></div>
-    <div class="nv-embed" id="st"><p class="loading">Cargando…</p></div>`, { title: "Su música", view: "musica" });
+    <div class="nv-embed" id="st">${nvLoader("Preparando su banda sonora…")}</div>`, { title: "Su música", view: "musica" });
   renderSoundtrack($("#st"), { wedding: state.wedding, isAdmin: false, userId: state.user.id, members: state.members, timeZone: state.wedding.time_zone,
     onChange: async () => { try { state.moments = (await loadSoundtrack(state.wedding.id)).moments; } catch (e) {} } });
 }
@@ -545,7 +551,7 @@ async function viewContract() {
   const name = (n) => c ? (n === 1 ? c.signer1_name : c.signer2_name) : "";
   page(`<div class="nv-pad"><h1 class="nv-h1">Su contrato</h1><p class="nv-lead">${done ? "Aceptado por los dos." : c ? `Falta que acepte ${esc(name(slots[0]))}.` : "Lo preparamos con los datos de su boda. Léanlo con calma: si algo no está bien, escríbannos antes de aceptarlo."}</p></div>
     <div id="ct-miss"></div>
-    <div class="nv-card"><div class="ct-body" id="ct-body"><p class="loading">Preparando su contrato…</p></div>
+    <div class="nv-card"><div class="ct-body" id="ct-body">${nvLoader("Preparando su contrato…")}</div>
       ${done ? "" : `<p class="ct-tip">¿Algo no les cierra? Seleccionen el texto y toquen <b>Agregar nota</b>. Ceci la ve y les responde acá.</p>`}</div>
     ${done ? "" : `<section class="nv-card" id="ct-notes"></section>`}
     ${c ? `<div class="nv-card"><p class="nv-eye">Aceptaciones</p><ul class="ct-ev">${[1, 2].map((n) => `<li>${c.sigs[n] ? "✓ " : "○ "}${esc(sigLine(c, n))}</li>`).join("")}</ul>
@@ -695,7 +701,7 @@ function viewQReview() {
 // ---------- Ficha para la wedding planner (sin honorarios)
 async function renderFicha(box) {
   const w = state.wedding;
-  box.innerHTML = `<p class="loading">Cargando…</p>`;
+  box.innerHTML = nvLoader("Un momento…");
   let st = { moments: [], songs: [] };
   try { st = await loadSoundtrack(w.id); } catch (e) {}
   const when = fmtDate(w.wedding_at, w.time_zone, true);
