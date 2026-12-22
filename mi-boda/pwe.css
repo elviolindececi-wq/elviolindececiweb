@@ -593,3 +593,7 @@ tr[data-q]{cursor:pointer}tr[data-q]:hover td{background:rgba(217,191,152,.12)}
 @media (max-width:700px){.k-fields{grid-template-columns:1fr}}
 .k-wrap .ct-pre{max-height:calc(100vh - 220px)}
 @media (min-width:900px){.k-wrap>section:last-child{position:sticky;top:20px;align-self:start}}
+.vip-season{margin:-6px 0 22px;font-size:.95rem;color:var(--muted)}
+.vip-season b{color:var(--ink,#2A2420);font-weight:600}
+.vip-orpheo{margin:26px auto 0;max-width:560px;font-size:.9rem;color:var(--muted)}
+.vip-orpheo a{color:var(--gold);text-decoration:underline}

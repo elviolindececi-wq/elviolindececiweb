@@ -754,6 +754,16 @@ const BOOK_URL = "../booking/?utm_source=novias_vip&utm_medium=web&utm_campaign=
 const WA_URL = "https://wa.me/595985689454?text=" + encodeURIComponent("¡Hola Ceci! Vi Novias VIP y quiero consultar disponibilidad para mi boda.");
 function track(name, extra = {}) { try { window.gtag && window.gtag("event", name, extra); } catch (e) {} }
 
+async function seasonCount(el) {
+  if (!el) return;
+  try {
+    const { data, error } = await sb.rpc("pwe_season_count", { p_year: 2027 });
+    if (error || !(data > 2)) return;
+    el.innerHTML = `<b>Ya son ${data} parejas</b> en la temporada 2027.`;
+    el.hidden = false;
+  } catch (e) {}
+}
+
 function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
   const lock = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
   app.innerHTML = `
@@ -762,16 +772,17 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
     <section class="vip-hero">
       <div class="vip-hero-art" role="img" aria-label="Novios bajo el velo, a punto de besarse, el día de su boda"><a class="photo-credit" href="https://www.instagram.com/javiverafotografia/" target="_blank" rel="noopener">Foto: @javiverafotografia</a></div>
       <div class="vip-hero-copy">
-        <p class="eyebrow">Novias VIP · Private Wedding Experience</p>
-        <h1>Así se vive una boda con Ceci, desde el primer día.</h1>
-        <p class="lead">Un espacio privado solo para las parejas que reservaron su fecha: su banda sonora diseñada a medida, el protocolo de cada entrada, su journey paso a paso y una carta de Ceci esperándolas.</p>
+        <p class="eyebrow">Novias VIP · Temporada 2027</p>
+        <h1>Después de más de 200 bodas, elegimos menos.</h1>
+        <p class="lead">Desde 2027, Ceci acompaña un número limitado de bodas por temporada. Así cada pareja tiene su banda sonora diseñada a medida, el protocolo de cada entrada, su camino paso a paso y una carta de Ceci esperándolas.</p>
+        <p class="vip-season" id="vip-season" hidden></p>
         ${notEnabledEmail ? `<p class="msg" role="status">Ingresaste como <b>${esc(notEnabledEmail)}</b>. Este espacio se habilita al reservar: si ya reservaste, pedile a Ceci que active tu acceso.</p>` : ""}
         ${inviteError ? `<p class="msg err" role="alert">${esc(inviteError)}</p>` : ""}
         <div class="vip-ctas">
           <a class="btn" href="${BOOK_URL}" data-track="vip_cta_reservar">Quiero ser Novia VIP</a>
           <a class="btn ghost" href="${WA_URL}" target="_blank" rel="noopener" data-track="vip_cta_whatsapp">Consultar por WhatsApp</a>
         </div>
-        <p class="vip-scarcity">Ceci toca en una sola boda por día y Novios VIP es exclusivo de las bodas con ella: cuando su fecha se reserva, deja de estar disponible.</p>
+        <p class="vip-scarcity">Ceci toca en una sola boda por día. Cuando una fecha se reserva, deja de estar disponible.</p>
         <div class="vip-login">
           ${notEnabledEmail
             ? `<button class="btn ghost sm" id="vip-out">Ingresar con otra cuenta</button>`
@@ -849,10 +860,12 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
       <p>Consultá si tu día está libre y recibí una propuesta a medida.</p>
       <div class="vip-ctas center"><a class="btn" href="${BOOK_URL}" data-track="vip_cta_reservar_final">Consultar disponibilidad</a>
         <a class="btn ghost" href="${WA_URL}" target="_blank" rel="noopener" data-track="vip_cta_whatsapp_final">Escribir a Ceci</a></div>
+      <p class="vip-orpheo">¿Tu fecha ya no está disponible? Conocé <a href="https://wa.me/595985689454?text=${encodeURIComponent("¡Hola! Quiero conocer Orpheo, el equipo de violinistas de Ceci, para mi boda.")}" target="_blank" rel="noopener" data-track="vip_cta_orpheo">Orpheo</a>, el equipo de violinistas formado por Ceci.</p>
       <p class="team-link"><a href="./admin/">Acceso para Ceci y su equipo →</a></p>
     </section>
   </div>`;
   track("vip_landing_view", { logged_in: !!notEnabledEmail });
+  seasonCount($("#vip-season"));
   $$("[data-track]").forEach((a) => a.addEventListener("click", () => track("vip_cta_click", { cta: a.dataset.track })));
   const msg = (t) => ($("#auth-msg").innerHTML = t ? `<p class="msg err">${esc(t)}</p>` : "");
   const g = $("#g-login");
