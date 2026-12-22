@@ -1,5 +1,5 @@
 // El Violín de Ceci · Private Wedding Experience · núcleo compartido
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm";
+import { createClient } from "./vendor/supabase-2.49.4.esm.js";
 
 export const SUPABASE_URL = "https://otpuehfoxrlhjskncebz.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_lSkLpUm7iNYkW0iuf-8u2g_oCL1ya9t"; // clave pública: la seguridad la dan las reglas (RLS)
