@@ -49,12 +49,13 @@
 .nv-letter-acts a.sec{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;font-size:12px;color:#D9CDBB}
 /* Inicio */
 .nv-cover{position:relative;height:380px;margin:0 16px;border-radius:4px;overflow:hidden;background:var(--dk)}
-.nv-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.nv-cover .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(25,20,16,.82) 100%)}
-.nv-cover .txt{position:absolute;left:24px;right:24px;bottom:24px;color:#FBF8F3}
+.nv-cover img{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.nv-cover .sh{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(25,20,16,.35) 0%,rgba(25,20,16,.05) 25%,rgba(25,20,16,.25) 50%,rgba(25,20,16,.9) 100%)}
+.nv-cover .txt{position:absolute;z-index:2;left:24px;right:24px;bottom:24px;color:#FBF8F3;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.nv-cover .txt h1{color:#FBF8F3}
 .nv-cover h1,.nv-mono h1{margin:0;font-family:var(--se);font-weight:400;font-style:italic;font-size:44px;line-height:1}
 .nv-cover .meta{margin:10px 0 0;font-size:12px;letter-spacing:.08em;color:#EFE6D8}
-.nv-cover .chg{position:absolute;top:14px;right:14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:1px solid rgba(251,248,243,.6);border-radius:999px;background:rgba(31,26,22,.45);color:#FBF8F3;font:12px Poppins,sans-serif;cursor:pointer}
+.nv-cover .chg{position:absolute;z-index:2;top:14px;right:14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:1px solid rgba(251,248,243,.6);border-radius:999px;background:rgba(31,26,22,.45);color:#FBF8F3;font:12px Poppins,sans-serif;cursor:pointer}
 .nv-mono{margin:0 16px;padding:56px 24px 44px;border:1px solid var(--li);border-radius:4px;background:var(--cr);text-align:center}
 .nv-mono .rule{width:40px;height:1px;margin:20px auto 0;background:#B89A6A}
 .nv-mono .meta{margin:18px 0 0;font-size:12px;letter-spacing:.08em;line-height:1.7;color:var(--mu)}
