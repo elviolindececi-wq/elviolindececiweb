@@ -1,6 +1,6 @@
 // Panel de Ceci · Catálogo de temas: cada grabación se sube una vez y se usa en Novias de Ceci (y en las propuestas).
 import { sb, $, $$, esc, errText } from "../pwe-core.js?v=11";
-import { LIB_MOMENTS, playBtn, bindPlayers, norm, clearLibraryCache } from "../library.js?v=4";
+import { LIB_MOMENTS, playBtn, bindPlayers, norm, clearLibraryCache } from "../library.js?v=5";
 
 const SB_URL = "https://otpuehfoxrlhjskncebz.supabase.co";
 const publicUrl = (path) => `${SB_URL}/storage/v1/object/public/pwe-public/${path}`;

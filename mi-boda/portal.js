@@ -1,6 +1,6 @@
 // Portal de parejas: Novias de Ceci (bodas con Ceci) y Mi boda · Orpheo (bodas del equipo)
 import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin, calendarLinks } from "./pwe-core.js?v=11";
-import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS, playerOf } from "./soundtrack.js?v=16";
+import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS, playerOf } from "./soundtrack.js?v=17";
 const isTeam = (w) => w?.violinist === "equipo";
 const CECI_PHONE = "595985689454";
 const CECI_PHOTO = "../assets/fotos/cecilia-lezcano-violinista-bodas.webp";
