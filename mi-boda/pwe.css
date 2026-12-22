@@ -583,3 +583,4 @@ tr[data-q]{cursor:pointer}tr[data-q]:hover td{background:rgba(217,191,152,.12)}
 .lib-sugg .lib-name{flex:1;min-width:0;font-size:.92rem}
 .lib-sugg details summary{cursor:pointer;font-size:.85rem;margin-top:6px;color:#7A5C34}
 .song-main .lib-play{float:left;margin-top:2px}
+.ct-pre{white-space:pre-line;font-size:.86rem;line-height:1.6;max-height:520px;overflow:auto}

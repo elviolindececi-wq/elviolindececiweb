@@ -139,3 +139,11 @@
 .nv a.btn.ghost{color:var(--ink)}
 .nv a.nv-btn{color:var(--ink)}
 .nv a.nv-btn.solid,.nv a.nv-btn.light,.nv .nv-inv a.nv-btn,.nv .nv-letter-acts a.nv-btn{color:#FBF8F3}
+/* Contrato */
+.ct-body{white-space:pre-line;font-size:13.5px;line-height:1.65;color:#3A2F27;max-height:60vh;overflow:auto;padding-right:6px}
+.ct-l{display:block;margin:16px 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--au)}
+.ct-in{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--au2);border-radius:10px;background:var(--cr);font:15px Poppins,sans-serif;color:var(--ink)}
+.ct-chk{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:13px;line-height:1.55;cursor:pointer}
+.ct-chk input{width:20px;height:20px;margin-top:1px;flex-shrink:0;accent-color:#2A2420}
+.ct-ev{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7;color:#3A2F27}
+.ct-ev code{font-size:12px}

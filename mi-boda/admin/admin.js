@@ -5,6 +5,7 @@ import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=11";
 import { viewQuotes, viewQuote, viewCrm } from "./quotes-admin.js?v=9";
 import { viewContent } from "./content-admin.js?v=4";
 import { viewLibrary } from "./library-admin.js?v=2";
+import { renderContractTab } from "./contract-admin.js?v=1";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -216,7 +217,7 @@ async function viewWedding(id) {
   if (location.hash !== "#boda/" + id) return; // se navegó a otra sección mientras cargaba
   if (error || !w) return flash(error ? errText(error) : "No se encontró la boda.", "err");
   st.w = w;
-  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["pagos", "Pagos"], ["carta", "Carta de bienvenida"], ["tarjeta", "Tarjetas y cartas"]];
+  const tabs = [["datos", "Datos y portada"], ["acceso", "Invitaciones y acceso"], ["banda", "Banda sonora"], ["tareas", "Journey y tareas"], ["historia", "Cuestionario"], ["pagos", "Pagos"], ["contrato", "Contrato"], ["carta", "Carta de bienvenida"], ["tarjeta", "Tarjetas y cartas"]];
   $("#main").innerHTML = `<div class="topbar"></div><p><a href="#">← Todas las bodas</a></p>
     <div class="head"><div><p class="eyebrow">${esc(w.package_name || PACKAGES[w.package])} · ${fmtDate(w.wedding_at, w.time_zone)}</p><h1>${esc(w.partner1)} &amp; ${esc(w.partner2)}</h1></div><span class="st ${w.status}">${esc(STATUS[w.status])}</span></div>
     <div class="tabs" role="tablist">${tabs.map(([k, v]) => `<button role="tab" data-tab="${k}" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}">${v}</button>`).join("")}</div>
@@ -224,7 +225,7 @@ async function viewWedding(id) {
   $$("[data-tab]").forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; $$("[data-tab]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); }); renderTab(); }));
   renderTab();
 }
-function renderTab() { ({ datos: tabData, acceso: tabAccess, banda: tabSoundtrack, tareas: tabTasks, historia: tabQuestionnaire, carta: tabLetter, tarjeta: tabCard, pagos: tabPayments }[st.tab])(); }
+function renderTab() { ({ datos: tabData, acceso: tabAccess, banda: tabSoundtrack, tareas: tabTasks, historia: tabQuestionnaire, carta: tabLetter, tarjeta: tabCard, pagos: tabPayments, contrato: () => renderContractTab($("#tab"), st.w) }[st.tab])(); }
 async function tabPayments() {
   const w = st.w, el = $("#tab");
   const { data: ps, error } = await sb.from("pwe_payments").select("*").eq("wedding_id", w.id).order("paid_on");
