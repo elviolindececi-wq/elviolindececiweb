@@ -1,9 +1,10 @@
 // Panel de administración de Ceci
 import { sb, $, $$, esc, QUESTIONS, PACKAGES, STATUS, SERVICES, BENEFITS, fmtDate, fmtShort, daysUntil, zonedToIso, isoToZoned, errText, signedUrl, renderLogin } from "../pwe-core.js?v=8";
-import { renderSoundtrack } from "../soundtrack.js?v=11";
+import { renderSoundtrack } from "../soundtrack.js?v=12";
 import { renderWelcomeTab, autoPrepare } from "./welcome-admin.js?v=11";
 import { viewQuotes, viewQuote, viewCrm } from "./quotes-admin.js?v=9";
 import { viewContent } from "./content-admin.js?v=4";
+import { viewLibrary } from "./library-admin.js?v=1";
 
 const app = $("#app");
 const PORTAL_URL = new URL("../", location.href).href; // .../mi-boda/
@@ -29,7 +30,7 @@ async function boot() {
 function shell(html) {
   app.innerHTML = `<div class="shell">
     <aside class="side"><a class="brand" href="#">El Violín de Ceci</a><div class="status">Panel · Private Wedding Experience</div>
-      <nav><a href="#" class="${location.hash.startsWith("#boda") || location.hash.startsWith("#presupuesto") || location.hash === "#crm" || location.hash === "#contenido" ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="#presupuestos" class="${location.hash.startsWith("#presupuesto") ? "on" : ""}">Presupuestos</a><a href="#contenido" class="${location.hash === "#contenido" ? "on" : ""}">Contenido de propuestas</a><a href="#crm" class="${location.hash === "#crm" ? "on" : ""}">Tablero</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver Novias VIP ↗</a></nav>
+      <nav><a href="#" class="${location.hash.startsWith("#boda") || location.hash.startsWith("#presupuesto") || location.hash === "#crm" || location.hash === "#contenido" || location.hash === "#catalogo" ? "" : "on"}">Bodas</a><a href="#nueva">Nueva pareja</a><a href="#presupuestos" class="${location.hash.startsWith("#presupuesto") ? "on" : ""}">Presupuestos</a><a href="#contenido" class="${location.hash === "#contenido" ? "on" : ""}">Contenido de propuestas</a><a href="#catalogo" class="${location.hash === "#catalogo" ? "on" : ""}">Catálogo de temas</a><a href="#crm" class="${location.hash === "#crm" ? "on" : ""}">Tablero</a><a href="${PORTAL_URL}" target="_blank" rel="noopener">Ver Novias VIP ↗</a></nav>
       <div class="foot"><div>${esc(st.user.email)}</div><button class="link" id="out">Cerrar sesión</button></div></aside>
     <main class="main" id="main"><div class="topbar"><button class="link" id="out2">Cerrar sesión</button></div>${html}</main></div>`;
   for (const id of ["out", "out2"]) { const b = $("#" + id); if (b) b.onclick = () => sb.auth.signOut().then(() => location.reload()); }
@@ -41,6 +42,7 @@ async function route() {
   if (h === "#presupuestos") return viewQuotes(shell, flash);
   if (h === "#crm") return viewCrm(shell, flash);
   if (h === "#contenido") return viewContent(shell, flash);
+  if (h === "#catalogo") return viewLibrary(shell, flash);
   if (h.startsWith("#presupuesto/")) return viewQuote(h.split("/")[1], shell, flash, { onConvert: convertQuote });
   await viewList();
   if (h === "#nueva") openWeddingForm();

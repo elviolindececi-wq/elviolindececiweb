@@ -1,5 +1,6 @@
 // Nuestra banda sonora: módulo compartido por el portal de parejas y el panel de Ceci.
 import { sb, $, $$, esc, errText, fmtShort, SERVICES } from "./pwe-core.js?v=8";
+import { loadLibrary, groupsFor, findInLibrary, playBtn, bindPlayers, norm } from "./library.js?v=1";
 
 
 // Sugerencias de Ceci para el protocolo musical de cada momento.
@@ -25,6 +26,8 @@ export const PROTOCOL_TIPS = {
   cocktail: ["Música de ambiente para conversar: temas conocidos en versiones instrumentales.", "Si quieren un momento especial durante el cóctel, avísenle a Ceci."],
   cena: ["Volumen bajo y repertorio tranquilo para acompañar la comida y los brindis."],
   primer_baile: ["Si no quieren bailar la canción completa, {V} puede tocar una versión de 2 a 3 minutos.", "Avisen si van a hacer una coreografía, para respetar los tiempos."],
+  aleluya: ["Suena después de las lecturas, justo antes del Evangelio: {V} empieza cuando el sacerdote se prepara para leerlo.", "Hallelujah es la que eligen la mayoría de las parejas; también puede ser un Aleluya litúrgico."],
+  comunion: ["Acompaña la fila de la comunión: {V} toca hasta que la última persona vuelve a su lugar.", "El Ave María es el clásico de este momento."],
   momento_wow: ["Cuéntenle a Ceci la sorpresa con tiempo, para coordinar luces, sonido y el momento exacto."],
 };
 
@@ -58,6 +61,7 @@ export async function renderSoundtrack(el, ctx) {
   try { data = await loadSoundtrack(ctx.wedding.id); } catch (e) { el.innerHTML = `<p class="msg err">${esc(errText(e))}</p>`; return; }
   const who = (uid, byAdmin) => byAdmin ? "Ceci" : (uid === ctx.userId ? "Vos" : (ctx.members?.find((m) => m.user_id === uid)?.email?.split("@")[0] || "La pareja"));
   const p = soundtrackProgress(data.moments);
+  let lib = []; try { lib = await loadLibrary(); } catch (e) { lib = []; }
   const ADV = ctx.wedding.protocol_advice ?? null;
   const tz = ctx.timeZone;
 
@@ -65,8 +69,9 @@ export async function renderSoundtrack(el, ctx) {
     const mine = !s.by_admin && s.proposed_by === ctx.userId;
     const canEdit = ctx.isAdmin || (mine && m.status !== "approved");
     const link = safeLink(s.link);
+    const hit = findInLibrary(lib, s.title);
     return `<li class="song ${s.is_choice ? "chosen" : ""}" data-song="${s.id}">
-      <div class="song-main">
+      <div class="song-main">${hit ? playBtn(hit.audio_url, s.title) : ""}
         <b>${esc(s.title)}</b>${s.artist ? ` <span class="muted">· ${esc(s.artist)}</span>` : ""}
         ${s.is_choice ? `<span class="chip ok">Elegida</span>` : ""}${s.by_admin ? `<span class="chip">Propuesta de Ceci</span>` : ""}
         ${s.note ? `<small>${esc(s.note)}</small>` : ""}
@@ -84,6 +89,18 @@ export async function renderSoundtrack(el, ctx) {
       <label class="f"><span>Nota</span><input type="text" name="note" maxlength="500" placeholder="Ej.: queremos la versión instrumental" value="${esc(s.note)}"></label>
       <p class="form-act"><button class="btn sm" type="submit">${s.id ? "Guardar" : "Sumar canción"}</button> <button class="link" type="button" data-cancel>Cancelar</button></p>
       <div class="form-msg" role="alert"></div></form>`;
+
+  const suggHtml = (m, songs) => {
+    const g = groupsFor(m.key); if (!g.length) return "";
+    const taken = new Set(songs.map((s) => norm(s.title)));
+    const list = lib.filter((x) => x.moments.some((k) => g.includes(k)) && !taken.has(norm(x.title)))
+      .sort((a, b) => (b.recommended - a.recommended) || (!!b.audio_url - !!a.audio_url) || (a.sort - b.sort));
+    if (!list.length) return "";
+    const li = (x) => `<li>${x.audio_url ? playBtn(x.audio_url, x.title) : `<span class="lib-play off" aria-hidden="true"></span>`}<span class="lib-name"><b>${x.recommended ? "★ " : ""}${esc(x.title)}</b>${x.artist ? ` <span class="muted">· ${esc(x.artist)}</span>` : ""}</span><button class="btn sm ghost" type="button" data-pick="${x.id}">${ctx.isAdmin ? "Proponer" : "Elegir"}</button></li>`;
+    const first = list.slice(0, 5), rest = list.slice(5);
+    return `<div class="lib-sugg"><p class="lib-t">Del repertorio de Ceci${list.some((x) => x.audio_url) ? " · escúchenlas en violín" : ""}</p><ul>${first.map(li).join("")}</ul>
+      ${rest.length ? `<details><summary>Ver ${rest.length} más</summary><ul>${rest.map(li).join("")}</ul></details>` : ""}</div>`;
+  };
 
   el.innerHTML = `
     <section class="card" style="margin-bottom:22px">
@@ -115,6 +132,7 @@ export async function renderSoundtrack(el, ctx) {
         ${PROTOCOL_TIPS[m.key] && (ctx.isAdmin || ADV === true) ? `<details class="tips"><summary>Sugerencias para este momento</summary><ul>${PROTOCOL_TIPS[m.key].map((t) => `<li>${esc(V(t))}</li>`).join("")}</ul></details>` : ""}
         ${songs.length ? `<ul class="songs">${songs.map((s) => songHtml(s, m)).join("")}</ul>` : `<p class="muted">${locked ? "" : "Todavía no hay canciones para este momento."}</p>`}
         ${locked ? "" : `<div class="add-wrap"><button class="link" data-add>+ Sumar canción</button></div>`}
+        ${locked ? "" : suggHtml(m, songs)}
         <details class="comments" ${comments.length ? "open" : ""}><summary>Comentarios${comments.length ? ` (${comments.length})` : ""}</summary>
           ${comments.map((c) => `<div class="cmt ${c.by_admin ? "admin" : ""}"><b>${esc(who(c.author, c.by_admin))}</b> <span class="muted">${fmtShort(c.created_at, tz)}</span><p>${esc(c.body)}</p></div>`).join("")}
           <form class="cmt-form"><label class="sr" for="c-${m.id}">Comentario</label><input id="c-${m.id}" type="text" name="body" maxlength="1000" required placeholder="Escribí un comentario…"><button class="btn sm ghost" type="submit">Enviar</button></form>
@@ -152,6 +170,14 @@ export async function renderSoundtrack(el, ctx) {
   }
 
   const refresh = () => { renderSoundtrack(el, ctx); ctx.onChange?.(); };
+  bindPlayers(el);
+  $$("[data-pick]", el).forEach((b) => (b.onclick = async () => {
+    const x = lib.find((y) => y.id === b.dataset.pick), mid = b.closest("[data-moment]").dataset.moment;
+    b.disabled = true;
+    const { error } = await sb.from("pwe_songs").insert({ moment_id: mid, title: x.title, artist: x.artist || null, link: x.audio_url || null, note: "Del repertorio de Ceci" });
+    if (error) { b.disabled = false; b.insertAdjacentHTML("afterend", `<span class="msg err" role="alert">${esc(errText(error))}</span>`); return; }
+    refresh();
+  }));
   $$("[data-adv]", el).forEach((b) => (b.onclick = async () => {
     b.disabled = true;
     const v = b.dataset.adv === "1";

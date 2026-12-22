@@ -572,3 +572,14 @@ tr[data-q]{cursor:pointer}tr[data-q]:hover td{background:rgba(217,191,152,.12)}
 .advice{margin-top:14px;padding:16px 18px;border-radius:12px;background:rgba(184,154,106,.10);border:1px solid rgba(184,154,106,.25)}
 .advice-t{margin:0;font-weight:500}
 .advice ul{margin:10px 0 0;padding-left:18px;line-height:1.6}
+.lib-play{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold,#B89A6A);background:transparent;color:var(--ink,#2A2420);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:10px;vertical-align:middle}
+.lib-play.on{background:var(--ink,#2A2420);color:#F7F2EA;border-color:var(--ink,#2A2420)}
+.lib-play.off{border-color:transparent;cursor:default}
+.lib-sugg{margin-top:14px;padding:14px 16px;border-radius:12px;background:rgba(184,154,106,.08);border:1px solid rgba(184,154,106,.22)}
+.lib-t{margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#7A5C34}
+.lib-sugg ul{list-style:none;margin:0;padding:0}
+.lib-sugg li{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid rgba(184,154,106,.18)}
+.lib-sugg li:first-child{border-top:0}
+.lib-sugg .lib-name{flex:1;min-width:0;font-size:.92rem}
+.lib-sugg details summary{cursor:pointer;font-size:.85rem;margin-top:6px;color:#7A5C34}
+.song-main .lib-play{float:left;margin-top:2px}
