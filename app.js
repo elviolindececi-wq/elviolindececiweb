@@ -88,16 +88,7 @@ function initContactSticky() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initContactSticky);
 else initContactSticky();
 
-// Precio del organizador: USD 27 con NAVIDAD2026 hasta el 31/12/2026 23:59 (Paraguay), después USD 37.
-(function () {
-  const el = document.querySelector('[data-org-price]');
-  if (!el) return;
-  if (Date.now() < Date.UTC(2027, 0, 1, 2, 59, 59)) {
-    el.innerHTML = 'USD 27 <s>USD 37</s>';
-    const small = el.parentElement.querySelector('small');
-    if (small) small.textContent = 'Cupón NAVIDAD2026 hasta el 31/12 · pago único · garantía de 7 días';
-  }
-})();
+// Precio del organizador: prueba gratis 7 días sin tarjeta, luego USD 37 pago único (sin promo NAVIDAD2026).
 
 // Clics en los llamados principales
 document.addEventListener('click', (ev) => {
