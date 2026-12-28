@@ -1,5 +1,5 @@
 // Portal de parejas: Novias de Ceci (bodas con Ceci) y Mi boda · Orpheo (bodas del equipo)
-import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, daysUntil, errText, signedUrl, renderLogin, calendarLinks } from "./pwe-core.js?v=11";
+import { sb, $, $$, esc, paras, QUESTIONS, PACKAGES, STATUS, fmtDate, fmtShort, daysUntil, errText, signedUrl, renderLogin, calendarLinks } from "./pwe-core.js?v=11";
 import { renderSoundtrack, loadSoundtrack, soundtrackProgress, MOMENT_STATUS, playerOf } from "./soundtrack.js?v=17";
 const isTeam = (w) => w?.violinist === "equipo";
 const CECI_PHONE = "595985689454";
@@ -70,8 +70,20 @@ async function boot() {
   const [claim, adm] = await Promise.all([sb.rpc("pwe_claim_access"), adminQ]);
   state.isAdmin = !!adm.data;
   if (claim.error && !inviteError) inviteError = errText(claim.error);
-  const { data: weddings, error } = await sb.from("pwe_weddings").select("*").order("wedding_at");
+  const { data: all, error } = await sb.from("pwe_weddings").select("*").order("wedding_at");
   if (error) return fatal(errText(error));
+  let weddings = all;
+  if (state.isAdmin) {
+    // Ceci ve todas las bodas por permisos: acá elige si entra como admin o mira el espacio de una pareja.
+    const ver = new URLSearchParams(location.search).get("ver");
+    if (ver === "landing") { adminBanner("la página de Novias de Ceci"); return renderVipLanding(); }
+    const own = await sb.from("pwe_members").select("wedding_id").eq("user_id", state.user.id).eq("active", true);
+    const mine = (own.data || []).map((x) => x.wedding_id);
+    const pick = ver && all.find((x) => x.id === ver);
+    if (pick) { weddings = [pick]; adminBanner(`${pick.partner1} y ${pick.partner2}`); }
+    else if (mine.length) weddings = all.filter((x) => mine.includes(x.id));
+    else return adminChooser(all);
+  }
   if (!weddings.length) return noAccess(inviteError);
   state.wedding = weddings[0];
   const guia = safeGet(GUIA_KEY);
@@ -896,6 +908,29 @@ function renderVipLanding({ notEnabledEmail = "", inviteError = "" } = {}) {
   if (em) em.onclick = () => renderLogin(app, { title: "Novias de Ceci", lead: "Ingresá con el correo que le diste a Ceci.", redirect: location.origin + location.pathname, adminLink: "./admin/" });
   const out = $("#vip-out");
   if (out) out.onclick = () => sb.auth.signOut();
+}
+
+// ---------- Ceci entrando al portal: elegir modo, y aviso cuando mira el espacio de una pareja
+function adminChooser(all) {
+  const today = new Date().toISOString().slice(0, 10);
+  const next = all.filter((w) => (w.wedding_at || "").slice(0, 10) >= today);
+  const opts = (next.length ? next : all).map((w) => `<option value="${w.id}">${esc(w.partner1)} y ${esc(w.partner2)} · ${esc(fmtShort(w.wedding_at, w.time_zone))}</option>`).join("");
+  app.innerHTML = `<div class="adm-pick"><div class="adm-card">
+    <p class="eyebrow">Entraste como Ceci</p><h1>¿Cómo querés entrar?</h1>
+    <a class="adm-opt main" href="./admin/"><b>Modo admin</b><span>Panel de Ceci: bodas, contratos, presupuestos y catálogo.</span></a>
+    <div class="adm-opt"><b>Modo novios</b><span>Mirá el espacio de una pareja tal como lo ven ellos.</span>
+      <div class="adm-row"><label class="sr" for="adm-w">Pareja</label><select id="adm-w">${opts}</select><button class="btn" id="adm-go" type="button">Ver</button></div></div>
+    <a class="adm-opt" href="?ver=landing"><b>Página de Novias de Ceci</b><span>Lo que ve una pareja nueva antes de entrar.</span></a>
+    <p class="adm-foot"><button class="nv-ghost" id="adm-out" type="button">Salir</button></p></div></div>`;
+  $("#adm-go").onclick = () => { location.href = `?ver=${encodeURIComponent($("#adm-w").value)}`; };
+  $("#adm-out").onclick = () => sb.auth.signOut().then(() => location.reload());
+}
+function adminBanner(who) {
+  if (document.querySelector(".adm-bar")) return;
+  const b = document.createElement("div");
+  b.className = "adm-bar"; b.setAttribute("role", "note");
+  b.innerHTML = `<span>Modo novios · Estás viendo ${esc(who)} como lo ven ellos. Lo que cambies se guarda en su boda.</span><span class="adm-links"><a href="./">Cambiar</a><a href="./admin/">Volver al panel</a></span>`;
+  document.body.prepend(b); document.body.classList.add("has-adm-bar");
 }
 
 // ---------- Estados especiales
