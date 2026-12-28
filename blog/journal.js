@@ -9,16 +9,7 @@
   }
   window.wjTrack = track;
 
-  // ── Precio del Organizador: USD 27 con NAVIDAD2026 hasta el 31/12/2026 23:59 (PY), después USD 37 ──
-  var PROMO_ENDS = Date.UTC(2027, 0, 1, 2, 59, 59);
-  if (Date.now() < PROMO_ENDS) {
-    document.querySelectorAll("[data-wj-price]").forEach(function (el) {
-      el.innerHTML = "USD 27";
-      var note = document.createElement("small");
-      note.textContent = "Antes USD 37 · cupón NAVIDAD2026 aplicado hasta el 31/12";
-      el.closest(".wj-cta-price") && el.closest(".wj-cta-price").appendChild(note);
-    });
-  }
+  // ── Precio del Organizador: prueba gratis 7 días sin tarjeta, después USD 37 pago único (sin promo NAVIDAD2026). ──
 
   // ── Clics en CTA y artículos relacionados ──
   var articleEl = document.querySelector("[data-article-id]");

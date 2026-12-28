@@ -96,7 +96,7 @@ def cta_html(kind, slug, depth="../../"):
   <p class="eyebrow">Organizador de Bodas by Ceci Lezcano</p>
   <h2>Organizá tu boda con claridad, no con estrés.</h2>
   <p>Creé una herramienta digital pensada para acompañarte durante cada etapa de tu planificación. Centralizá tus decisiones, organizá tus pendientes y disfrutá del proceso.</p>
-  <p class="wj-cta-price"><span data-wj-price>USD 37</span> · Pago único · Acceso inmediato</p>
+  <p class="wj-cta-price"><span data-wj-price>7 días gratis</span> · sin tarjeta · después USD 37, pago único</p>
   <a class="btn" data-wj-cta="organizer" href="{html.escape(ORGANIZER_URL.format(slug=slug))}" target="_blank" rel="noopener noreferrer">Descubrí el Organizador de Bodas</a>
 </aside>'''
     if kind == "music":
@@ -223,7 +223,7 @@ def solve_html(a):
   <div class="wj-solve-head"><span class="wj-solve-module">{html.escape(name)}</span></div>
   <h2>{html.escape(headline)}</h2>
   <p>{html.escape(text)}</p>
-  <p class="wj-cta-price wj-solve-price">Incluido en Tu Boda Organizada · <span data-wj-price>USD 37</span> · pago único · garantía de 7 días</p>
+  <p class="wj-cta-price wj-solve-price">Incluido en Tu Boda Organizada · <span data-wj-price>7 días gratis</span>, sin tarjeta · después USD 37, pago único</p>
   <a class="btn" data-wj-cta="organizer" data-module="{key}" href="{html.escape(url)}" target="_blank" rel="noopener noreferrer">{html.escape(button)} →</a>
 </aside>'''
 

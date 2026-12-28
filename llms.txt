@@ -24,7 +24,7 @@
 - [Cómo organizar una boda paso a paso](https://elviolindececi.com/blog/como-organizar-una-boda-paso-a-paso/)
 - [Planeador de bodas: qué debe incluir](https://elviolindececi.com/blog/planeador-de-bodas/)
 - [Test para novios](https://elviolindececi.com/test/): test gratuito para definir la música de la boda.
-- [Tu Boda Organizada](https://tu-boda-organizada.vercel.app/): planeador de bodas digital creado por Ceci (presupuesto, invitados, mesas, proveedores, checklist, cronograma y música). Pago único de USD 37.
+- [Tu Boda Organizada](https://tu-boda-organizada.vercel.app/): planeador de bodas digital creado por Ceci (presupuesto, invitados, mesas, proveedores, checklist, cronograma y música). Prueba gratis de 7 días, sin tarjeta; después, pago único de USD 37.
 
 ## Prensa
 - [Forbes Paraguay](https://www.forbes.com.py/tags/el-violin-ceci-t40221)
