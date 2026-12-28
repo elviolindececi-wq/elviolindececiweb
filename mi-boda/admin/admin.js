@@ -81,15 +81,63 @@ async function viewList() {
       <label class="sr" for="fp">Paquete</label><select id="fp"><option value="">Todos los paquetes</option>${[...new Set(w.data.map((x) => x.package_name).filter(Boolean))].sort().map((n) => `<option value="${esc(n)}" ${f.package === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
     </div>
     <div class="card" style="padding:8px 16px;overflow-x:auto">
-    ${rows.length ? `<table class="table"><thead><tr><th>Pareja</th><th>Paquete</th><th>Fecha</th><th>Estado</th><th>Avance</th><th>Próximo paso</th></tr></thead><tbody>
+    ${rows.length ? `<table class="table"><thead><tr><th>Pareja</th><th>Paquete</th><th>Fecha</th><th>Estado</th><th>Avance</th><th>Próximo paso</th><th><span class="sr">Borrar</span></th></tr></thead><tbody>
       ${rows.map((x) => `<tr class="click" data-id="${x.id}" tabindex="0"><td><b>${esc(x.partner1)} &amp; ${esc(x.partner2)}</b><br><span class="muted">${s.data.find((q) => q.wedding_id === x.id)?.submitted_at ? "Cuestionario enviado" : ""}</span></td>
         <td>${x.violinist === "equipo" ? `<span class="chip">Orpheo · ${esc(x.violinist_name || "a asignar")}</span>` : `<span class="chip ok">✦ Ceci</span>`}<br>${esc(x.package_name || PACKAGES[x.package])}${x.total_fee != null ? `<br><span class="muted">Saldo ${fmtMoney(Math.max(x.total_fee - paid(x.id), 0), x.currency)}</span>` : ""}</td><td>${fmtShort(x.wedding_at, x.time_zone)}<br><span class="muted">${daysUntil(x.wedding_at, x.time_zone)} días</span></td>
-        <td><span class="st ${x.status}">${esc(STATUS[x.status])}</span></td><td>${prog(x.id)}</td><td>${esc(nextStep(x.id))}</td></tr>`).join("")}
+        <td><span class="st ${x.status}">${esc(STATUS[x.status])}</span></td><td>${prog(x.id)}</td><td>${esc(nextStep(x.id))}</td><td class="row-del"><button class="del-w" data-del="${x.id}" aria-label="Borrar la boda de ${esc(x.partner1)} y ${esc(x.partner2)}" title="Borrar boda"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td></tr>`).join("")}
     </tbody></table>` : `<p class="muted" style="padding:20px 4px">${w.data.length ? "Ninguna boda coincide con el filtro." : "Todavía no hay bodas. Creá la primera con “Nueva pareja”."}</p>`}</div>`;
   $("#new").onclick = () => openWeddingForm();
   $("#fs").onchange = (e) => { f.status = e.target.value; viewList(); };
   $("#fp").onchange = (e) => { f.package = e.target.value; viewList(); };
+  $$("[data-del]").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); askDeleteWedding(w.data.find((x) => x.id === b.dataset.del)); }));
   $$("tr[data-id]").forEach((r) => { r.onclick = () => (location.hash = "#boda/" + r.dataset.id); r.addEventListener("keydown", (e) => { if (e.key === "Enter") r.click(); }); });
+}
+
+// ---------- Borrar una boda: aviso claro + casilla + segundo toque. Sin diálogos del navegador.
+function askDeleteWedding(w) {
+  if (!w) return;
+  document.querySelector(".del-modal")?.remove();
+  const name = `${w.partner1} & ${w.partner2}`;
+  const m = document.createElement("div");
+  m.className = "del-modal";
+  m.innerHTML = `<div class="del-box" role="dialog" aria-modal="true" aria-labelledby="del-t">
+    <p class="eyebrow" style="color:#9A3B2E">Acción definitiva</p>
+    <h2 id="del-t">¿Borrar la boda de ${esc(name)}?</h2>
+    <p class="del-date">${fmtShort(w.wedding_at, w.time_zone)}</p>
+    <div class="del-warn"><b>Se borra todo y no se puede recuperar:</b>
+      <ul><li>Ficha, fecha, montos y pagos registrados</li><li>Contrato, firmas y notas</li><li>Su música: canciones, momentos y comentarios</li><li>Su historia, carta, tareas y cuestionario</li><li>Fotos de portada y archivos subidos</li><li>El acceso de la pareja a su espacio en Novias de Ceci</li></ul>
+      <span class="muted">Los presupuestos vinculados se conservan, sin boda asociada.</span></div>
+    <label class="del-ok"><input type="checkbox" id="del-chk"> Entiendo que se borra todo y no se puede recuperar.</label>
+    <div class="del-act"><button class="btn ghost" id="del-no">Cancelar</button><button class="btn del-yes" id="del-yes" disabled>Borrar boda</button></div>
+    <p class="msg err" id="del-err" hidden></p></div>`;
+  document.body.appendChild(m);
+  const yes = m.querySelector("#del-yes"), chk = m.querySelector("#del-chk");
+  const close = () => { m.remove(); document.removeEventListener("keydown", esc_); };
+  const esc_ = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", esc_);
+  m.addEventListener("click", (e) => { if (e.target === m) close(); });
+  m.querySelector("#del-no").onclick = close;
+  m.querySelector("#del-no").focus();
+  chk.onchange = () => { yes.disabled = !chk.checked; delete yes.dataset.armed; yes.textContent = "Borrar boda"; };
+  yes.onclick = async () => {
+    if (!yes.dataset.armed) { yes.dataset.armed = 1; yes.textContent = "¿Seguro? Tocá de nuevo para borrar"; return; }
+    yes.disabled = true; yes.textContent = "Borrando…";
+    try {
+      // Archivos privados de la boda (carpeta {id}/ y sus subcarpetas).
+      const bucket = sb.storage.from("pwe-private"), paths = [];
+      const walk = async (dir, depth) => {
+        const { data } = await bucket.list(dir, { limit: 1000 });
+        for (const o of Array.isArray(data) ? data : []) { const pth = `${dir}/${o.name}`; if (o.id) paths.push(pth); else if (depth < 3) await walk(pth, depth + 1); }
+      };
+      try { await walk(w.id, 0); if (paths.length) await bucket.remove(paths); } catch (_) { /* los archivos no frenan el borrado */ }
+      const { error } = await sb.from("pwe_weddings").delete().eq("id", w.id);
+      if (error) throw error;
+      close(); await viewList(); flash(`Se borró la boda de ${name}.`);
+    } catch (e) {
+      const er = m.querySelector("#del-err"); er.hidden = false; er.textContent = errText(e);
+      yes.disabled = false; delete yes.dataset.armed; yes.textContent = "Borrar boda";
+    }
+  };
 }
 
 // ---------- Formulario de boda (alta y edición)
