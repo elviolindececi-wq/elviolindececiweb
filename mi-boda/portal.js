@@ -76,7 +76,7 @@ async function boot() {
   if (state.isAdmin) {
     // Ceci ve todas las bodas por permisos: acá elige si entra como admin o mira el espacio de una pareja.
     const ver = new URLSearchParams(location.search).get("ver");
-    if (ver === "landing") { adminBanner("la página de Novias de Ceci"); return renderVipLanding(); }
+    if (ver === "landing") { adminBanner("", "Vista previa · Estás viendo la página de Novias de Ceci como la ve una pareja nueva."); return renderVipLanding(); }
     const own = await sb.from("pwe_members").select("wedding_id").eq("user_id", state.user.id).eq("active", true);
     const mine = (own.data || []).map((x) => x.wedding_id);
     const pick = ver && all.find((x) => x.id === ver);
@@ -925,11 +925,11 @@ function adminChooser(all) {
   $("#adm-go").onclick = () => { location.href = `?ver=${encodeURIComponent($("#adm-w").value)}`; };
   $("#adm-out").onclick = () => sb.auth.signOut().then(() => location.reload());
 }
-function adminBanner(who) {
+function adminBanner(who, text) {
   if (document.querySelector(".adm-bar")) return;
   const b = document.createElement("div");
   b.className = "adm-bar"; b.setAttribute("role", "note");
-  b.innerHTML = `<span>Modo novios · Estás viendo ${esc(who)} como lo ven ellos. Lo que cambies se guarda en su boda.</span><span class="adm-links"><a href="./">Cambiar</a><a href="./admin/">Volver al panel</a></span>`;
+  b.innerHTML = `<span>${esc(text || `Modo novios · Estás viendo a ${who} como lo ven ellos. Lo que cambies se guarda en su boda.`)}</span><span class="adm-links"><a href="./">Cambiar</a><a href="./admin/">Volver al panel</a></span>`;
   document.body.prepend(b); document.body.classList.add("has-adm-bar");
 }
 
